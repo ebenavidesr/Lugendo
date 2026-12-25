@@ -67,23 +67,23 @@ export default function AgencyDetail() {
             </div>
           )}
           <div>
-            <h1 className="text-xl font-medium" style={{ color: "#2D1F0E" }}>{agency.name}</h1>
+            <h1 className="text-xl font-medium" style={{ color: "var(--noche)" }}>{agency.name}</h1>
             <p className="text-sm text-muted-foreground mt-0.5 font-mono">{agency.slug}</p>
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[12px] font-medium ${agency.active ? "bg-[#E4F3EC] text-[#2E7D5A]" : "bg-[#FDECEA] text-[#C0392B]"}`}>
+          <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[12px] font-medium ${agency.active ? "bg-[var(--green-light)] text-[var(--green)]" : "bg-[var(--red-light)] text-[var(--red)]"}`}>
             {agency.active ? "Activa" : "Inactiva"}
           </span>
           <Link href={`/agencies/${agencyId}/settings`}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] text-[13px] font-medium border transition-colors"
-            style={{ borderColor: "#E5D4BF", color: "#7A5C3A" }}>
+            style={{ borderColor: "var(--lg-border)", color: "var(--text-sec)" }}>
             <Settings className="w-3.5 h-3.5" /> Configuración
           </Link>
           <button
             onClick={() => setConfirmingDelete(true)}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] text-[13px] font-medium border transition-colors"
-            style={{ borderColor: "#F5C6C0", color: "#C0392B" }}>
+            style={{ borderColor: "#F5C6C0", color: "var(--red)" }}>
             <Trash2 className="w-3.5 h-3.5" /> Eliminar
           </button>
         </div>
@@ -91,8 +91,8 @@ export default function AgencyDetail() {
 
       <div className="bg-card border border-border rounded-[14px] shadow-sm overflow-hidden">
         <div className="px-5 py-3.5 border-b border-border flex items-center gap-2">
-          <Users className="w-4 h-4" style={{ color: "#3D2F6B" }} />
-          <span className="text-[13px] font-medium" style={{ color: "#2D1F0E" }}>
+          <Users className="w-4 h-4" style={{ color: "var(--indigo)" }} />
+          <span className="text-[13px] font-medium" style={{ color: "var(--noche)" }}>
             Usuarios vinculados <span className="text-muted-foreground font-normal">({linkedUsers.length})</span>
           </span>
         </div>
@@ -106,14 +106,14 @@ export default function AgencyDetail() {
               <tr>
                 {["Nombre", "Email", "Rol", "Estado"].map(h => (
                   <th key={h} className="text-left px-5 py-2.5 text-[11px] font-medium uppercase tracking-wider border-b border-border"
-                    style={{ color: "#9C7A58", background: "#FAF2EB" }}>{h}</th>
+                    style={{ color: "var(--text-ter)", background: "var(--arena)" }}>{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {linkedUsers.map(u => (
-                <tr key={u.id} className="border-b border-border/60 hover:bg-[#ECD5B8]/20 transition-colors">
-                  <td className="px-5 py-3 font-medium" style={{ color: "#2D1F0E" }}>{u.name}</td>
+                <tr key={u.id} className="border-b border-border/60 hover:bg-[var(--duna)]/20 transition-colors">
+                  <td className="px-5 py-3 font-medium" style={{ color: "var(--noche)" }}>{u.name}</td>
                   <td className="px-5 py-3 text-muted-foreground">{u.email}</td>
                   <td className="px-5 py-3"><RoleBadge role={u.role} /></td>
                   <td className="px-5 py-3"><ActiveBadge active={u.active} /></td>
@@ -132,7 +132,7 @@ export default function AgencyDetail() {
             </DialogHeader>
             <p className="text-[13px] text-muted-foreground">
               ¿Seguro que quieres eliminar{" "}
-              <strong className="font-medium" style={{ color: "#2D1F0E" }}>"{agency.name}"</strong>?{" "}
+              <strong className="font-medium" style={{ color: "var(--noche)" }}>"{agency.name}"</strong>?{" "}
               Solo se puede eliminar si no tiene itinerarios, viajes, usuarios, hoteles ni actividades vinculados. Esta acción no se puede deshacer.
             </p>
             <DialogFooter>
@@ -141,7 +141,7 @@ export default function AgencyDetail() {
                 Cancelar
               </Button>
               <Button type="button" size="sm" disabled={deleteAgency.isPending}
-                onClick={handleDelete} className="gap-1.5" style={{ background: "#C0392B", color: "white" }}>
+                onClick={handleDelete} className="gap-1.5" style={{ background: "var(--red)", color: "white" }}>
                 <Trash2 className="w-3.5 h-3.5" />
                 {deleteAgency.isPending ? "Eliminando…" : "Eliminar agencia"}
               </Button>

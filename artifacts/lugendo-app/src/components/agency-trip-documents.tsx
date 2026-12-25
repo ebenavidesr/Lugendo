@@ -203,7 +203,7 @@ export function AgencyTripDocuments({ tripId, readOnly = false }: AgencyTripDocu
 
       {subTab === "documents" && <div className="bg-card border border-border rounded-[14px] shadow-sm overflow-hidden">
       <div className="flex items-center justify-between px-5 py-3.5 border-b border-border">
-        <span className="text-[13px] font-medium" style={{ color: "#2D1F0E" }}>
+        <span className="text-[13px] font-medium" style={{ color: "var(--noche)" }}>
           Documentos ({documents?.length ?? 0})
         </span>
         {!readOnly && (
@@ -211,7 +211,7 @@ export function AgencyTripDocuments({ tripId, readOnly = false }: AgencyTripDocu
             onClick={() => fileInputRef.current?.click()}
             disabled={isUploading}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] text-[12px] font-medium disabled:opacity-50 disabled:cursor-not-allowed"
-            style={{ background: "#C4793A", color: "#FAF2EB" }}
+            style={{ background: "var(--terra)", color: "var(--arena)" }}
           >
             <Upload className="w-3.5 h-3.5" />
             {isUploading ? "Subiendo…" : "Subir documento"}
@@ -248,7 +248,7 @@ export function AgencyTripDocuments({ tripId, readOnly = false }: AgencyTripDocu
             return (
               <li
                 key={doc.id}
-                className="flex items-center gap-3 px-5 py-3 hover:bg-[#ECD5B8]/20"
+                className="flex items-center gap-3 px-5 py-3 hover:bg-[var(--duna)]/20"
               >
                 <div
                   className="w-9 h-9 rounded-[10px] flex items-center justify-center shrink-0"

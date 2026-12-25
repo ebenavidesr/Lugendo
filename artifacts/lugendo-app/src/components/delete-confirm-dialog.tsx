@@ -32,9 +32,9 @@ const USAGE_LABELS = {
 };
 
 const USAGE_STYLE = {
-  itineraries: { background: "#EAE6F5", color: "#3D2F6B" },
-  trips: { background: "#FAEEE4", color: "#8B4420" },
-  travelers: { background: "#ECD5B8", color: "#7A5C3A" },
+  itineraries: { background: "var(--indigo-light)", color: "var(--indigo)" },
+  trips: { background: "var(--terra-light)", color: "var(--ocre)" },
+  travelers: { background: "var(--duna)", color: "var(--text-sec)" },
 };
 
 export function DeleteConfirmDialog({
@@ -77,7 +77,7 @@ export function DeleteConfirmDialog({
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base">
-            <AlertTriangle className="w-4 h-4 shrink-0" style={{ color: "#C4793A" }} />
+            <AlertTriangle className="w-4 h-4 shrink-0" style={{ color: "var(--terra)" }} />
             Eliminar {ENTITY_LABEL[entityType]}
           </DialogTitle>
         </DialogHeader>
@@ -89,7 +89,7 @@ export function DeleteConfirmDialog({
         ) : inUse ? (
           <div className="space-y-3 text-[13px]">
             <p className="text-muted-foreground">
-              <strong className="font-medium" style={{ color: "#2D1F0E" }}>"{entityName}"</strong>{" "}
+              <strong className="font-medium" style={{ color: "var(--noche)" }}>"{entityName}"</strong>{" "}
               está siendo utilizado y no puede eliminarse directamente. Puedes desactivarlo para que no aparezca en nuevos viajes.
             </p>
 
@@ -124,7 +124,7 @@ export function DeleteConfirmDialog({
         ) : (
           <p className="text-[13px] text-muted-foreground">
             ¿Seguro que quieres eliminar{" "}
-            <strong className="font-medium" style={{ color: "#2D1F0E" }}>"{entityName}"</strong>?{" "}
+            <strong className="font-medium" style={{ color: "var(--noche)" }}>"{entityName}"</strong>?{" "}
             Esta acción es irreversible.
           </p>
         )}
@@ -137,7 +137,7 @@ export function DeleteConfirmDialog({
           {!loadingUsage && (
             inUse ? (
               <Button type="button" size="sm" disabled={isPendingDeactivate} onClick={onDeactivate}
-                style={{ background: "#3D2F6B", color: "white" }}>
+                style={{ background: "var(--indigo)", color: "white" }}>
                 {isPendingDeactivate ? "Procesando…" : DEACTIVATE_LABEL[entityType]}
               </Button>
             ) : (

@@ -25,7 +25,7 @@ function OriginBadge({ origin }: { origin: TripChecklistItemOrigin }) {
   const meta = ORIGIN_LABEL[origin];
   return (
     <span
-      className="inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded-full uppercase tracking-wide shrink-0"
+      className="inline-block text-[13px] font-semibold px-1.5 py-0.5 rounded-full shrink-0"
       style={{ background: meta.bg, color: meta.color }}
     >
       {meta.label}
@@ -189,8 +189,8 @@ export function TripChecklistTab({ tripId }: TripChecklistTabProps) {
   if (isLoading || (items && items.length === 0 && suggestionsLoading)) {
     return (
       <div className="space-y-2">
-        <div className="h-16 bg-card border border-border rounded-[14px] animate-pulse" />
-        <div className="h-16 bg-card border border-border rounded-[14px] animate-pulse" />
+        <div className="h-16 bg-card rounded-[22px] animate-pulse" />
+        <div className="h-16 bg-card rounded-[22px] animate-pulse" />
       </div>
     );
   }
@@ -199,22 +199,22 @@ export function TripChecklistTab({ tripId }: TripChecklistTabProps) {
   if (!items || items.length === 0) {
     return (
       <div className="space-y-4">
-        <div className="bg-card border border-border rounded-[14px] p-5 space-y-1">
+        <div className="bg-card rounded-[22px] p-5 space-y-1">
           <div className="flex items-center gap-2">
             <ListChecks className="w-4.5 h-4.5" style={{ color: "var(--terra)" }} />
-            <p className="text-[14px] font-medium" style={{ color: "var(--noche)" }}>
+            <p className="text-[16px] font-medium" style={{ color: "var(--noche)" }}>
               Crea tu checklist de viaje
             </p>
           </div>
-          <p className="text-[12px] text-muted-foreground">
+          <p className="text-[15px] text-muted-foreground">
             Selecciona las tareas que quieres llevar bajo control antes de tu viaje. Podrás añadir más después.
           </p>
         </div>
 
-        <div className="bg-card border border-border rounded-[14px] p-4 space-y-2">
+        <div className="bg-card rounded-[22px] p-4 space-y-2">
           <div className="flex items-center gap-1.5 mb-1">
             <Sparkles className="w-3.5 h-3.5" style={{ color: "var(--terra)" }} />
-            <p className="text-[12px] font-medium uppercase tracking-wide text-muted-foreground">Sugeridas</p>
+            <p className="text-[15px] font-medium text-muted-foreground">Sugeridas</p>
           </div>
           {(suggestions?.suggested ?? []).map(title => (
             <label key={title} className="flex items-center gap-2.5 py-1.5 cursor-pointer">
@@ -222,16 +222,16 @@ export function TripChecklistTab({ tripId }: TripChecklistTabProps) {
                 checked={selectedSuggested.has(title)}
                 onCheckedChange={() => toggleSuggested(title)}
               />
-              <span className="text-[13px]" style={{ color: "var(--noche)" }}>{title}</span>
+              <span className="text-[15px]" style={{ color: "var(--noche)" }}>{title}</span>
             </label>
           ))}
         </div>
 
         {suggestions && suggestions.agency.length > 0 && (
-          <div className="bg-card border border-border rounded-[14px] p-4 space-y-2">
+          <div className="bg-card rounded-[22px] p-4 space-y-2">
             <div className="flex items-center gap-1.5 mb-1">
               <Building2 className="w-3.5 h-3.5" style={{ color: "var(--indigo)" }} />
-              <p className="text-[12px] font-medium uppercase tracking-wide text-muted-foreground">De tu agencia</p>
+              <p className="text-[15px] font-medium text-muted-foreground">De tu agencia</p>
             </div>
             {suggestions.agency.map(t => (
               <label key={t.id} className="flex items-center gap-2.5 py-1.5 cursor-pointer">
@@ -239,7 +239,7 @@ export function TripChecklistTab({ tripId }: TripChecklistTabProps) {
                   checked={selectedAgency.has(t.id)}
                   onCheckedChange={() => toggleAgency(t.id)}
                 />
-                <span className="text-[13px]" style={{ color: "var(--noche)" }}>{t.title}</span>
+                <span className="text-[15px]" style={{ color: "var(--noche)" }}>{t.title}</span>
               </label>
             ))}
           </div>
@@ -261,29 +261,29 @@ export function TripChecklistTab({ tripId }: TripChecklistTabProps) {
   // ── Checklist view ─────────────────────────────────────────────────────────
   return (
     <div className="space-y-4">
-      <div className="bg-card border border-border rounded-[14px] p-4 space-y-2">
+      <div className="bg-card rounded-[22px] p-4 space-y-2">
         <div className="flex items-center justify-between">
-          <p className="text-[13px] font-medium" style={{ color: "var(--noche)" }}>Progreso</p>
-          <p className="text-[13px] font-semibold" style={{ color: "var(--terra)" }}>{progress}%</p>
+          <p className="text-[15px] font-medium" style={{ color: "var(--noche)" }}>Progreso</p>
+          <p className="text-[15px] font-medium" style={{ color: "var(--indigo)" }}>{progress}%</p>
         </div>
         <div className="h-2 rounded-full bg-muted overflow-hidden">
           <div
             className="h-full rounded-full transition-all"
-            style={{ width: `${progress}%`, background: "var(--terra)" }}
+            style={{ width: `${progress}%`, background: "var(--indigo)" }}
           />
         </div>
       </div>
 
       <div className="space-y-2">
         {items.map(item => (
-          <div key={item.id} className="flex items-center gap-3 p-3 rounded-[14px] border border-border bg-card">
+          <div key={item.id} className="flex items-center gap-3 p-3 rounded-[22px] bg-card">
             <Checkbox
               checked={item.completed}
               onCheckedChange={() => handleToggleItem(item)}
             />
             <div className="flex-1 min-w-0 flex items-center gap-2">
               <span
-                className="text-[13px] truncate"
+                className="text-[15px] truncate"
                 style={{
                   color: item.completed ? "var(--muted-foreground)" : "var(--noche)",
                   textDecoration: item.completed ? "line-through" : "none",
@@ -295,7 +295,7 @@ export function TripChecklistTab({ tripId }: TripChecklistTabProps) {
             </div>
             {item.origin === "agency" ? (
               <span
-                className="p-1.5 rounded-[8px] text-muted-foreground/40 shrink-0 cursor-not-allowed"
+                className="p-2.5 rounded-full text-muted-foreground/40 shrink-0 cursor-not-allowed"
                 title="Definida por tu agencia, no se puede eliminar"
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -303,7 +303,7 @@ export function TripChecklistTab({ tripId }: TripChecklistTabProps) {
             ) : (
               <button
                 onClick={() => handleDeleteItem(item)}
-                className="p-1.5 rounded-[8px] text-muted-foreground hover:text-destructive hover:bg-accent transition-colors shrink-0"
+                className="p-2.5 rounded-full text-muted-foreground hover:text-destructive hover:bg-accent transition-colors shrink-0"
                 title="Eliminar tarea"
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -320,14 +320,14 @@ export function TripChecklistTab({ tripId }: TripChecklistTabProps) {
           value={newTitle}
           onChange={e => setNewTitle(e.target.value)}
           onKeyDown={e => { if (e.key === "Enter") handleAddPersonal(); }}
-          className="h-9 text-[13px]"
+          className="h-11 text-[15px]"
         />
         <Button
           size="sm"
           onClick={handleAddPersonal}
           disabled={!newTitle.trim() || createItem.isPending}
           style={{ background: "var(--terra)", color: "#fff" }}
-          className="h-9 gap-1.5 text-[12px] shrink-0"
+          className="h-11 gap-1.5 text-[15px] shrink-0"
         >
           <Plus className="w-3.5 h-3.5" />
           Añadir

@@ -36,7 +36,7 @@ export function TravelerTagSelector() {
   const removeTag = useRemoveMyTravelerTag({ mutation: { onSuccess: invalidateTags } });
 
   if (catalogLoading || tagsLoading) {
-    return <div className="h-40 bg-card border border-border rounded-[14px] animate-pulse" />;
+    return <div className="h-40 bg-card rounded-[22px] animate-pulse" />;
   }
 
   const selectedIds = new Set(myTags.map(t => t.id));
@@ -57,15 +57,15 @@ export function TravelerTagSelector() {
   return (
     <div className="space-y-6">
       <div className="space-y-2.5">
-        <h3 className="text-[13px] font-medium" style={{ color: "#2D1F0E" }}>Estilo de viaje</h3>
+        <h3 className="text-[15px] font-medium" style={{ color: "var(--noche)" }}>Estilo de viaje</h3>
         <TagGrid entries={estiloEntries} selectedIds={selectedIds} onToggle={toggle} />
       </div>
 
       <div className="space-y-4">
-        <h3 className="text-[13px] font-medium" style={{ color: "#2D1F0E" }}>Intereses</h3>
+        <h3 className="text-[15px] font-medium" style={{ color: "var(--noche)" }}>Intereses</h3>
         {groupByFamily(interesesEntries).map(([family, entries]) => (
           <div key={family} className="space-y-2.5">
-            <h4 className="text-[12px] uppercase tracking-wider text-muted-foreground">{FAMILY_LABELS[family] ?? family}</h4>
+            <h4 className="text-[15px] text-muted-foreground">{FAMILY_LABELS[family] ?? family}</h4>
             <TagGrid entries={entries} selectedIds={selectedIds} onToggle={toggle} />
           </div>
         ))}
@@ -93,12 +93,12 @@ function TagGrid({
             className={cn(
               "text-left rounded-[12px] border px-3 py-2.5 transition-colors",
               selected
-                ? "border-transparent bg-[#3D2F6B] text-white"
-                : "border-border bg-card hover:border-[#3D2F6B]/40",
+                ? "border-transparent bg-[var(--indigo)] text-white"
+                : "border-border bg-card hover:border-[var(--indigo)]/40",
             )}
           >
-            <p className="text-[13px] font-medium">{entry.label}</p>
-            <p className={cn("text-[11px] mt-0.5", selected ? "text-white/75" : "text-muted-foreground")}>
+            <p className="text-[15px] font-medium">{entry.label}</p>
+            <p className={cn("text-[13px] mt-0.5", selected ? "text-white/75" : "text-muted-foreground")}>
               {entry.description}
             </p>
           </button>

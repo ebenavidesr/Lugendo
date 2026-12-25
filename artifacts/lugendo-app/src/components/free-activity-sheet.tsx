@@ -73,88 +73,88 @@ export function FreeActivitySheet({ tripId, dayId, open, onOpenChange }: FreeAct
           <SheetTitle className="text-[15px] font-semibold" style={{ color: "var(--noche)" }}>
             Añadir actividad libre
           </SheetTitle>
-          <p className="text-[12px]" style={{ color: "var(--text-ter)" }}>
+          <p className="text-[15px]" style={{ color: "var(--text-ter)" }}>
             Solo tú podrás editarla; el grupo y la agencia la verán en el itinerario.
           </p>
         </SheetHeader>
 
         <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
           <div>
-            <label className="text-[12px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>
+            <label className="text-[15px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>
               Nombre de la actividad *
             </label>
             <Input
               placeholder="Visita al mercado, paseo por el río…"
               value={title}
               onChange={e => setTitle(e.target.value)}
-              className="h-9 text-[13px]"
+              className="h-11 text-[15px]"
               autoFocus
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="text-[12px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>
+              <label className="text-[15px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>
                 Hora de inicio
               </label>
               <Input
                 type="time"
                 value={startTime}
                 onChange={e => setStartTime(e.target.value)}
-                className="h-9 text-[13px]"
+                className="h-11 text-[15px]"
               />
             </div>
             <div>
-              <label className="text-[12px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>
+              <label className="text-[15px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>
                 Hora de fin
               </label>
               <Input
                 type="time"
                 value={endTime}
                 onChange={e => setEndTime(e.target.value)}
-                className="h-9 text-[13px]"
+                className="h-11 text-[15px]"
               />
             </div>
           </div>
 
           <div>
-            <label className="text-[12px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>
+            <label className="text-[15px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>
               Cómo llegarás (transporte)
             </label>
             <TransportSelect
               value={transportMode}
               onChange={setTransportMode}
               placeholder="Sin transporte definido"
-              className="h-9 text-[13px]"
+              className="h-11 text-[15px]"
             />
           </div>
 
           <div>
-            <label className="text-[12px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>
+            <label className="text-[15px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>
               Empresa / Contacto
             </label>
             <Input
               placeholder="Nombre del tour, empresa, teléfono…"
               value={companyContact}
               onChange={e => setCompanyContact(e.target.value)}
-              className="h-9 text-[13px]"
+              className="h-11 text-[15px]"
             />
           </div>
 
           <div>
-            <label className="text-[12px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>
+            <label className="text-[15px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>
               Dirección
             </label>
             <Input
               placeholder="Calle, plaza, punto de referencia…"
               value={addressOverride}
               onChange={e => setAddressOverride(e.target.value)}
-              className="h-9 text-[13px]"
+              className="h-11 text-[15px]"
             />
           </div>
 
           <div>
-            <label className="text-[12px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>
+            <label className="text-[15px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>
               Notas
             </label>
             <Textarea
@@ -162,7 +162,7 @@ export function FreeActivitySheet({ tripId, dayId, open, onOpenChange }: FreeAct
               value={notes}
               onChange={e => setNotes(e.target.value)}
               rows={3}
-              className="text-[13px] resize-none"
+              className="text-[15px] resize-none"
             />
           </div>
         </div>
@@ -171,15 +171,15 @@ export function FreeActivitySheet({ tripId, dayId, open, onOpenChange }: FreeAct
           <button
             onClick={handleSave}
             disabled={!title.trim() || addActivity.isPending}
-            className="flex-1 h-9 rounded-[8px] text-[13px] font-medium disabled:opacity-40 inline-flex items-center justify-center gap-1.5"
-            style={{ background: "var(--terra)", color: "#FAF2EB" }}
+            className="flex-1 h-11 rounded-full text-[15px] font-medium disabled:opacity-40 inline-flex items-center justify-center gap-1.5"
+            style={{ background: "var(--terra)", color: "var(--arena)" }}
           >
             <Plus className="w-3.5 h-3.5" />
             {addActivity.isPending ? "Añadiendo…" : "Añadir al itinerario"}
           </button>
           <button
             onClick={handleClose}
-            className="h-9 px-4 rounded-[8px] text-[13px] font-medium border border-border/60"
+            className="h-11 px-4 rounded-full text-[15px] font-medium border border-border/60"
             style={{ color: "var(--noche)" }}
           >
             Cancelar

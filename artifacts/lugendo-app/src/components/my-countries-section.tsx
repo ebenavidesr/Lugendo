@@ -13,8 +13,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Button } from "@/components/ui/button";
 
 const LIST_META = {
-  visitado: { label: "Visitados", icon: MapPin, bg: "#FAEEE4", fg: "#C4793A" },
-  objetivo: { label: "Quiero visitar", icon: Target, bg: "#EAE6F5", fg: "#3D2F6B" },
+  visitado: { label: "Visitados", icon: MapPin, bg: "var(--terra-light)", fg: "var(--terra)" },
+  objetivo: { label: "Quiero visitar", icon: Target, bg: "var(--indigo-light)", fg: "var(--indigo)" },
 } as const;
 
 function CountryChip({
@@ -27,7 +27,7 @@ function CountryChip({
   const meta = LIST_META[country.status];
   return (
     <span
-      className="inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1.5 rounded-full text-[13px] font-medium"
+      className="inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1.5 rounded-full text-[15px] font-medium"
       style={{ background: meta.bg, color: meta.fg }}
     >
       <span>{countryFlagEmoji(country.countryCode)}</span>
@@ -94,7 +94,7 @@ function AddCountryButton({ status, existingCodes }: { status: "visitado" | "obj
         <Button
           variant="outline"
           size="sm"
-          className="h-8 gap-1.5 text-[12px] rounded-full"
+          className="h-11 gap-1.5 text-[15px] rounded-full"
         >
           <Plus className="w-3.5 h-3.5" />
           Añadir país
@@ -123,13 +123,13 @@ function CountryList({ status, countries }: { status: "visitado" | "objetivo"; c
   const existingCodes = new Set(countries.map(c => c.countryCode));
 
   return (
-    <div className="bg-card border border-border rounded-[14px] p-5">
+    <div className="bg-card rounded-[22px] p-5">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
           <Icon className="w-4 h-4" style={{ color: meta.fg }} />
-          <h2 className="text-[14px] font-medium" style={{ color: "#2D1F0E" }}>{meta.label}</h2>
+          <h2 className="text-[16px] font-medium" style={{ color: "var(--noche)" }}>{meta.label}</h2>
           <span
-            className="text-[11px] font-semibold rounded-full px-2 py-0.5"
+            className="text-[13px] font-semibold rounded-full px-2 py-0.5"
             style={{ background: meta.bg, color: meta.fg }}
           >
             {countries.length}
@@ -143,7 +143,7 @@ function CountryList({ status, countries }: { status: "visitado" | "objetivo"; c
           <div className="w-12 h-12 rounded-full flex items-center justify-center mb-3" style={{ background: meta.bg }}>
             <Icon className="w-5 h-5" style={{ color: meta.fg }} />
           </div>
-          <p className="text-[12px] text-muted-foreground max-w-xs">
+          <p className="text-[15px] text-muted-foreground max-w-xs">
             {status === "visitado" ? "Todavía no marcaste ningún país como visitado." : "Todavía no añadiste países que quieras visitar."}
           </p>
         </div>
@@ -175,8 +175,8 @@ export function MyCountriesSection() {
   if (isLoading) {
     return (
       <div className="space-y-3">
-        <div className="h-32 bg-card border border-border rounded-[14px] animate-pulse" />
-        <div className="h-32 bg-card border border-border rounded-[14px] animate-pulse" />
+        <div className="h-32 bg-card rounded-[22px] animate-pulse" />
+        <div className="h-32 bg-card rounded-[22px] animate-pulse" />
       </div>
     );
   }

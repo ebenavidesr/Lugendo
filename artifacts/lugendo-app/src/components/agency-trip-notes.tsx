@@ -112,14 +112,14 @@ export function AgencyTripNotes({ tripId, days = [], readOnly = false }: AgencyT
   return (
     <div className="bg-card border border-border rounded-[14px] shadow-sm overflow-hidden">
       <div className="flex items-center justify-between px-5 py-3.5 border-b border-border">
-        <span className="text-[13px] font-medium" style={{ color: "#2D1F0E" }}>
+        <span className="text-[13px] font-medium" style={{ color: "var(--noche)" }}>
           Notas ({notes?.length ?? 0})
         </span>
         {!readOnly && !showForm && (
           <button
             onClick={() => setShowForm(true)}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] text-[12px] font-medium disabled:opacity-50 disabled:cursor-not-allowed"
-            style={{ background: "#C4793A", color: "#FAF2EB" }}
+            style={{ background: "var(--terra)", color: "var(--arena)" }}
           >
             <Plus className="w-3.5 h-3.5" />
             Nueva nota

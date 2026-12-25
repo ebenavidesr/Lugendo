@@ -130,7 +130,7 @@ export function TripMapTab({ tripId, onNavigateToDay }: TripMapTabProps) {
             type: "line",
             source: "trip-route",
             layout: { "line-join": "round", "line-cap": "round" },
-            paint: { "line-color": "#C4793A", "line-width": 3 },
+            paint: { "line-color": "#A65A20", "line-width": 3 },
           });
         });
       }

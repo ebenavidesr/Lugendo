@@ -46,7 +46,7 @@ export function LugendoWordmark({ variant = "light", size = "md" }: LugendoWordm
       style={{ letterSpacing: "-0.02em" }}
     >
       <span style={{ color: base }}>Lu</span>
-      <span style={{ color: "#C4793A" }}>g</span>
+      <span style={{ color: variant === "dark" ? "#F0A868" : "#C4793A" }}>g</span>
       <span style={{ color: base }}>endo</span>
     </span>
   );

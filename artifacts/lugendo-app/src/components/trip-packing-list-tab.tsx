@@ -75,8 +75,8 @@ export function TripPackingListTab({ tripId }: TripPackingListTabProps) {
   if (isLoading) {
     return (
       <div className="space-y-2">
-        <div className="h-16 bg-card border border-border rounded-[14px] animate-pulse" />
-        <div className="h-16 bg-card border border-border rounded-[14px] animate-pulse" />
+        <div className="h-16 bg-card rounded-[22px] animate-pulse" />
+        <div className="h-16 bg-card rounded-[22px] animate-pulse" />
       </div>
     );
   }
@@ -92,27 +92,27 @@ export function TripPackingListTab({ tripId }: TripPackingListTabProps) {
 
   return (
     <div className="space-y-4">
-      <div className="bg-card border border-border rounded-[14px] p-4 space-y-2">
+      <div className="bg-card rounded-[22px] p-4 space-y-2">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5" style={{ color: "var(--terra)" }} />
-            <p className="text-[13px] font-medium" style={{ color: "var(--noche)" }}>
+            <p className="text-[15px] font-medium" style={{ color: "var(--noche)" }}>
               Equipaje sugerido para tu viaje
             </p>
           </div>
-          <p className="text-[13px] font-semibold" style={{ color: "var(--terra)" }}>{progress}%</p>
+          <p className="text-[15px] font-medium" style={{ color: "var(--indigo)" }}>{progress}%</p>
         </div>
         <div className="h-2 rounded-full bg-muted overflow-hidden">
           <div
             className="h-full rounded-full transition-all"
-            style={{ width: `${progress}%`, background: "var(--terra)" }}
+            style={{ width: `${progress}%`, background: "var(--indigo)" }}
           />
         </div>
-        <p className="text-[11px] text-muted-foreground">{packed} de {total} elementos empaquetados</p>
+        <p className="text-[13px] text-muted-foreground">{packed} de {total} elementos empaquetados</p>
       </div>
 
       {total === 0 ? (
-        <div className="bg-card border border-border rounded-[14px] p-8 text-center">
+        <div className="bg-card rounded-[22px] p-8 text-center">
           <Luggage className="w-8 h-8 mx-auto mb-3" style={{ color: "var(--terra)" }} />
           <p className="text-sm text-muted-foreground">
             La lista de equipaje se generará automáticamente para este viaje
@@ -124,10 +124,10 @@ export function TripPackingListTab({ tripId }: TripPackingListTabProps) {
             const meta = CATEGORY_META[group.category];
             const Icon = meta.icon;
             return (
-              <div key={group.category} className="bg-card border border-border rounded-[14px] p-4 space-y-2">
+              <div key={group.category} className="bg-card rounded-[22px] p-4 space-y-2">
                 <div className="flex items-center gap-1.5 mb-1">
                   <Icon className="w-3.5 h-3.5" style={{ color: "var(--indigo)" }} />
-                  <p className="text-[12px] font-medium uppercase tracking-wide text-muted-foreground">{meta.label}</p>
+                  <p className="text-[15px] font-medium text-muted-foreground">{meta.label}</p>
                 </div>
                 {group.items.map(item => (
                   <div key={item.id} className="flex items-center gap-3 py-1">
@@ -136,7 +136,7 @@ export function TripPackingListTab({ tripId }: TripPackingListTabProps) {
                       onCheckedChange={() => handleToggleItem(item)}
                     />
                     <span
-                      className="flex-1 text-[13px] truncate"
+                      className="flex-1 text-[15px] truncate"
                       style={{
                         color: item.packed ? "var(--muted-foreground)" : "var(--noche)",
                         textDecoration: item.packed ? "line-through" : "none",
@@ -146,7 +146,7 @@ export function TripPackingListTab({ tripId }: TripPackingListTabProps) {
                     </span>
                     <button
                       onClick={() => handleDeleteItem(item)}
-                      className="p-1.5 rounded-[8px] text-muted-foreground hover:text-destructive hover:bg-accent transition-colors shrink-0"
+                      className="p-2.5 rounded-full text-muted-foreground hover:text-destructive hover:bg-accent transition-colors shrink-0"
                       title="Eliminar elemento"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -166,10 +166,10 @@ export function TripPackingListTab({ tripId }: TripPackingListTabProps) {
           value={newTitle}
           onChange={e => setNewTitle(e.target.value)}
           onKeyDown={e => { if (e.key === "Enter") handleAddPersonal(); }}
-          className="h-9 text-[13px]"
+          className="h-11 text-[15px]"
         />
         <Select value={newCategory} onValueChange={v => setNewCategory(v as TripPackingItemCategory)}>
-          <SelectTrigger className="h-9 text-[12px] w-36 shrink-0">
+          <SelectTrigger className="h-11 text-[15px] w-36 shrink-0">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -183,7 +183,7 @@ export function TripPackingListTab({ tripId }: TripPackingListTabProps) {
           onClick={handleAddPersonal}
           disabled={!newTitle.trim() || createItem.isPending}
           style={{ background: "var(--terra)", color: "#fff" }}
-          className="h-9 gap-1.5 text-[12px] shrink-0"
+          className="h-11 gap-1.5 text-[15px] shrink-0"
         >
           <Plus className="w-3.5 h-3.5" />
           Añadir

@@ -75,7 +75,7 @@ function AgencyForm({
       <DialogFooter className="pt-2">
         <Button variant="outline" onClick={onClose} disabled={isPending}>Cancelar</Button>
         <Button onClick={() => onSubmit(form)} disabled={isPending || !form.name || !form.slug}
-          style={{ background: "#C4793A", color: "#FAF2EB" }}>
+          style={{ background: "var(--terra)", color: "var(--arena)" }}>
           {isPending ? "Guardando…" : "Guardar"}
         </Button>
       </DialogFooter>
@@ -158,7 +158,7 @@ function CreateAgencyDialog({ onClose }: { onClose: () => void }) {
         <div className="pb-1">
           <label className="text-[12px] font-medium text-muted-foreground mb-1.5 block">Logo</label>
           <div className="flex items-center gap-3">
-            <div className="w-14 h-14 rounded-[10px] border border-border flex items-center justify-center overflow-hidden shrink-0" style={{ background: "#FAF2EB" }}>
+            <div className="w-14 h-14 rounded-[10px] border border-border flex items-center justify-center overflow-hidden shrink-0" style={{ background: "var(--arena)" }}>
               {logoPreview ? (
                 <img src={logoPreview} alt="Logo" className="w-full h-full object-contain" />
               ) : (
@@ -256,12 +256,12 @@ export default function Agencies() {
     <div className="p-6 max-w-4xl space-y-5">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-medium" style={{ color: "#2D1F0E" }}>Agencias</h1>
+          <h1 className="text-xl font-medium" style={{ color: "var(--noche)" }}>Agencias</h1>
           <p className="text-sm text-muted-foreground mt-0.5">Gestiona todas las agencias de la plataforma</p>
         </div>
         <Button onClick={() => setCreating(true)}
           className="inline-flex items-center gap-2 text-[13px] font-medium"
-          style={{ background: "#C4793A", color: "#FAF2EB", borderRadius: "8px" }}>
+          style={{ background: "var(--terra)", color: "var(--arena)", borderRadius: "8px" }}>
           <Plus className="w-4 h-4" /> Nueva agencia
         </Button>
       </div>
@@ -280,13 +280,13 @@ export default function Agencies() {
               <tr>
                 {["Agencia", "Slug", "Tipo", "Color", "Estado", ""].map(h => (
                   <th key={h} className="text-left px-5 py-2.5 text-[11px] font-medium uppercase tracking-wider border-b border-border"
-                    style={{ color: "#9C7A58", background: "#FAF2EB" }}>{h}</th>
+                    style={{ color: "var(--text-ter)", background: "var(--arena)" }}>{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {agencies.map(agency => (
-                <tr key={agency.id} className="border-b border-border/60 hover:bg-[#ECD5B8]/20 transition-colors group">
+                <tr key={agency.id} className="border-b border-border/60 hover:bg-[var(--duna)]/20 transition-colors group">
                   <td className="px-5 py-3">
                     <Link href={`/agencies/${agency.id}`} className="flex items-center gap-3 hover:opacity-80 transition-opacity">
                       {(agency.logoFileUrl ?? agency.logoUrl) ? (
@@ -297,7 +297,7 @@ export default function Agencies() {
                           <Building2 className="w-3.5 h-3.5 text-white" />
                         </div>
                       )}
-                      <span className="font-medium" style={{ color: "#2D1F0E" }}>{agency.name}</span>
+                      <span className="font-medium" style={{ color: "var(--noche)" }}>{agency.name}</span>
                     </Link>
                   </td>
                   <td className="px-5 py-3">

@@ -3,12 +3,14 @@ import { useParams, Link, useLocation } from "wouter";
 import { useGetPublicItinerary, getGetPublicItineraryQueryKey, PublicItineraryDay } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
 import { LugendoCompass } from "@/components/logo";
-import { TravelerHeader } from "@/components/layout/traveler-header";
+import { TravelerLayout } from "@/components/layout/traveler-layout";
+import { LoadingScreen } from "@/components/loading-screen";
+import { Button } from "@/components/ui/button";
+import { CoverScrim, TripCover } from "@/components/trip-scene";
 import { ContactAgencyDialog } from "@/components/contact-agency-dialog";
-import { DayPhotoZone } from "@/components/day-photo-editor";
 import { TransitNightBadge } from "@/components/day-hotel-panel";
 import { getTransportOption } from "@/components/transport-select";
-import { MapPin, ArrowLeft, Mail, Hotel, ChevronDown, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronLeft, Hotel, Mail } from "lucide-react";
 
 function dayTitle(day: PublicItineraryDay): string {
   if (day.cityFrom && day.cityTo) return `${day.cityFrom} → ${day.cityTo}`;
@@ -19,98 +21,50 @@ function DayCard({ day, expanded, onToggle }: { day: PublicItineraryDay; expande
   const hotel = day.hotels[0] ?? null;
   const transportOpt = getTransportOption(day.transport);
 
-  if (!expanded) {
-    return (
-      <button
-        onClick={onToggle}
-        className="w-full flex items-center gap-3 px-4 border border-border rounded-[14px] text-left hover:bg-muted/40 transition-colors"
-        style={{ minHeight: 44, background: "white" }}>
-        <div className="w-7 h-7 rounded-[7px] flex items-center justify-center text-[11px] font-semibold shrink-0"
-          style={{ background: "var(--indigo)", color: "#FAF2EB" }}>
-          {day.dayNumber}
-        </div>
-        <div className="flex-1 min-w-0 py-2.5">
-          <p className="text-[13px] font-medium truncate" style={{ color: "var(--noche)" }}>{dayTitle(day)}</p>
-          <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-            {day.activities.length > 0 && (
-              <span className="text-[11px]" style={{ color: "#9C7A58" }}>
-                {day.activities.length} {day.activities.length === 1 ? "actividad" : "actividades"}
+  return (
+    <section className="rounded-[22px] bg-card overflow-hidden">
+      <h3 className="m-0">
+        <button onClick={onToggle} aria-expanded={expanded} className="w-full flex items-center gap-3.5 min-h-[64px] px-4 sm:px-5 py-3 text-left">
+          <span className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 text-[16px] text-white" style={{ background: "var(--indigo)" }}>{day.dayNumber}</span>
+          <span className="flex-1 min-w-0">
+            <span className="block text-[17px] leading-[22px]">{dayTitle(day)}</span>
+            {transportOpt && (
+              <span className="block text-[15px] leading-5 font-sans font-normal tracking-normal" style={{ color: "var(--text-sec)" }}>
+                <span aria-hidden="true">{transportOpt.icon}</span> {transportOpt.label}
               </span>
+            )}
+          </span>
+          <ChevronDown className={`w-5 h-5 shrink-0 transition-transform ${expanded ? "rotate-180" : ""}`} style={{ color: "var(--text-sec)" }} />
+        </button>
+      </h3>
+      {expanded && (
+        <div className="px-4 sm:px-5 pb-5 flex flex-col sm:flex-row gap-4">
+          {day.photoUrl && <img src={day.photoUrl} alt="" className="w-full sm:w-[150px] aspect-square max-h-[220px] object-cover rounded-[18px] shrink-0" />}
+          <div className="flex-1 min-w-0 space-y-3 text-[16px] leading-[23px]">
+            {day.description && <p className="whitespace-pre-line">{day.description}</p>}
+            {day.activities.length > 0 && (
+              <ul className="list-none m-0 p-0 divide-y divide-border">
+                {day.activities.map((activity, idx) => (
+                  <li key={idx} className="flex items-start gap-3 py-2.5">
+                    {activity.startTime && <span className="shrink-0 w-12 tabular-nums" style={{ color: "var(--text-sec)" }}>{activity.startTime.slice(0, 5)}</span>}
+                    <div className="min-w-0">
+                      <p className="font-medium">{activity.activityName}</p>
+                      {activity.notes && <p className="text-[15px] leading-5" style={{ color: "var(--text-sec)" }}>{activity.notes}</p>}
+                    </div>
+                  </li>
+                ))}
+              </ul>
             )}
             {day.isTransitNight ? <TransitNightBadge /> : hotel && (
-              <span className="inline-flex items-center gap-1 text-[11px] px-1.5 py-0.5 rounded-full" style={{ background: "var(--arena)", color: "#7A5C3A" }}>
-                <Hotel className="w-3 h-3" /> {hotel.hotelName}
-              </span>
+              <p className="flex items-center gap-2">
+                <Hotel className="w-5 h-5 shrink-0" strokeWidth={1.7} style={{ color: "var(--text-sec)" }} />
+                <span><span className="font-medium">{hotel.hotelName}</span>{hotel.hotelCity && ` · ${hotel.hotelCity}`}</span>
+              </p>
             )}
           </div>
         </div>
-        <ChevronRight className="w-4 h-4 shrink-0 opacity-30" />
-      </button>
-    );
-  }
-
-  return (
-    <div className="border border-border rounded-[18px] overflow-hidden" style={{ background: "white" }}>
-      <div className="flex flex-col sm:flex-row gap-3 sm:gap-5 p-4">
-        {day.photoUrl && (
-          <div className="shrink-0">
-            <DayPhotoZone photoUrl={day.photoUrl} editable={false} onSave={async () => {}} square={140} className="rounded-[10px]" />
-          </div>
-        )}
-        <div className="flex-1 min-w-0">
-          <div className="flex items-start justify-between gap-2">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[12px] font-medium uppercase tracking-[0.5px]" style={{ color: "var(--terra)" }}>Día {day.dayNumber}</span>
-              {(day.cityTo ?? day.cityFrom) && (
-                <span className="text-[12px]" style={{ color: "var(--ocre)" }}>· {day.cityTo ?? day.cityFrom}</span>
-              )}
-            </div>
-            <button onClick={onToggle} className="shrink-0 p-1.5 -m-1.5 rounded-[8px] opacity-70 hover:opacity-100 hover:bg-muted/40 transition-all" style={{ color: "var(--ocre)" }}>
-              <ChevronDown className="w-4 h-4" />
-            </button>
-          </div>
-          <h3 className="text-[17px] font-medium mt-1" style={{ color: "var(--noche)" }}>{dayTitle(day)}</h3>
-          {transportOpt && (
-            <p className="text-[12px] mt-0.5 flex items-center gap-1.5" style={{ color: "#9C7A58" }}>
-              <span>{transportOpt.icon}</span> {transportOpt.label}
-            </p>
-          )}
-          {day.description && (
-            <p className="text-[12px] mt-2 leading-relaxed" style={{ color: "var(--noche)" }}>{day.description}</p>
-          )}
-
-          {day.isTransitNight ? (
-            <div className="mt-3"><TransitNightBadge /></div>
-          ) : hotel && (
-            <div className="mt-3 flex items-center gap-2 text-[12px]" style={{ color: "var(--noche)" }}>
-              <Hotel className="w-3.5 h-3.5 shrink-0" style={{ color: "var(--terra)" }} />
-              <span className="font-medium">{hotel.hotelName}</span>
-              {hotel.hotelCity && <span style={{ color: "#9C7A58" }}>· {hotel.hotelCity}</span>}
-            </div>
-          )}
-
-          {day.activities.length > 0 && (
-            <ul className="list-none m-0 p-0 mt-3">
-              {day.activities.map((activity, idx) => (
-                <li key={idx} className={idx > 0 ? "border-t" : ""} style={{ borderColor: "var(--arena)" }}>
-                  <div className="flex items-start gap-2.5 py-2">
-                    <span className="shrink-0 whitespace-nowrap text-[12px] tabular-nums" style={{ color: "var(--ocre)", minWidth: 44 }}>
-                      {activity.startTime || "—"}
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-[13px]" style={{ color: "var(--noche)" }}>{activity.activityName}</p>
-                      {activity.notes && (
-                        <p className="text-[11px] mt-0.5" style={{ color: "#9C7A58" }}>{activity.notes}</p>
-                      )}
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </div>
-    </div>
+      )}
+    </section>
   );
 }
 
@@ -140,75 +94,59 @@ export default function ItineraryPublicDetail() {
     setContactOpen(true);
   };
 
-  if (isLoading) {
-    return <div className="min-h-screen flex items-center justify-center" style={{ background: "var(--arena)" }}>Cargando…</div>;
-  }
+  if (isLoading) return <LoadingScreen />;
 
   if (isError || !itinerary) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center p-4 text-center" style={{ background: "var(--arena)" }}>
-        <LugendoCompass size={40} variant="light" className="mb-4" />
-        <p className="text-[15px]" style={{ color: "#2D1F0E" }}>Este itinerario no existe o ya no está publicado.</p>
-        <Link href="/buscar" className="text-[13px] font-medium mt-3" style={{ color: "#C4793A" }}>← Volver al buscador</Link>
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-6 text-center bg-background font-sans">
+        <LugendoCompass size={64} variant="light" />
+        <h1 className="text-[24px] leading-[30px] font-medium">Este viaje ya no está publicado</h1>
+        <Button asChild size="lg"><Link href="/buscar">Explorar viajes</Link></Button>
       </div>
     );
   }
 
-  const accent = itinerary.agency.primaryColor || "#C4793A";
-
   return (
-    <div className="min-h-screen bg-background text-foreground font-sans">
-      <TravelerHeader maxWidth="max-w-4xl" />
+    <TravelerLayout>
+      <div className="space-y-5">
+        <Link href="/buscar" className="inline-flex items-center gap-1 min-h-11 -ml-1 text-[16px] font-medium text-primary">
+          <ChevronLeft className="w-5 h-5" /> Explorar
+        </Link>
 
-      <main className="max-w-4xl w-full mx-auto px-4 py-8 space-y-5">
-        <div>
-          <Link href="/buscar" className="inline-flex items-center gap-1 text-[12px] text-muted-foreground mb-2 hover:text-foreground">
-            <ArrowLeft className="w-3.5 h-3.5" /> Explorar viajes
-          </Link>
-          <h1 className="text-2xl font-medium" style={{ color: "#2D1F0E" }}>{itinerary.name}</h1>
-          <div className="flex items-center gap-3 mt-1 flex-wrap">
-            {itinerary.countries.length > 0 && (
-              <span className="flex items-center gap-1 text-sm text-muted-foreground">
-                <MapPin className="w-3.5 h-3.5" /> {itinerary.countries.join(", ")}
-              </span>
-            )}
-            <span className="text-sm text-muted-foreground">{itinerary.numDays} días</span>
+        <div className="relative rounded-[28px] overflow-hidden min-h-[260px] flex items-end text-white" style={{ background: "var(--indigo)" }}>
+          <div className="absolute inset-0"><TripCover photoUrl={itinerary.days.find(d => d.photoUrl)?.photoUrl} seed={itinerary.id} /></div>
+          <CoverScrim />
+          <div className="relative p-6 pt-24">
+            <h1 className="text-[30px] leading-[36px] lg:text-[40px] lg:leading-[46px] font-medium tracking-[-0.02em]">{itinerary.name}</h1>
+            <p className="text-[17px] mt-1">
+              {[itinerary.countries.join(", "), `${itinerary.numDays} ${itinerary.numDays === 1 ? "día" : "días"}`].filter(Boolean).join(" · ")}
+            </p>
           </div>
-          <Link href={`/${itinerary.agency.slug}`} className="text-[13px] font-medium mt-1.5 inline-block" style={{ color: accent }}>
-            {itinerary.agency.name}
-          </Link>
         </div>
 
-        {/* CTA de contacto — destacado */}
-        <div className="rounded-[14px] shadow-sm p-5 flex items-center justify-between gap-4 flex-wrap" style={{ background: accent }}>
-          <p className="text-[15px] font-medium text-white">
-            ¿Te gusta este viaje? Ponte en contacto con la agencia para pedir más información
-          </p>
-          <button
-            onClick={openContact}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[8px] text-[13px] font-medium shrink-0 whitespace-nowrap"
-            style={{ background: "#fff", color: accent }}>
-            <Mail className="w-3.5 h-3.5" /> Contactar con la agencia
-          </button>
+        <div className="rounded-[22px] bg-card p-5 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="text-[15px]" style={{ color: "var(--text-sec)" }}>Lo organiza</p>
+            <Link href={`/${itinerary.agency.slug}`} className="inline-flex items-center gap-1 min-h-11 -my-1.5 text-[17px] font-medium underline underline-offset-4 decoration-[var(--lg-border)]">
+              {itinerary.agency.name}
+            </Link>
+          </div>
+          <Button size="lg" onClick={openContact}><Mail /> Consultar</Button>
         </div>
 
         {itinerary.description && (
-          <div className="bg-card border border-border rounded-[14px] shadow-sm p-5">
-            <p className="text-sm text-muted-foreground">{itinerary.description}</p>
+          <div className="bg-card rounded-[22px] p-5">
+            <p className="text-[17px] leading-[25px] whitespace-pre-line">{itinerary.description}</p>
           </div>
         )}
 
-        <div className="bg-card border border-border rounded-[14px] shadow-sm overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-border flex items-center justify-between">
-            <span className="text-[13px] font-medium" style={{ color: "#2D1F0E" }}>Días ({itinerary.days.length})</span>
-          </div>
-          <div className="p-4 space-y-3">
-            {itinerary.days.map(day => (
-              <DayCard key={day.id} day={day} expanded={!collapsedDays.has(day.dayNumber)} onToggle={() => toggleDay(day.dayNumber)} />
-            ))}
-          </div>
+        <h2 className="text-[20px] leading-[25px] font-medium">Día a día</h2>
+        <div className="space-y-3">
+          {itinerary.days.map(day => (
+            <DayCard key={day.id} day={day} expanded={!collapsedDays.has(day.dayNumber)} onToggle={() => toggleDay(day.dayNumber)} />
+          ))}
         </div>
-      </main>
+      </div>
 
       {contactOpen && (
         <ContactAgencyDialog
@@ -219,6 +157,6 @@ export default function ItineraryPublicDetail() {
           onClose={() => setContactOpen(false)}
         />
       )}
-    </div>
+    </TravelerLayout>
   );
 }

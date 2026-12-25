@@ -4,6 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import { BackOfficeLayout } from "@/components/layout/back-office-layout";
+import { LoadingScreen } from "@/components/loading-screen";
 import { TravelerLayout } from "@/components/layout/traveler-layout";
 
 // Pages
@@ -55,16 +56,16 @@ const queryClient = new QueryClient({
 
 function ProtectedBackOffice({ children }: { children: React.ReactNode }) {
   const { user, isLoading } = useAuth();
-  if (isLoading) return <div className="flex items-center justify-center min-h-screen">Loading…</div>;
+  if (isLoading) return <LoadingScreen />;
   if (!user || user.status !== "approved" || user.role === "traveler") return null;
   return <BackOfficeLayout>{children}</BackOfficeLayout>;
 }
 
-function ProtectedTraveler({ children }: { children: React.ReactNode }) {
+function ProtectedTraveler({ children, bleed }: { children: React.ReactNode; bleed?: boolean }) {
   const { user, isLoading } = useAuth();
-  if (isLoading) return <div className="flex items-center justify-center min-h-screen">Loading…</div>;
+  if (isLoading) return <LoadingScreen />;
   if (!user || user.status !== "approved" || user.role !== "traveler") return null;
-  return <TravelerLayout>{children}</TravelerLayout>;
+  return <TravelerLayout bleed={bleed}>{children}</TravelerLayout>;
 }
 
 function Router() {
@@ -163,7 +164,7 @@ function Router() {
       </Route>
       <Route path="/traveler/trips/:id">
         {() => (
-          <ProtectedTraveler><TravelerTrip /></ProtectedTraveler>
+          <ProtectedTraveler bleed><TravelerTrip /></ProtectedTraveler>
         )}
       </Route>
       <Route path="/traveler">

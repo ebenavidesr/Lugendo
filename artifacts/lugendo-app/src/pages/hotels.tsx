@@ -23,7 +23,7 @@ function Stars({ n }: { n: number | null | undefined }) {
   if (!n) return <span className="text-muted-foreground text-[12px]">—</span>;
   return (
     <span className="flex items-center gap-0.5">
-      {[...Array(n)].map((_, i) => <Star key={i} className="w-3 h-3 fill-current" style={{ color: "#C4793A" }} />)}
+      {[...Array(n)].map((_, i) => <Star key={i} className="w-3 h-3 fill-current" style={{ color: "var(--terra)" }} />)}
     </span>
   );
 }
@@ -130,7 +130,7 @@ function HotelForm({
             {/* ── Web search (creation only) ─────────────────────────────── */}
             {isNew && (
               <div className="rounded-[10px] border border-border p-3 space-y-2" style={{ background: "#F8F6FC" }}>
-                <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide" style={{ color: "#3D2F6B" }}>
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide" style={{ color: "var(--indigo)" }}>
                   <Globe className="w-3.5 h-3.5" /> Buscar en internet
                 </div>
                 <div className="flex gap-2">
@@ -145,7 +145,7 @@ function HotelForm({
                     type="button"
                     size="sm"
                     className="h-8 gap-1.5 shrink-0"
-                    style={{ background: "#3D2F6B", color: "white" }}
+                    style={{ background: "var(--indigo)", color: "white" }}
                     disabled={lookupLoading || !lookupQ.trim()}
                     onClick={handleLookup}
                   >
@@ -164,10 +164,10 @@ function HotelForm({
                         key={i}
                         type="button"
                         onClick={() => applyResult(r)}
-                        className="w-full text-left px-3 py-2 hover:bg-[#FAF2EB] transition-colors flex items-start justify-between gap-3 border-t border-border/40 first:border-t-0"
+                        className="w-full text-left px-3 py-2 hover:bg-[var(--arena)] transition-colors flex items-start justify-between gap-3 border-t border-border/40 first:border-t-0"
                       >
                         <div>
-                          <p className="text-[13px] font-medium" style={{ color: "#2D1F0E" }}>{r.name}</p>
+                          <p className="text-[13px] font-medium" style={{ color: "var(--noche)" }}>{r.name}</p>
                           {r.address && <p className="text-[11px] text-muted-foreground truncate max-w-[280px]">{r.address}</p>}
                         </div>
                         <span className="text-[11px] text-muted-foreground shrink-0 mt-0.5">{r.city}{r.country ? `, ${r.country}` : ""}</span>
@@ -252,7 +252,7 @@ function HotelForm({
                 <div className="flex items-center justify-between">
                   <FormLabel>Descripción (opcional)</FormLabel>
                   {descLoading && (
-                    <span className="flex items-center gap-1 text-[11px]" style={{ color: "#3D2F6B" }}>
+                    <span className="flex items-center gap-1 text-[11px]" style={{ color: "var(--indigo)" }}>
                       <Loader2 className="w-3 h-3 animate-spin" /> Generando…
                     </span>
                   )}
@@ -300,7 +300,7 @@ function HotelForm({
             <DialogFooter className="pt-2">
               <Button type="button" variant="outline" onClick={onCancel}>Cancelar</Button>
               <Button type="submit" disabled={isPending}
-                style={{ background: "#C4793A", color: "#FAF2EB" }}>
+                style={{ background: "var(--terra)", color: "var(--arena)" }}>
                 {isPending ? "Guardando…" : "Guardar hotel"}
               </Button>
             </DialogFooter>
@@ -406,14 +406,14 @@ export default function Hotels() {
     <div className="p-6 max-w-6xl space-y-5">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-medium" style={{ color: "#2D1F0E" }}>Hoteles</h1>
+          <h1 className="text-xl font-medium" style={{ color: "var(--noche)" }}>Hoteles</h1>
           <p className="text-sm text-muted-foreground mt-0.5">Catálogo de alojamientos de la agencia</p>
         </div>
         <button onClick={() => setCreateOpen(true)}
           className="inline-flex items-center gap-2 px-4 py-2 rounded-[8px] text-[13px] font-medium transition-colors"
-          style={{ background: "#C4793A", color: "#FAF2EB" }}
-          onMouseOver={e => (e.currentTarget.style.background = "#8B4420")}
-          onMouseOut={e => (e.currentTarget.style.background = "#C4793A")}>
+          style={{ background: "var(--terra)", color: "var(--arena)" }}
+          onMouseOver={e => (e.currentTarget.style.background = "var(--ocre)")}
+          onMouseOut={e => (e.currentTarget.style.background = "var(--terra)")}>
           <Plus className="w-4 h-4" /> Nuevo hotel
         </button>
       </div>
@@ -424,7 +424,7 @@ export default function Hotels() {
         ) : !hotels?.length ? (
           <div className="p-12 text-center">
             <p className="text-sm text-muted-foreground mb-3">No hay hoteles en el catálogo</p>
-            <button onClick={() => setCreateOpen(true)} className="text-[13px] font-medium" style={{ color: "#C4793A" }}>
+            <button onClick={() => setCreateOpen(true)} className="text-[13px] font-medium" style={{ color: "var(--terra)" }}>
               Añade el primer hotel →
             </button>
           </div>
@@ -434,15 +434,15 @@ export default function Hotels() {
               <tr>
                 {["Hotel", "Ciudad", "País", "Estrellas", "Estado", ""].map(h => (
                   <th key={h} className="text-left px-5 py-2.5 text-[11px] font-medium uppercase tracking-wider border-b border-border"
-                    style={{ color: "#9C7A58", background: "#FAF2EB" }}>{h}</th>
+                    style={{ color: "var(--text-ter)", background: "var(--arena)" }}>{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {hotels.map((h: Hotel) => (
-                <tr key={h.id} className="border-b border-border/60 hover:bg-[#ECD5B8]/20 transition-colors group">
+                <tr key={h.id} className="border-b border-border/60 hover:bg-[var(--duna)]/20 transition-colors group">
                   <td className="px-5 py-3">
-                    <span className="font-medium" style={{ color: "#2D1F0E" }}>{h.name}</span>
+                    <span className="font-medium" style={{ color: "var(--noche)" }}>{h.name}</span>
                     {h.address && <div className="text-[11px] text-muted-foreground mt-0.5 truncate max-w-[180px]">{h.address}</div>}
                   </td>
                   <td className="px-5 py-3 text-muted-foreground">{h.city}</td>

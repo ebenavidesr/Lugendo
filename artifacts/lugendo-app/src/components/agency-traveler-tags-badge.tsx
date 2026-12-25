@@ -20,7 +20,7 @@ export function AgencyTravelerTagsBadge({ travelerId }: { travelerId: number }) 
         <span
           key={t.id}
           className="px-2 py-0.5 rounded-full text-[11px] font-medium"
-          style={{ background: "#EDE9F7", color: "#3D2F6B" }}
+          style={{ background: "#EDE9F7", color: "var(--indigo)" }}
           title={t.description}
         >
           {t.label}

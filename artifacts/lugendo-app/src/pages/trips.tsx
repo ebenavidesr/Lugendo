@@ -204,7 +204,7 @@ function EditTripDialog({ trip, open, onClose }: { trip: Trip; open: boolean; on
             <DialogFooter>
               <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
               <Button type="submit" disabled={update.isPending}
-                style={{ background: "#C4793A", color: "#FAF2EB" }}>
+                style={{ background: "var(--terra)", color: "var(--arena)" }}>
                 {update.isPending ? "Guardando…" : "Guardar cambios"}
               </Button>
             </DialogFooter>
@@ -266,14 +266,14 @@ export default function Trips() {
     <div className="p-6 max-w-6xl space-y-5">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-medium" style={{ color: "#2D1F0E" }}>Viajes</h1>
+          <h1 className="text-xl font-medium" style={{ color: "var(--noche)" }}>Viajes</h1>
           <p className="text-sm text-muted-foreground mt-0.5">Gestiona todos los viajes de la agencia</p>
         </div>
         <button onClick={() => navigate("/trips/new")}
           className="inline-flex items-center gap-2 px-4 py-2 rounded-[8px] text-[13px] font-medium transition-colors"
-          style={{ background: "#C4793A", color: "#FAF2EB" }}
-          onMouseOver={e => (e.currentTarget.style.background = "#8B4420")}
-          onMouseOut={e => (e.currentTarget.style.background = "#C4793A")}>
+          style={{ background: "var(--terra)", color: "var(--arena)" }}
+          onMouseOver={e => (e.currentTarget.style.background = "var(--ocre)")}
+          onMouseOut={e => (e.currentTarget.style.background = "var(--terra)")}>
           <Plus className="w-4 h-4" /> Nuevo viaje
         </button>
       </div>
@@ -288,7 +288,7 @@ export default function Trips() {
         ) : !trips?.length ? (
           <div className="p-12 text-center">
             <p className="text-sm text-muted-foreground mb-3">No hay viajes todavía</p>
-            <button onClick={() => navigate("/trips/new")} className="text-[13px] font-medium" style={{ color: "#C4793A" }}>
+            <button onClick={() => navigate("/trips/new")} className="text-[13px] font-medium" style={{ color: "var(--terra)" }}>
               Crea el primer viaje →
             </button>
           </div>
@@ -302,19 +302,19 @@ export default function Trips() {
               <tr>
                 {["Nombre", "Creado por", ...(user?.role === "admin" ? ["Agencia"] : []), "Itinerario", "Inicio", "Estado", "Viajeros", ""].map(h => (
                   <th key={h} className="text-left px-5 py-2.5 text-[11px] font-medium uppercase tracking-wider border-b border-border"
-                    style={{ color: "#9C7A58", background: "#FAF2EB" }}>{h}</th>
+                    style={{ color: "var(--text-ter)", background: "var(--arena)" }}>{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {(visibleTrips ?? []).map((trip: Trip) => (
-                <tr key={trip.id} className="border-b border-border/60 hover:bg-[#ECD5B8]/20 transition-colors group">
+                <tr key={trip.id} className="border-b border-border/60 hover:bg-[var(--duna)]/20 transition-colors group">
                   <td className="px-5 py-3">
                     <div className="flex items-center gap-2">
-                      <span className="font-medium" style={{ color: "#2D1F0E" }}>{trip.name}</span>
+                      <span className="font-medium" style={{ color: "var(--noche)" }}>{trip.name}</span>
                       {trip.ownerId && !trip.agencyId && (
                         <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-medium"
-                          style={{ background: "#EAE6F5", color: "#3D2F6B" }}>
+                          style={{ background: "var(--indigo-light)", color: "var(--indigo)" }}>
                           Personal
                         </span>
                       )}
@@ -326,7 +326,7 @@ export default function Trips() {
                   {user?.role === "admin" && (
                     <td className="px-5 py-3">
                       {trip.agencyName
-                        ? <span className="text-[12px]" style={{ color: "#2D1F0E" }}>{trip.agencyName}</span>
+                        ? <span className="text-[12px]" style={{ color: "var(--noche)" }}>{trip.agencyName}</span>
                         : <span className="text-muted-foreground text-[12px]">—</span>}
                     </td>
                   )}
@@ -354,7 +354,7 @@ export default function Trips() {
                         )}
                       </div>
                       <Link href={`/trips/${trip.id}`}
-                        className="inline-flex items-center gap-1 text-[12px] font-medium" style={{ color: "#C4793A" }}>
+                        className="inline-flex items-center gap-1 text-[12px] font-medium" style={{ color: "var(--terra)" }}>
                         Ver <ArrowRight className="w-3.5 h-3.5" />
                       </Link>
                     </div>

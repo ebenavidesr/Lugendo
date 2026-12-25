@@ -28,9 +28,9 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 
 const invStatusBadge: Record<InvitationStatus, { bg: string; color: string; label: string }> = {
-  pending:  { bg: "#EAE6F5", color: "#3D2F6B", label: "Pendiente" },
-  accepted: { bg: "#E4F3EC", color: "#2E7D5A", label: "Aceptada" },
-  rejected: { bg: "#FDECEA", color: "#C0392B", label: "Rechazada" },
+  pending:  { bg: "var(--indigo-light)", color: "var(--indigo)", label: "Pendiente" },
+  accepted: { bg: "var(--green-light)", color: "var(--green)", label: "Aceptada" },
+  rejected: { bg: "var(--red-light)", color: "var(--red)", label: "Rechazada" },
 };
 
 function fmt(date: string) {
@@ -261,7 +261,7 @@ export default function TripDetail() {
             <span className="text-[11px] uppercase tracking-wider font-medium">Viajeros / Cap.</span>
           </div>
           <div className="flex items-center gap-1">
-            <p className="text-[14px] font-medium" style={{ color: "#2D1F0E" }}>{accepted}</p>
+            <p className="text-[14px] font-medium" style={{ color: "var(--noche)" }}>{accepted}</p>
             <span className="text-muted-foreground text-[13px]">/</span>
             <InlineField
               value={trip.maxCapacity != null ? String(trip.maxCapacity) : ""}
@@ -278,7 +278,7 @@ export default function TripDetail() {
             <Mail className="w-3.5 h-3.5" />
             <span className="text-[11px] uppercase tracking-wider font-medium">Invitados</span>
           </div>
-          <p className="text-[14px] font-medium" style={{ color: "#2D1F0E" }}>
+          <p className="text-[14px] font-medium" style={{ color: "var(--noche)" }}>
             {trip.invitations?.length ?? 0}
           </p>
         </div>
@@ -304,7 +304,7 @@ export default function TripDetail() {
             <button
               onClick={() => setHotelBulkOpen(o => !o)}
               className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-full transition-colors"
-              style={{ background: hotelBulkOpen ? "#ECD5B8" : "#FAF2EB", color: "#8B4420" }}
+              style={{ background: hotelBulkOpen ? "var(--duna)" : "var(--arena)", color: "var(--ocre)" }}
             >
               <Hotel className="w-3 h-3" />
               Hoteles
@@ -312,7 +312,7 @@ export default function TripDetail() {
           )}
           belowHeaderContent={hotelBulkOpen && trip.days.length > 0 && (
             <div className="bg-card border border-border rounded-[14px] shadow-sm px-5 py-4 animate-in fade-in slide-in-from-top-2 duration-200" style={{ background: "#FEFAF7" }}>
-              <p className="text-[11px] font-medium uppercase tracking-wide mb-3" style={{ color: "#9C7A58" }}>
+              <p className="text-[11px] font-medium uppercase tracking-wide mb-3" style={{ color: "var(--text-ter)" }}>
                 Gestión de hoteles por día
               </p>
               <div className="space-y-2.5">
@@ -320,7 +320,7 @@ export default function TripDetail() {
                   const dateStr = formatDayDate(trip.startDate, day.dayNumber);
                   return (
                     <div key={day.id} className="rounded-[10px] border border-border/80 p-3 bg-card">
-                      <p className="text-[12px] font-medium mb-1" style={{ color: "#2D1F0E" }}>
+                      <p className="text-[12px] font-medium mb-1" style={{ color: "var(--noche)" }}>
                         Día {day.dayNumber}
                         {dateStr && <span className="font-normal text-muted-foreground ml-1">· {dateStr}</span>}
                         {(day.cityFrom || day.cityTo) && (
@@ -349,7 +349,7 @@ export default function TripDetail() {
       {/* Viaja Seguro (sólo lectura) */}
       <div className="bg-card border border-border rounded-[14px] shadow-sm overflow-hidden">
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-border">
-          <span className="text-[13px] font-medium" style={{ color: "#2D1F0E" }}>Viaja Seguro</span>
+          <span className="text-[13px] font-medium" style={{ color: "var(--noche)" }}>Viaja Seguro</span>
         </div>
         <div className="p-4">
           <TripSafetyAdvisories data={advisories} isLoading={isLoadingAdvisories} />
@@ -365,12 +365,12 @@ export default function TripDetail() {
       {/* Invitations */}
       <div className="bg-card border border-border rounded-[14px] shadow-sm overflow-hidden">
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-border">
-          <span className="text-[13px] font-medium" style={{ color: "#2D1F0E" }}>
+          <span className="text-[13px] font-medium" style={{ color: "var(--noche)" }}>
             Viajeros invitados ({trip.invitations?.length ?? 0})
           </span>
           <button onClick={() => setInviteOpen(true)}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] text-[12px] font-medium"
-            style={{ background: "#C4793A", color: "#FAF2EB" }}>
+            style={{ background: "var(--terra)", color: "var(--arena)" }}>
             <Plus className="w-3.5 h-3.5" /> Invitar
           </button>
         </div>
@@ -384,7 +384,7 @@ export default function TripDetail() {
               <tr>
                 {["Email", "Viajero", "Estado", "Aceptado", "Etiquetas"].map(h => (
                   <th key={h} className="text-left px-5 py-2.5 text-[11px] font-medium uppercase tracking-wider border-b border-border"
-                    style={{ color: "#9C7A58", background: "#FAF2EB" }}>{h}</th>
+                    style={{ color: "var(--text-ter)", background: "var(--arena)" }}>{h}</th>
                 ))}
               </tr>
             </thead>
@@ -392,9 +392,9 @@ export default function TripDetail() {
               {trip.invitations.map(inv => {
                 const is = invStatusBadge[inv.status] ?? invStatusBadge.pending;
                 return (
-                  <tr key={inv.id} className="border-b border-border/60 hover:bg-[#ECD5B8]/20">
+                  <tr key={inv.id} className="border-b border-border/60 hover:bg-[var(--duna)]/20">
                     <td className="px-5 py-3 text-muted-foreground">{inv.email}</td>
-                    <td className="px-5 py-3" style={{ color: "#2D1F0E" }}>{inv.travelerName ?? "—"}</td>
+                    <td className="px-5 py-3" style={{ color: "var(--noche)" }}>{inv.travelerName ?? "—"}</td>
                     <td className="px-5 py-3">
                       <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium"
                         style={{ background: is.bg, color: is.color }}>{is.label}</span>
@@ -438,7 +438,7 @@ export default function TripDetail() {
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => setInviteOpen(false)}>Cancelar</Button>
                 <Button type="submit" disabled={sendInv.isPending}
-                  style={{ background: "#C4793A", color: "#FAF2EB" }}>
+                  style={{ background: "var(--terra)", color: "var(--arena)" }}>
                   {sendInv.isPending ? "Enviando…" : "Enviar invitaciones"}
                 </Button>
               </DialogFooter>

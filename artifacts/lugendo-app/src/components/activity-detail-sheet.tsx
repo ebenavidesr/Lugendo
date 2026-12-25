@@ -469,7 +469,7 @@ export function ActivityDetailSheet({
                           className="flex-1 h-9 rounded-[8px] text-[12px] font-medium border transition-colors"
                           style={{
                             background: included ? "var(--indigo)" : "transparent",
-                            color: included ? "#FAF2EB" : "var(--noche)",
+                            color: included ? "var(--arena)" : "var(--noche)",
                             borderColor: included ? "var(--indigo)" : "var(--border)",
                           }}
                         >
@@ -516,7 +516,7 @@ export function ActivityDetailSheet({
                             {sharedWithAll && (
                               <span
                                 className="inline-flex items-center gap-1 text-[11px] font-medium pl-2 pr-2 py-1 rounded-full"
-                                style={{ background: "#EAE6F5", color: "#3D2F6B" }}
+                                style={{ background: "var(--indigo-light)", color: "var(--indigo)" }}
                                 title="Compartido con todos los viajeros del viaje, incluidos quienes se unan más adelante"
                               >
                                 <Users className="w-3 h-3" />
@@ -528,7 +528,7 @@ export function ActivityDetailSheet({
                             )}
                             {participants.map(p => (
                               <span key={p.id} className="inline-flex items-center gap-1 text-[11px] font-medium pl-2 pr-1 py-1 rounded-full"
-                                style={{ background: "#EAE6F5", color: "#3D2F6B" }}>
+                                style={{ background: "var(--indigo-light)", color: "var(--indigo)" }}>
                                 {p.name}
                                 <button
                                   type="button"
@@ -620,7 +620,7 @@ export function ActivityDetailSheet({
               onClick={handleSave}
               disabled={isPending}
               className="flex-1 h-9 rounded-[8px] text-[13px] font-medium disabled:opacity-40 inline-flex items-center justify-center gap-1.5"
-              style={{ background: "var(--indigo)", color: "#FAF2EB" }}
+              style={{ background: "var(--indigo)", color: "var(--arena)" }}
             >
               <Pencil className="w-3.5 h-3.5" />
               {isPending ? "Guardando…" : "Guardar cambios"}

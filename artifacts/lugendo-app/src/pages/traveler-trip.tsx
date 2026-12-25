@@ -1,13 +1,13 @@
-import { useState, useEffect, useCallback } from "react";
-import { useParams, useLocation } from "wouter";
-import { MapPin, Plus } from "lucide-react";
+import { useState, useCallback, type ReactNode } from "react";
+import { Link, useParams, useLocation, useSearch } from "wouter";
+import { BedDouble, ChevronLeft, ChevronRight, FileText, ListChecks, Luggage, Plus, ShieldCheck, Sparkles, StickyNote, Users, type LucideIcon } from "lucide-react";
 import {
   useGetMyTrip, useUpdateMyTrip, useUpdateTripDay, useCreateTripDay, useDeleteTripDay,
   useGetMyTripChecklist, useListTripDocuments, useUpdateMyTripClassification, useUseSharedTripAsTemplate,
 } from "@workspace/api-client-react";
 import type { TravelerTripDetailStatus, TransportMode, TravelerTripClassification } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
-import { TripDetailHeader, type Tab as ActiveTab } from "@/components/trip-detail-header";
+import { TripDetailHeader } from "@/components/trip-detail-header";
 import { TripDayCard, type DayEditData } from "@/components/trip-day-card";
 import { TripTravelersTab } from "@/components/trip-travelers-tab";
 import { TripCompanionsList } from "@/components/trip-companions-list";
@@ -17,7 +17,10 @@ import { TripChecklistTab } from "@/components/trip-checklist-tab";
 import { TripPackingListTab } from "@/components/trip-packing-list-tab";
 import { TripNotesTab } from "@/components/trip-notes-tab";
 import { TripMapTab } from "@/components/trip-map-tab";
-import { TripKpiRow } from "@/components/trip-kpi-row";
+import { TripDayStrip } from "@/components/trip-day-strip";
+import { LugendoCompass } from "@/components/logo";
+import { Button } from "@/components/ui/button";
+import { currentDayNumber, daysUntil, isTripUnderway, nowHHMM } from "@/lib/trip-dates";
 import { InlineField } from "@/components/inline-field";
 import { FlightEditPanel } from "@/components/flight-edit-panel";
 import type { FlightLeg } from "@/components/flight-edit-panel";
@@ -26,29 +29,50 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { getApiErrorMessage } from "@/lib/utils";
 
-function computeDefaultExpanded(days: { dayNumber: number }[], startDate: string): Set<number> {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const start = new Date(startDate);
-  start.setHours(0, 0, 0, 0);
+/**
+ * Tres secciones a la vista (Ruta, Documentos, Preparar) y el resto un nivel más adentro.
+ * La vista vive en la URL (?ver=…) para que "Atrás" del navegador funcione y se pueda enlazar.
+ */
+type View = "ruta" | "documentos" | "preparar" | "viajeros" | "mapa" | "seguro" | "equipaje" | "notas";
 
-  const msPerDay = 86400000;
-  const daysElapsed = Math.max(0, Math.floor((today.getTime() - start.getTime()) / msPerDay));
-  const currentDayNumber = daysElapsed + 1;
+const TABS: { id: View; label: string }[] = [
+  { id: "ruta", label: "Ruta" },
+  { id: "documentos", label: "Documentos" },
+  { id: "preparar", label: "Preparar" },
+];
 
-  const expanded = new Set<number>();
-  for (const d of days) {
-    if (d.dayNumber === currentDayNumber || d.dayNumber === currentDayNumber + 1) {
-      expanded.add(d.dayNumber);
-    }
-  }
+const PANELS: Partial<Record<View, { title: string; parent: View }>> = {
+  viajeros: { title: "Viajeros", parent: "ruta" },
+  mapa: { title: "Mapa", parent: "ruta" },
+  seguro: { title: "Viaja Seguro", parent: "preparar" },
+  equipaje: { title: "Equipaje", parent: "preparar" },
+  notas: { title: "Notas", parent: "preparar" },
+};
 
-  if (expanded.size === 0 && days.length > 0) {
-    expanded.add(days[0].dayNumber);
-    if (days.length > 1) expanded.add(days[1].dayNumber);
-  }
+function parseView(search: string): View {
+  const v = new URLSearchParams(search).get("ver");
+  return TABS.some(t => t.id === v) || (v != null && v in PANELS) ? (v as View) : "ruta";
+}
 
-  return expanded;
+function InfoRow({ icon: Icon, title, detail, onClick }: { icon: LucideIcon; title: string; detail: string; onClick?: () => void }) {
+  const content = (
+    <>
+      <Icon className="w-[22px] h-[22px] shrink-0" strokeWidth={1.7} style={{ color: "var(--text-sec)" }} />
+      <span className="flex-1 min-w-0">
+        <span className="block text-[17px] leading-[22px] font-medium">{title}</span>
+        <span className="block text-[15px] leading-5" style={{ color: "var(--text-sec)" }}>{detail}</span>
+      </span>
+      {onClick && <ChevronRight className="w-5 h-5 shrink-0" style={{ color: "var(--text-sec)" }} />}
+    </>
+  );
+  const cls = "w-full flex items-center gap-3.5 min-h-[60px] px-4 py-2.5 text-left border-b border-border last:border-b-0";
+  return onClick
+    ? <button onClick={onClick} className={`${cls} hover:bg-secondary transition-colors`}>{content}</button>
+    : <div className={cls}>{content}</div>;
+}
+
+function InfoGroup({ children }: { children: ReactNode }) {
+  return <div className="rounded-[22px] bg-card overflow-hidden">{children}</div>;
 }
 
 function toApiLeg(l: FlightLeg) {
@@ -85,46 +109,32 @@ export default function TravelerTrip() {
   const { user } = useAuth();
   const qc = useQueryClient();
   const { toast } = useToast();
-  const [activeTab, setActiveTab] = useState<ActiveTab>("itinerary");
+  const search = useSearch();
+  const view = parseView(search);
+  const setView = useCallback((next: View, options?: { replace?: boolean }) => {
+    navigate(`/traveler/trips/${tripId}${next === "ruta" ? "" : `?ver=${next}`}`, options);
+    // Al entrar en una sección interior se empieza por arriba.
+    if (!options?.replace) window.scrollTo(0, 0);
+  }, [navigate, tripId]);
   const [editMode, setEditMode] = useState(false);
 
   const isOwner = !!(trip && user && trip.ownerId === user.id);
   const canEdit = isOwner || trip?.myPermission === "full";
   const canEditPersonal = canEdit && !!trip?.isPersonal;
 
-  const [expandedDays, setExpandedDays] = useState<Set<number>>(new Set<number>());
+  // Con el viaje en curso se abre en el día de hoy; antes y después, con todos los días a la vista.
+  const underway = !!trip && isTripUnderway(trip);
+  const today = trip && underway ? currentDayNumber(trip.startDate) : null;
+  const defaultDay = today != null && trip?.days.some(d => d.dayNumber === today) ? today : null;
+  // undefined = todavía no se ha elegido nada; null = todos los días.
+  const [pickedDay, setSelectedDay] = useState<number | null | undefined>(undefined);
+  const selectedDay = pickedDay === undefined ? defaultDay : pickedDay;
 
-  useEffect(() => {
-    if (!trip?.days || !trip.startDate) return;
-    setExpandedDays(computeDefaultExpanded(trip.days, trip.startDate));
-  }, [trip?.id, trip?.days?.length, trip?.startDate]);
-
-  // Deep link from a map pin: switch to Itinerario, expand the target day, then scroll to it
-  // once its DOM node exists (the itinerary tab content only mounts after the tab switch commits).
-  const [scrollToDayNumber, setScrollToDayNumber] = useState<number | null>(null);
-  useEffect(() => {
-    if (scrollToDayNumber == null || activeTab !== "itinerary") return;
-    const el = document.getElementById(`day-${scrollToDayNumber}`);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
-      setScrollToDayNumber(null);
-    }
-  }, [scrollToDayNumber, activeTab]);
-
+  // Desde un punto del mapa se vuelve a la Ruta con ese día abierto.
   const handleNavigateToDay = useCallback((dayNumber: number) => {
-    setExpandedDays(prev => new Set(prev).add(dayNumber));
-    setActiveTab("itinerary");
-    setScrollToDayNumber(dayNumber);
-  }, []);
-
-  const toggleDay = (dayNumber: number) => {
-    setExpandedDays(prev => {
-      const next = new Set(prev);
-      if (next.has(dayNumber)) next.delete(dayNumber);
-      else next.add(dayNumber);
-      return next;
-    });
-  };
+    setSelectedDay(dayNumber);
+    setView("ruta");
+  }, [setView]);
 
   const updateMyTrip = useUpdateMyTrip();
   const updateDay = useUpdateTripDay();
@@ -136,9 +146,10 @@ export default function TravelerTrip() {
   const { data: checklistItems } = useGetMyTripChecklist(tripId);
   const { data: tripDocuments } = useListTripDocuments(tripId);
 
-  const totalDays = trip?.days?.length ?? 0;
-  const daysWithHotel = (trip?.days ?? []).filter(d => (d.hotels?.length ?? 0) > 0).length;
-  const daysWithActivity = (trip?.days ?? []).filter(d => (d.activities?.length ?? 0) > 0).length;
+  const days = trip?.days ?? [];
+  const totalDays = days.length;
+  const daysWithHotel = days.filter(d => (d.hotels?.length ?? 0) > 0).length;
+  const daysWithActivity = days.filter(d => (d.activities?.length ?? 0) > 0).length;
   const checklistTotal = checklistItems?.length ?? 0;
   const checklistCompleted = (checklistItems ?? []).filter(i => i.completed).length;
   const documentCount = tripDocuments?.length ?? 0;
@@ -219,35 +230,43 @@ export default function TravelerTrip() {
   const handleDeleteDay = async (dayId: number) => {
     if (!confirm("¿Eliminar este día del itinerario?")) return;
     await deleteDay.mutateAsync({ tripId, dayId });
+    setSelectedDay(null);
     await invalidateTrip();
     toast({ title: "Día eliminado" });
   };
 
   const handleAddDay = async () => {
-    const days = trip?.days ?? [];
     const nextNum = days.length > 0 ? Math.max(...days.map(d => d.dayNumber)) + 1 : 1;
     await createDay.mutateAsync({
       tripId,
       data: { dayNumber: nextNum },
     });
     await invalidateTrip();
+    setSelectedDay(nextNum);
     toast({ title: `Día ${nextNum} añadido` });
   };
 
   if (isLoading) {
     return (
-      <div className="space-y-4">
-        <div className="h-56 bg-card border border-border rounded-[18px] animate-pulse" />
-        <div className="h-20 bg-card border border-border rounded-[14px] animate-pulse" />
-        <div className="h-20 bg-card border border-border rounded-[14px] animate-pulse" />
+      <div role="status" aria-label="Cargando el viaje">
+        <div className="h-[250px] lg:h-[280px] animate-pulse" style={{ background: "var(--duna)" }} />
+        <div className="px-4 py-5 lg:px-8 space-y-4 max-w-[1080px]">
+          <div className="h-11 max-w-[420px] rounded-full bg-secondary animate-pulse" />
+          <div className="h-48 rounded-[22px] bg-card animate-pulse" />
+        </div>
       </div>
     );
   }
 
   if (!trip) {
     return (
-      <div>
-        <p className="text-muted-foreground">Viaje no encontrado</p>
+      <div className="min-h-[70vh] flex flex-col items-center justify-center gap-5 p-6 text-center">
+        <LugendoCompass size={64} variant="light" />
+        <div className="space-y-2">
+          <h1 className="text-[24px] leading-[30px] font-medium">No encontramos este viaje</h1>
+          <p className="text-[17px]" style={{ color: "var(--text-sec)" }}>Puede que se haya eliminado o que ya no tengas acceso.</p>
+        </div>
+        <Button asChild size="lg"><Link href="/traveler">Ver mis viajes</Link></Button>
       </div>
     );
   }
@@ -262,226 +281,264 @@ export default function TravelerTrip() {
     ? trip.returnFlights.map(fromApiLeg)
     : [];
 
+  const panel = PANELS[view];
+  const activeTab = panel?.parent ?? view;
+  const finished = trip.status === "finished" || (!underway && trip.status !== "cancelled" && daysUntil(trip.endDate ?? trip.startDate) < 0);
+  const wait = daysUntil(trip.startDate);
+  const canEditDays = canEditPersonal && editMode;
+
+  const todayDay = days.find(d => d.dayNumber === today);
+  const now = nowHHMM();
+  const nextStop = (todayDay?.activities ?? [])
+    .filter(a => a.startTime && a.startTime.slice(0, 5) >= now)
+    .sort((a, b) => a.startTime!.localeCompare(b.startTime!))[0];
+  const nextPlace = nextStop && (nextStop.addressOverride ?? nextStop.address);
+  const tonight = todayDay?.hotels?.[0];
+
+  const addDayButton = canEditDays && (
+    <button onClick={handleAddDay} disabled={createDay.isPending} className="w-full flex items-center justify-center gap-2 min-h-11 rounded-full bg-secondary text-[16px] font-medium disabled:opacity-60">
+      <Plus className="w-[18px] h-[18px]" /> {days.length ? "Añadir un día" : "Añadir el primer día"}
+    </button>
+  );
+
   return (
-    <div className="space-y-4">
-      <TripKpiRow
-        daysWithHotel={daysWithHotel}
-        daysWithActivity={daysWithActivity}
-        totalDays={totalDays}
-        checklistCompleted={checklistCompleted}
-        checklistTotal={checklistTotal}
-        documentCount={documentCount}
-        travelerCount={travelerCount}
+    <div>
+      <TripDetailHeader
+        trip={trip}
+        canEdit={canEdit}
+        isOwner={isOwner}
+        editMode={editMode}
+        onEditClick={() => { setEditMode(v => !v); if (view !== "ruta") setView("ruta"); }}
+        onOpenTravelers={() => setView("viajeros")}
+        onOpenMap={() => setView("mapa")}
+        onClassificationChange={handleClassificationChange}
       />
 
-      <div className="-mx-4">
-        <TripDetailHeader
-          trip={trip}
-          activeTab={activeTab}
-          onTabChange={setActiveTab}
-          canEdit={canEdit}
-          isOwner={isOwner}
-          editMode={editMode}
-          onEditClick={() => setEditMode(v => !v)}
-          onShareClick={() => setActiveTab("travelers")}
-          onClassificationChange={handleClassificationChange}
-        />
-      </div>
-
-      {/* #152: only shown when access to this trip came via an accepted trip_shares row --
-          owners and agency-invited travelers already have their own real trip. */}
-      {!isOwner && trip.myMemberType && (
-        <div
-          className="rounded-[14px] border border-border/60 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-          style={{ background: "#FAEEE4" }}
-        >
-          <p className="text-[13px]" style={{ color: "#2D1F0E" }}>
-            {trip.myMemberType === "guest"
-              ? "¿Te inspira este viaje? Puedes usarlo como base para crear el tuyo propio, totalmente editable."
-              : "Puedes duplicar este viaje para tener tu propia copia editable."}
-          </p>
-          <button
-            onClick={handleUseAsTemplate}
-            disabled={useAsTemplate.isPending}
-            className="shrink-0 h-9 px-4 rounded-[10px] text-[13px] font-medium text-white disabled:opacity-60"
-            style={{ background: "var(--terra)" }}
-            data-testid="button-use-shared-trip-as-template"
-          >
-            {useAsTemplate.isPending
-              ? "Creando…"
-              : trip.myMemberType === "guest" ? "Usar como base para un viaje mío" : "Duplicar viaje"}
-          </button>
-        </div>
-      )}
-
-      {/* Inline edit panel for personal trips */}
-      {canEditPersonal && editMode && (
-        <div className="bg-card border border-border rounded-[14px] p-5 space-y-4">
-          <p className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">Información del viaje</p>
-
-          <div className="space-y-3">
-            <div>
-              <p className="text-[11px] text-muted-foreground mb-1">Nombre</p>
-              <InlineField
-                value={trip.name}
-                onSave={v => saveTripField({ name: v })}
-                displayClassName="text-[14px] font-medium"
-                placeholder="Nombre del viaje"
-              />
-            </div>
-
-            <div>
-              <p className="text-[11px] text-muted-foreground mb-1">Estado</p>
-              <Select
-                value={trip.status}
-                onValueChange={v => void saveTripField({ status: v })}
+      <div className="px-4 py-5 lg:px-8 lg:pb-10 max-w-[1080px] space-y-5">
+        <nav aria-label="Secciones del viaje" className="flex w-full sm:max-w-[420px] p-1 rounded-full" style={{ background: "var(--duna)" }}>
+          {TABS.map(tab => {
+            const on = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                aria-current={on ? "page" : undefined}
+                onClick={() => setView(tab.id, { replace: true })}
+                className={`flex-1 min-h-10 rounded-full text-[15px] font-medium transition-colors ${on ? "bg-card shadow-[0_1px_3px_rgba(45,31,14,0.18)]" : ""}`}
               >
-                <SelectTrigger className="h-8 text-[13px] w-44">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="draft">Próximamente</SelectItem>
-                  <SelectItem value="scheduled">Programado</SelectItem>
-                  <SelectItem value="active">En curso</SelectItem>
-                  <SelectItem value="finished">Finalizado</SelectItem>
-                  <SelectItem value="cancelled">Cancelado</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+                {tab.label}
+              </button>
+            );
+          })}
+        </nav>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <p className="text-[11px] text-muted-foreground mb-1">Fecha de salida</p>
-                <InlineField
-                  value={trip.startDate}
-                  onSave={v => saveTripField({ startDate: v })}
-                  type="date"
-                  displayClassName="text-[13px]"
-                />
-              </div>
-              <div>
-                <p className="text-[11px] text-muted-foreground mb-1">Fecha de regreso</p>
-                <InlineField
-                  value={trip.endDate ?? ""}
-                  onSave={v => saveTripField({ endDate: v || null })}
-                  type="date"
-                  emptyPlaceholder="Sin fecha"
-                  displayClassName="text-[13px]"
-                />
-              </div>
-            </div>
+        {/* #152: solo cuando el acceso llegó por un viaje compartido aceptado; quien lo creó o fue
+            invitado por la agencia ya tiene su propio viaje. */}
+        {!isOwner && trip.myMemberType && view === "ruta" && (
+          <div className="rounded-[22px] p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3" style={{ background: "var(--soft)" }}>
+            <p className="text-[16px] leading-[23px]">
+              {trip.myMemberType === "guest"
+                ? "¿Te inspira este viaje? Úsalo como base para crear el tuyo."
+                : "Puedes duplicar este viaje y editar tu propia copia."}
+            </p>
+            <Button onClick={handleUseAsTemplate} disabled={useAsTemplate.isPending} className="shrink-0 min-h-11 text-[16px]" data-testid="button-use-shared-trip-as-template">
+              {useAsTemplate.isPending ? "Creando…" : trip.myMemberType === "guest" ? "Crear mi viaje" : "Duplicar viaje"}
+            </Button>
           </div>
+        )}
 
-        </div>
-      )}
+        {panel && (
+          <div>
+            <button onClick={() => setView(panel.parent, { replace: true })} className="inline-flex items-center gap-1 min-h-11 -ml-1 text-[16px] font-medium text-primary">
+              <ChevronLeft className="w-5 h-5" /> {TABS.find(t => t.id === panel.parent)?.label}
+            </button>
+            <h2 className="text-[24px] leading-[30px] font-medium">{panel.title}</h2>
+          </div>
+        )}
 
-      {activeTab === "itinerary" && (
-        <>
-          {/* Flight panel — editable for personal trip owners, read-only for agency trips */}
-          <FlightEditPanel
-            outboundFlights={outboundFlights}
-            returnFlights={returnFlights}
-            onSave={handleSaveFlights}
-            readOnly={!canEditPersonal}
-          />
+        {view === "ruta" && (
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px] items-start">
+            <div className="min-w-0 space-y-4">
+        {/* Inline edit panel for personal trips */}
+        {canEditPersonal && editMode && (
+          <div className="rounded-[22px] bg-card p-5 space-y-4">
+            <h2 className="text-[20px] leading-[25px] font-medium">Datos del viaje</h2>
 
-          {trip.days && trip.days.length > 0 ? (
             <div className="space-y-3">
-              <div className="flex items-center justify-end">
-                <button
-                  onClick={() => {
-                    const allExpanded = trip.days!.every(d => expandedDays.has(d.dayNumber));
-                    if (allExpanded) setExpandedDays(new Set());
-                    else setExpandedDays(new Set(trip.days!.map(d => d.dayNumber)));
-                  }}
-                  className="text-[11px] text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  {trip.days.every(d => expandedDays.has(d.dayNumber)) ? "Colapsar todos" : "Expandir todos"}
-                </button>
+              <div>
+                <p className="text-[15px] text-muted-foreground mb-1">Nombre</p>
+                <InlineField
+                  value={trip.name}
+                  onSave={v => saveTripField({ name: v })}
+                  displayClassName="text-[17px] font-medium"
+                  placeholder="Nombre del viaje"
+                />
               </div>
-              {canEditPersonal && editMode && (
-                <button
-                  onClick={handleAddDay}
-                  className="w-full flex items-center justify-center gap-1.5 h-9 rounded-[10px] text-[13px] font-medium border border-dashed border-border/80 hover:bg-muted/30 transition-colors"
-                  style={{ color: "var(--indigo)" }}
+
+              <div>
+                <p className="text-[15px] text-muted-foreground mb-1">Estado</p>
+                <Select
+                  value={trip.status}
+                  onValueChange={v => void saveTripField({ status: v })}
                 >
-                  <Plus className="w-4 h-4" />
-                  Añadir día al itinerario
-                </button>
-              )}
-              {trip.days.map((day, idx) => (
-                <div key={day.id} id={`day-${day.dayNumber}`}>
-                  <TripDayCard
-                    day={day}
-                    dayIndex={idx}
-                    allDays={trip.days}
-                    expanded={expandedDays.has(day.dayNumber)}
-                    onToggle={() => toggleDay(day.dayNumber)}
-                    tripId={tripId}
-                    canEditDay={canEditPersonal && editMode}
-                    canEditHotels={canEdit}
-                    startDate={trip.startDate}
-                    onSaveDay={canEditPersonal && editMode ? (data) => handleSaveDay(day.id, day.dayNumber, data) : undefined}
-                    onDeleteDay={canEditPersonal && editMode ? () => void handleDeleteDay(day.id) : undefined}
-                    onSavePhoto={canEditPersonal && editMode ? (photoUrl) => handleSavePhoto(day.id, photoUrl) : undefined}
+                  <SelectTrigger className="h-12 text-[16px] w-56">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="draft">Próximamente</SelectItem>
+                    <SelectItem value="scheduled">Programado</SelectItem>
+                    <SelectItem value="active">En curso</SelectItem>
+                    <SelectItem value="finished">Finalizado</SelectItem>
+                    <SelectItem value="cancelled">Cancelado</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <p className="text-[15px] text-muted-foreground mb-1">Fecha de salida</p>
+                  <InlineField
+                    value={trip.startDate}
+                    onSave={v => saveTripField({ startDate: v })}
+                    type="date"
+                    displayClassName="text-[17px]"
                   />
                 </div>
-              ))}
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {canEditPersonal && editMode && (
-                <button
-                  onClick={handleAddDay}
-                  className="w-full flex items-center justify-center gap-1.5 h-9 rounded-[10px] text-[13px] font-medium border border-dashed border-border/80 hover:bg-muted/30 transition-colors"
-                  style={{ color: "var(--indigo)" }}
-                >
-                  <Plus className="w-4 h-4" />
-                  Añadir primer día
-                </button>
-              )}
-              <div className="bg-card border border-border rounded-[14px] p-8 text-center">
-                <MapPin className="w-8 h-8 mx-auto mb-3" style={{ color: "var(--terra)" }} />
-                <p className="text-sm text-muted-foreground">
-                  El itinerario detallado estará disponible próximamente
-                </p>
+                <div>
+                  <p className="text-[15px] text-muted-foreground mb-1">Fecha de regreso</p>
+                  <InlineField
+                    value={trip.endDate ?? ""}
+                    onSave={v => saveTripField({ endDate: v || null })}
+                    type="date"
+                    emptyPlaceholder="Sin fecha"
+                    displayClassName="text-[17px]"
+                  />
+                </div>
               </div>
             </div>
-          )}
-        </>
-      )}
 
-      {activeTab === "travelers" && (
-        <div className="space-y-4">
-          <TripCompanionsList tripId={tripId} />
-          <TripTravelersTab tripId={tripId} isOwner={isOwner} canEdit={canEdit} />
-        </div>
-      )}
+          </div>
+        )}
 
-      {activeTab === "safety" && (
-        <TripSafetyTab tripId={tripId} />
-      )}
+              {days.length > 0 ? (
+                <>
+                  <TripDayStrip days={days} startDate={trip.startDate} selected={selectedDay} today={today} onSelect={setSelectedDay} />
+                  <div className={selectedDay === null ? "space-y-2.5" : undefined}>
+                    {days.map((day, idx) => (selectedDay === null || selectedDay === day.dayNumber) && (
+                      <TripDayCard
+                        key={day.id}
+                        day={day}
+                        dayIndex={idx}
+                        allDays={days}
+                        expanded={selectedDay !== null}
+                        onToggle={() => setSelectedDay(day.dayNumber)}
+                        tripId={tripId}
+                        canEditDay={canEditDays}
+                        canEditHotels={canEdit}
+                        startDate={trip.startDate}
+                        today={today}
+                        finished={finished}
+                        onSaveDay={canEditDays ? (data) => handleSaveDay(day.id, day.dayNumber, data) : undefined}
+                        onDeleteDay={canEditDays ? () => void handleDeleteDay(day.id) : undefined}
+                        onSavePhoto={canEditDays ? (photoUrl) => handleSavePhoto(day.id, photoUrl) : undefined}
+                      />
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <div className="rounded-[22px] bg-card px-6 py-10 text-center space-y-2">
+                  <h2 className="text-[20px] leading-[25px] font-medium">Todavía no hay días</h2>
+                  <p className="text-[16px]" style={{ color: "var(--text-sec)" }}>
+                    {canEditPersonal ? "Pulsa Editar y añade el primer día de tu ruta." : "Aquí verás la ruta en cuanto esté lista."}
+                  </p>
+                </div>
+              )}
+              {addDayButton}
+            </div>
 
-      {activeTab === "documents" && (
-        <TripDocumentsTab tripId={tripId} trip={trip} />
-      )}
+            <aside className="space-y-4 min-w-0">
+              {todayDay && (
+                <div className="rounded-[22px] bg-card p-5 space-y-4">
+                  <div className="flex items-center gap-3.5">
+                    <LugendoCompass size={52} variant="light" className="shrink-0" />
+                    <div className="min-w-0">
+                      <p className="text-[15px]" style={{ color: "var(--text-sec)" }}>{nextStop ? `Siguiente, a las ${nextStop.startTime!.slice(0, 5)}` : "Hoy"}</p>
+                      <p className="text-[17px] leading-[22px] font-medium">{nextStop ? nextStop.activityName : "Sin más actividades con hora"}</p>
+                    </div>
+                  </div>
+                  {nextPlace && (
+                    <Button asChild className="w-full min-h-11 text-[16px]">
+                      <a href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(nextPlace)}`} target="_blank" rel="noopener noreferrer">Cómo llegar</a>
+                    </Button>
+                  )}
+                </div>
+              )}
+              {wait > 0 && trip.status !== "cancelled" && (
+                <div className="rounded-[22px] bg-card p-5 flex items-center gap-3.5">
+                  <LugendoCompass size={52} variant="light" className="shrink-0" />
+                  <div>
+                    <p className="text-[20px] leading-[25px] font-medium">{wait === 1 ? "Falta 1 día" : `Faltan ${wait} días`}</p>
+                    {checklistTotal > checklistCompleted && (
+                      <button onClick={() => setView("preparar")} className="min-h-11 -mb-2 text-[16px] font-medium text-primary text-left">
+                        {checklistTotal - checklistCompleted === 1 ? "Queda 1 cosa" : `Quedan ${checklistTotal - checklistCompleted} cosas`} por preparar
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
 
-      {activeTab === "checklist" && (
-        <TripChecklistTab tripId={tripId} />
-      )}
+              <InfoGroup>
+                {tonight && <InfoRow icon={BedDouble} title={tonight.hotelName} detail="Esta noche" />}
+                <InfoRow icon={FileText} title={documentCount === 1 ? "1 documento" : `${documentCount} documentos`} detail="Reservas, billetes y seguros" onClick={() => setView("documentos")} />
+                <InfoRow icon={Users} title={travelerCount === 1 ? "1 viajero" : `${travelerCount} viajeros`} detail="Ver el grupo" onClick={() => setView("viajeros")} />
+                {checklistTotal > 0 && <InfoRow icon={ListChecks} title={`${checklistCompleted} de ${checklistTotal}`} detail="Preparativos hechos" onClick={() => setView("preparar")} />}
+                {totalDays > 0 && !finished && (
+                  <>
+                    <InfoRow icon={BedDouble} title={`${daysWithHotel} de ${totalDays} días`} detail="Con hotel" />
+                    <InfoRow icon={Sparkles} title={`${daysWithActivity} de ${totalDays} días`} detail="Con actividades" />
+                  </>
+                )}
+              </InfoGroup>
 
-      {activeTab === "packing" && (
-        <TripPackingListTab tripId={tripId} />
-      )}
+              {/* Editable en los viajes personales; solo lectura en los de agencia */}
+              <FlightEditPanel outboundFlights={outboundFlights} returnFlights={returnFlights} onSave={handleSaveFlights} readOnly={!canEditPersonal} />
+            </aside>
+          </div>
+        )}
 
-      {activeTab === "notes" && (
-        <TripNotesTab tripId={tripId} trip={trip} />
-      )}
+        {view === "documentos" && <div className="max-w-[720px]"><TripDocumentsTab tripId={tripId} trip={trip} /></div>}
 
-      {activeTab === "map" && (
-        <TripMapTab tripId={tripId} onNavigateToDay={handleNavigateToDay} />
-      )}
+        {view === "preparar" && (
+          <div className="max-w-[720px] space-y-5">
+            <button onClick={() => setView("seguro")} className="on-indigo w-full flex items-center gap-3.5 min-h-[68px] px-4 py-3 rounded-[22px] text-left text-white" style={{ background: "var(--indigo)" }}>
+              <ShieldCheck className="w-7 h-7 shrink-0" strokeWidth={1.7} />
+              <span className="flex-1 min-w-0">
+                <span className="block text-[17px] leading-[22px] font-medium">Viaja Seguro</span>
+                <span className="block text-[15px] leading-5" style={{ color: "var(--indigo-sub)" }}>Requisitos y consejos para tu destino</span>
+              </span>
+              <ChevronRight className="w-5 h-5 shrink-0" />
+            </button>
+            <section className="space-y-3">
+              <h2 className="text-[20px] leading-[25px] font-medium">Antes de salir</h2>
+              <TripChecklistTab tripId={tripId} />
+            </section>
+            <InfoGroup>
+              <InfoRow icon={Luggage} title="Equipaje" detail="Lo que va en la maleta" onClick={() => setView("equipaje")} />
+              <InfoRow icon={StickyNote} title="Notas" detail="Apuntes y enlaces del viaje" onClick={() => setView("notas")} />
+            </InfoGroup>
+          </div>
+        )}
 
+        {view === "viajeros" && (
+          <div className="max-w-[720px] space-y-4">
+            <TripCompanionsList tripId={tripId} />
+            <TripTravelersTab tripId={tripId} isOwner={isOwner} canEdit={canEdit} />
+          </div>
+        )}
+        {view === "mapa" && <TripMapTab tripId={tripId} onNavigateToDay={handleNavigateToDay} />}
+        {view === "seguro" && <div className="max-w-[720px]"><TripSafetyTab tripId={tripId} /></div>}
+        {view === "equipaje" && <div className="max-w-[720px]"><TripPackingListTab tripId={tripId} /></div>}
+        {view === "notas" && <div className="max-w-[720px]"><TripNotesTab tripId={tripId} trip={trip} /></div>}
+      </div>
     </div>
   );
 }
