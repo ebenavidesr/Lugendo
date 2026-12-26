@@ -60,7 +60,7 @@ export function TripCountryClaimModal({ tripId, onDone }: TripCountryClaimModalP
         <div className="space-y-3 max-h-[50vh] overflow-y-auto">
           {candidates.map(country => (
             <div key={country.countryCode} className="space-y-1.5">
-              <p className="text-[13px] font-medium flex items-center gap-1.5" style={{ color: "#2D1F0E" }}>
+              <p className="text-[15px] font-medium flex items-center gap-1.5" style={{ color: "var(--noche)" }}>
                 <span>{countryFlagEmoji(country.countryCode)}</span>
                 {country.countryName}
               </p>
@@ -70,7 +70,7 @@ export function TripCountryClaimModal({ tripId, onDone }: TripCountryClaimModalP
                     key={opt.value}
                     onClick={() => setChoices(prev => ({ ...prev, [country.countryCode]: opt.value }))}
                     className={cn(
-                      "text-[11px] rounded-[8px] border px-2 py-1.5 transition-colors",
+                      "text-[13px] rounded-[8px] border px-2 py-1.5 transition-colors",
                       choices[country.countryCode] === opt.value
                         ? "border-transparent text-white"
                         : "border-border text-muted-foreground hover:bg-accent",

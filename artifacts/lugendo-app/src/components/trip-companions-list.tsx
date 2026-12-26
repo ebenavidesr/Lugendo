@@ -5,7 +5,7 @@ import { useAuth } from "@/hooks/use-auth";
 
 function avatarColor(name: string): string {
   const colors = [
-    "#C4793A", "#3D2F6B", "#8B4420", "#2E7D5A",
+    "#A65A20", "#3D2F6B", "#8B4420", "#2E7D5A",
     "#7A4A8B", "#1F5E7A", "#7A3A2E", "#4A7A3A",
   ];
   let hash = 0;
@@ -28,10 +28,10 @@ export function TripCompanionsList({ tripId }: { tripId: number }) {
   if (companions.length === 0) return null;
 
   return (
-    <div className="bg-card border border-border rounded-[14px] p-4">
+    <div className="bg-card rounded-[22px] p-4">
       <div className="flex items-center gap-2 mb-3">
         <Users className="w-4 h-4 text-muted-foreground" />
-        <h2 className="text-[14px] font-medium" style={{ color: "#2D1F0E" }}>Compañeros de viaje</h2>
+        <h2 className="text-[16px] font-medium" style={{ color: "var(--noche)" }}>Compañeros de viaje</h2>
       </div>
       <div className="flex flex-wrap gap-3">
         {companions.map(c => (
@@ -42,12 +42,12 @@ export function TripCompanionsList({ tripId }: { tripId: number }) {
             title={c.name}
           >
             <div
-              className="w-11 h-11 rounded-full flex items-center justify-center text-[14px] font-semibold text-white shadow-sm group-hover:opacity-85 transition-opacity"
+              className="w-11 h-11 rounded-full flex items-center justify-center text-[16px] font-semibold text-white group-hover:opacity-85 transition-opacity"
               style={{ background: avatarColor(c.name) }}
             >
               {initials(c.name)}
             </div>
-            <span className="text-[11px] text-center leading-tight truncate w-full text-muted-foreground group-hover:text-foreground">
+            <span className="text-[13px] text-center leading-tight truncate w-full text-muted-foreground group-hover:text-foreground">
               {c.name.split(" ")[0]}
             </span>
           </button>

@@ -180,7 +180,7 @@ export function TripNotesTab({ tripId, trip }: TripNotesTabProps) {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <p className="text-[13px] font-medium" style={{ color: "var(--noche)" }}>
+        <p className="text-[15px] font-medium" style={{ color: "var(--noche)" }}>
           Mis notas
         </p>
         <div className="flex items-center gap-2">
@@ -189,7 +189,7 @@ export function TripNotesTab({ tripId, trip }: TripNotesTabProps) {
               size="sm"
               variant="outline"
               onClick={() => setShowShareAllDialog(true)}
-              className="h-8 gap-1.5 text-[12px]"
+              className="h-11 gap-1.5 text-[15px]"
               style={{ borderColor: "var(--indigo)", color: "var(--indigo)" }}
             >
               <Users className="w-3.5 h-3.5" />
@@ -201,7 +201,7 @@ export function TripNotesTab({ tripId, trip }: TripNotesTabProps) {
               size="sm"
               onClick={() => setShowForm(true)}
               style={{ background: "var(--terra)", color: "#fff" }}
-              className="h-8 gap-1.5 text-[12px]"
+              className="h-11 gap-1.5 text-[15px]"
             >
               <Plus className="w-3.5 h-3.5" />
               Nueva nota
@@ -215,7 +215,7 @@ export function TripNotesTab({ tripId, trip }: TripNotesTabProps) {
           <DialogHeader>
             <DialogTitle style={{ color: "var(--noche)" }}>Compartir todas tus notas</DialogTitle>
           </DialogHeader>
-          <p className="text-[13px] text-muted-foreground">
+          <p className="text-[15px] text-muted-foreground">
             {noteGaps.length === 0
               ? "Ya has compartido todas tus notas con todos los viajeros de este viaje."
               : `Vas a compartir ${noteGaps.length} nota${noteGaps.length === 1 ? "" : "s"} con ${affectedTravelerCount} viajero${affectedTravelerCount === 1 ? "" : "s"} que aún no ${affectedTravelerCount === 1 ? "tiene" : "tienen"} acceso a alguna de ellas. No se quitará a nadie de las notas ya compartidas.`}
@@ -243,8 +243,8 @@ export function TripNotesTab({ tripId, trip }: TripNotesTabProps) {
       </Dialog>
 
       {showForm && (
-        <div className="bg-card border border-border rounded-[14px] p-4 space-y-3">
-          <p className="text-[12px] font-medium" style={{ color: "var(--noche)" }}>Nueva nota</p>
+        <div className="bg-card rounded-[22px] p-4 space-y-3">
+          <p className="text-[15px] font-medium" style={{ color: "var(--noche)" }}>Nueva nota</p>
           <NoteRichTextEditor
             initialHtml=""
             onChange={setContent}
@@ -254,14 +254,14 @@ export function TripNotesTab({ tripId, trip }: TripNotesTabProps) {
           {days.length > 0 && (
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-[12px] text-muted-foreground block mb-1.5">
+                <label className="text-[15px] text-muted-foreground block mb-1.5">
                   Día (opcional)
                 </label>
                 <Select
                   value={dayNumber}
                   onValueChange={v => { setDayNumber(v); setEndDayNumber("none"); }}
                 >
-                  <SelectTrigger className="h-8 text-[12px]">
+                  <SelectTrigger className="h-11 text-[15px]">
                     <SelectValue placeholder="Sin día específico" />
                   </SelectTrigger>
                   <SelectContent>
@@ -277,11 +277,11 @@ export function TripNotesTab({ tripId, trip }: TripNotesTabProps) {
               </div>
               {startDayNum != null && (
                 <div>
-                  <label className="text-[12px] text-muted-foreground block mb-1.5">
+                  <label className="text-[15px] text-muted-foreground block mb-1.5">
                     Hasta el día (opcional)
                   </label>
                   <Select value={endDayNumber} onValueChange={setEndDayNumber}>
-                    <SelectTrigger className="h-8 text-[12px]">
+                    <SelectTrigger className="h-11 text-[15px]">
                       <SelectValue placeholder="Solo ese día" />
                     </SelectTrigger>
                     <SelectContent>
@@ -320,12 +320,12 @@ export function TripNotesTab({ tripId, trip }: TripNotesTabProps) {
 
       {isLoading ? (
         <div className="space-y-2">
-          <div className="h-20 bg-card border border-border rounded-[14px] animate-pulse" />
-          <div className="h-20 bg-card border border-border rounded-[14px] animate-pulse" />
+          <div className="h-20 bg-card rounded-[22px] animate-pulse" />
+          <div className="h-20 bg-card rounded-[22px] animate-pulse" />
         </div>
       ) : allNotes.length === 0 ? (
         <div
-          className="border border-border rounded-[14px] p-8 text-center"
+          className="bg-card rounded-[22px] p-8 text-center"
           style={{ background: "var(--arena)" }}
         >
           <StickyNote className="w-8 h-8 mx-auto mb-3" style={{ color: "var(--indigo)" }} />
@@ -349,7 +349,7 @@ export function TripNotesTab({ tripId, trip }: TripNotesTabProps) {
             <div className="space-y-2">
               <div className="flex items-center gap-2">
                 <Building2 className="w-3.5 h-3.5 text-muted-foreground" />
-                <p className="text-[12px] font-medium uppercase tracking-wider text-muted-foreground">
+                <p className="text-[15px] font-medium text-muted-foreground">
                   Notas de la agencia
                 </p>
               </div>
@@ -382,7 +382,7 @@ export function TripNotesTab({ tripId, trip }: TripNotesTabProps) {
 
           {myNotes.length > 0 && (
             <div className="space-y-2">
-              <p className="text-[12px] font-medium uppercase tracking-wider text-muted-foreground">
+              <p className="text-[15px] font-medium text-muted-foreground">
                 Mis notas
               </p>
               <div className="space-y-2">
@@ -445,7 +445,7 @@ function NoteCard({
   const isOwn = note.userId === currentUserId;
   const isAgencyNote = AGENCY_ROLES.has(note.uploaderRole ?? "traveler");
   return (
-    <div className="p-4 rounded-[14px] border border-border bg-card space-y-2">
+    <div className="p-4 rounded-[22px] bg-card space-y-2">
       {isEditing ? (
         <>
           <NoteRichTextEditor
@@ -457,14 +457,14 @@ function NoteCard({
           <div className="flex gap-2 justify-end">
             <button
               onClick={onCancelEdit}
-              className="p-1.5 rounded-[8px] text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+              className="p-2.5 rounded-full text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
             <button
               onClick={onSaveEdit}
               disabled={isHtmlEmpty(editContent) || isSaving}
-              className="p-1.5 rounded-[8px] transition-colors"
+              className="p-2.5 rounded-full transition-colors"
               style={{ color: "var(--terra)" }}
             >
               <Check className="w-4 h-4" />
@@ -478,7 +478,7 @@ function NoteCard({
               <div className="flex items-center gap-1.5 flex-wrap mb-1.5">
                 {note.dayNumber != null && (
                   <span
-                    className="inline-block text-[11px] font-medium px-2 py-0.5 rounded-full"
+                    className="inline-block text-[13px] font-medium px-2 py-0.5 rounded-full"
                     style={{ background: "rgba(61,47,107,0.08)", color: "var(--indigo)" }}
                   >
                     {note.endDayNumber != null && note.endDayNumber !== note.dayNumber
@@ -488,7 +488,7 @@ function NoteCard({
                 )}
                 {!editable && !isOwn && (
                   <span
-                    className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full uppercase tracking-wide"
+                    className="text-[13px] font-semibold px-1.5 py-0.5 rounded-full "
                     style={{ background: "rgba(61,47,107,0.10)", color: "var(--indigo)" }}
                   >
                     {isAgencyNote ? "Agencia" : "Compartida"}
@@ -497,7 +497,7 @@ function NoteCard({
               </div>
               {/* content is sanitized server-side (sanitizeNoteHtml, allowlisted tags only) before storage */}
               <div
-                className="text-[13px] leading-relaxed [&_ul]:list-disc [&_ul]:pl-5 [&_strong]:font-semibold [&_b]:font-semibold"
+                className="text-[15px] leading-relaxed [&_ul]:list-disc [&_ul]:pl-5 [&_strong]:font-semibold [&_b]:font-semibold"
                 style={{ color: "var(--noche)" }}
                 dangerouslySetInnerHTML={{ __html: note.content }}
               />
@@ -506,7 +506,7 @@ function NoteCard({
               <div className="flex items-center gap-1 shrink-0 mt-0.5">
                 <button
                   onClick={onStartEdit}
-                  className="p-1.5 rounded-[8px] text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+                  className="p-2.5 rounded-full text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
                   title="Editar nota"
                 >
                   <Pencil className="w-3.5 h-3.5" />
@@ -514,7 +514,7 @@ function NoteCard({
                 <button
                   onClick={onDelete}
                   disabled={isDeleting}
-                  className="p-1.5 rounded-[8px] text-muted-foreground hover:text-destructive hover:bg-accent transition-colors"
+                  className="p-2.5 rounded-full text-muted-foreground hover:text-destructive hover:bg-accent transition-colors"
                   title="Eliminar nota"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -523,7 +523,7 @@ function NoteCard({
             )}
           </div>
           <div className="flex items-center justify-between gap-2">
-            <p className="text-[11px] text-muted-foreground">{fmtDate(note.createdAt)}</p>
+            <p className="text-[13px] text-muted-foreground">{fmtDate(note.createdAt)}</p>
             {!isAgencyNote && (
               <ResourceSharePanel
                 tripId={tripId}

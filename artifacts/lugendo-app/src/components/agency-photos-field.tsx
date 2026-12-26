@@ -66,7 +66,7 @@ export function AgencyPhotosField({ agencyId, photoUrls }: AgencyPhotosFieldProp
       {photoUrls.length > 0 && (
         <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
           {photoUrls.map((url, index) => (
-            <div key={url} className="relative aspect-square rounded-[10px] overflow-hidden border border-border group">
+            <div key={url} className="relative aspect-square rounded-[12px] overflow-hidden border border-border group">
               <img src={url} alt="" className="w-full h-full object-cover" />
               <button
                 type="button"
@@ -75,7 +75,7 @@ export function AgencyPhotosField({ agencyId, photoUrls }: AgencyPhotosFieldProp
                 className="absolute top-1 right-1 w-6 h-6 rounded-full bg-black/60 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity disabled:opacity-100"
                 aria-label="Eliminar foto"
               >
-                {deletingIndex === index ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <X className="w-3.5 h-3.5" />}
+                {deletingIndex === index ? <Loader2 className="w-4 h-4 animate-spin" /> : <X className="w-4 h-4" />}
               </button>
             </div>
           ))}
@@ -85,9 +85,9 @@ export function AgencyPhotosField({ agencyId, photoUrls }: AgencyPhotosFieldProp
         type="button"
         onClick={() => fileInputRef.current?.click()}
         disabled={uploading}
-        className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[8px] text-[12px] font-medium border border-border hover:bg-muted/40 transition-colors disabled:opacity-50"
+        className="inline-flex items-center gap-1.5 h-10 px-3 rounded-full text-[14px] font-medium border border-border hover:bg-muted/40 transition-colors disabled:opacity-50"
       >
-        {uploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ImagePlus className="w-3.5 h-3.5" />}
+        {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ImagePlus className="w-4 h-4" />}
         {uploading ? "Subiendo…" : "Añadir fotos"}
       </button>
       <input
@@ -98,7 +98,7 @@ export function AgencyPhotosField({ agencyId, photoUrls }: AgencyPhotosFieldProp
         className="hidden"
         onChange={handleFileChange}
       />
-      <p className="text-[11px] text-muted-foreground">PNG, JPG o WebP, máx. 5 MB por foto</p>
+      <p className="text-[14px] text-muted-foreground">PNG, JPG o WebP, máx. 5 MB por foto</p>
     </div>
   );
 }

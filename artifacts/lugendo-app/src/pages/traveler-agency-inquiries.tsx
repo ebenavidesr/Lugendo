@@ -1,47 +1,53 @@
 import { Link } from "wouter";
 import { useListMyAgencyInquiries } from "@workspace/api-client-react";
-import { ArrowLeft, MessageCircle } from "lucide-react";
+import { LugendoCompass } from "@/components/logo";
+import { Button } from "@/components/ui/button";
+import { EstadoBadge } from "@/components/estado-badge";
 
 export default function TravelerAgencyInquiries() {
-  const { data: inquiries, isLoading } = useListMyAgencyInquiries();
+  const { data: inquiries, isLoading, isError, refetch } = useListMyAgencyInquiries();
 
   return (
-    <div className="space-y-5">
-      <Link href="/traveler" className="inline-flex items-center gap-1.5 text-[13px] text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="w-3.5 h-3.5" /> Mis viajes
-      </Link>
-
+    <div className="max-w-[720px] space-y-6">
       <div>
-        <h1 className="text-xl font-medium" style={{ color: "#2D1F0E" }}>Mis consultas</h1>
-        <p className="text-[13px] text-muted-foreground mt-0.5">Consultas que has enviado a agencias de viajes</p>
+        <h1 className="text-[34px] leading-[41px] font-medium tracking-[-0.02em]">Consultas</h1>
+        <p className="text-[17px] leading-6 mt-1" style={{ color: "var(--text-sec)" }}>Lo que has preguntado a las agencias. Te responden por email.</p>
       </div>
 
       {isLoading ? (
-        <div className="text-center text-sm text-muted-foreground py-12">Cargando…</div>
+        <div role="status" aria-label="Cargando tus consultas" className="space-y-3">
+          <div className="h-28 rounded-[22px] bg-card animate-pulse" />
+          <div className="h-28 rounded-[22px] bg-card animate-pulse" />
+        </div>
+      ) : isError ? (
+        <div className="rounded-[22px] bg-card p-8 text-center space-y-4">
+          <p className="text-[17px]">No hemos podido cargar tus consultas. Comprueba tu conexión.</p>
+          <Button className="min-h-11 text-[16px]" onClick={() => void refetch()}>Volver a intentarlo</Button>
+        </div>
       ) : !inquiries?.length ? (
-        <div className="text-center py-16 bg-card border border-border rounded-[14px]">
-          <MessageCircle className="w-8 h-8 mx-auto mb-3 opacity-40" style={{ color: "#9C7A58" }} />
-          <p className="text-sm text-muted-foreground">Todavía no has enviado ninguna consulta.</p>
+        <div className="rounded-[28px] bg-card px-6 py-12 flex flex-col items-center text-center gap-3">
+          <LugendoCompass size={56} variant="light" />
+          <h2 className="text-[20px] leading-[25px] font-medium">Todavía no has preguntado nada</h2>
+          <p className="text-[16px]" style={{ color: "var(--text-sec)" }}>Busca un viaje que te guste y escribe a la agencia que lo organiza.</p>
+          <Button asChild size="lg" className="mt-2"><Link href="/buscar">Explorar viajes</Link></Button>
         </div>
       ) : (
-        <div className="space-y-3">
+        <ul className="space-y-3 list-none">
           {inquiries.map(inq => (
-            <div key={inq.id} className="bg-card border border-border rounded-[14px] p-4">
-              <div className="flex items-start justify-between gap-3 mb-1.5">
-                <div>
-                  <p className="font-medium text-[13px]" style={{ color: "#2D1F0E" }}>{inq.agencyName}</p>
-                  {inq.itineraryName && (
-                    <p className="text-[12px] text-muted-foreground">Sobre: {inq.itineraryName}</p>
-                  )}
+            <li key={inq.id} className="rounded-[22px] bg-card p-5">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h2 className="text-[17px] leading-[22px] font-medium">{inq.itineraryName ?? inq.agencyName}</h2>
+                  <p className="text-[15px] leading-5" style={{ color: "var(--text-sec)" }}>
+                    {[inq.itineraryName && inq.agencyName, new Date(inq.createdAt).toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" })].filter(Boolean).join(" · ")}
+                  </p>
                 </div>
-                <span className="text-[11px] text-muted-foreground whitespace-nowrap">
-                  {new Date(inq.createdAt).toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" })}
-                </span>
+                <EstadoBadge tone={inq.status === "read" ? "green" : "duna"} label={inq.status === "read" ? "Leída" : "Enviada"} className="shrink-0" />
               </div>
-              <p className="text-[13px] text-muted-foreground whitespace-pre-wrap">{inq.message}</p>
-            </div>
+              <p className="text-[16px] leading-[23px] mt-3 whitespace-pre-wrap break-words">{inq.message}</p>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </div>
   );

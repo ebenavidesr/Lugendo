@@ -47,7 +47,7 @@ function AdvisoryContent({ contentText }: { contentText: string }) {
 
   if (!sections) {
     return (
-      <p className="text-[13px] leading-relaxed whitespace-pre-wrap break-words" style={{ color: "var(--noche)" }}>
+      <p className="text-[15px] leading-relaxed whitespace-pre-wrap break-words">
         {contentText}
       </p>
     );
@@ -57,14 +57,14 @@ function AdvisoryContent({ contentText }: { contentText: string }) {
     <div className="space-y-3">
       {sections.map(section => (
         <div key={section.heading}>
-          <p className="text-[11px] font-semibold uppercase tracking-wide mb-1" style={{ color: "var(--indigo)" }}>
+          <p className="text-[14px] font-medium mb-1" style={{ color: "var(--indigo)" }}>
             {section.heading}
           </p>
           {/* html comes pre-sanitized server-side (sanitize-html, allowlisted tags only) by the
               Ministry scraper — this field is never written from user input, only from that job. */}
           <div
-            className="text-[13px] leading-relaxed [&_p]:mb-2 [&_div]:mb-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-2 [&_li]:mb-1 [&_a]:underline [&_strong]:font-semibold last:[&>*]:mb-0"
-            style={{ color: "var(--noche)" }}
+            className="text-[15px] leading-relaxed [&_p]:mb-2 [&_div]:mb-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-2 [&_li]:mb-1 [&_a]:underline [&_strong]:font-medium last:[&>*]:mb-0"
+           
             dangerouslySetInnerHTML={{ __html: section.html }}
           />
         </div>
@@ -77,15 +77,15 @@ export function TripSafetyAdvisories({ data, isLoading, showMaucPromo = false }:
   if (isLoading) {
     return (
       <div className="space-y-3">
-        <div className="h-24 bg-card border border-border rounded-[14px] animate-pulse" />
-        <div className="h-24 bg-card border border-border rounded-[14px] animate-pulse" />
+        <div className="h-24 bg-card rounded-[18px] animate-pulse" />
+        <div className="h-24 bg-card rounded-[18px] animate-pulse" />
       </div>
     );
   }
 
   if (!data || !data.international) {
     return (
-      <div className="bg-card border border-border rounded-[14px] p-8 text-center">
+      <div className="bg-card rounded-[18px] p-8 text-center">
         <ShieldCheck className="w-8 h-8 mx-auto mb-3" style={{ color: "var(--terra)" }} />
         <p className="text-sm text-muted-foreground">
           Esta sección sólo tiene contenido para viajes fuera de España.
@@ -97,29 +97,29 @@ export function TripSafetyAdvisories({ data, isLoading, showMaucPromo = false }:
   return (
     <div className="space-y-4">
       {data.advisories.map(advisory => (
-        <div key={advisory.countryName} className="bg-card border border-border rounded-[14px] p-4 space-y-2.5">
+        <div key={advisory.countryName} className="bg-card rounded-[18px] p-4 space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
-              <Globe className="w-3.5 h-3.5" style={{ color: "var(--indigo)" }} />
-              <p className="text-[13px] font-semibold" style={{ color: "var(--noche)" }}>{advisory.countryName}</p>
+              <Globe className="w-4 h-4" style={{ color: "var(--indigo)" }} />
+              <p className="text-[15px] font-medium">{advisory.countryName}</p>
             </div>
             <a
               href={advisory.sourceUrl}
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors shrink-0"
+              className="flex items-center gap-1 text-[14px] text-muted-foreground hover:text-foreground transition-colors shrink-0"
             >
               Fuente oficial
-              <ExternalLink className="w-3 h-3" />
+              <ExternalLink className="w-4 h-4" />
             </a>
           </div>
 
           {advisory.changed && (
             <div
-              className="flex items-center gap-1.5 rounded-[10px] px-3 py-2 text-[12px] font-medium"
-              style={{ background: "rgba(196,121,58,0.12)", color: "var(--terra)" }}
+              className="flex items-center gap-1.5 rounded-[12px] px-3 py-2 text-[14px] font-medium"
+              style={{ background: "var(--amber-light)", color: "var(--amber)" }}
             >
-              <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+              <AlertTriangle className="w-4 h-4 shrink-0" />
               Han cambiado las recomendaciones oficiales desde tu última consulta
             </div>
           )}
@@ -127,12 +127,12 @@ export function TripSafetyAdvisories({ data, isLoading, showMaucPromo = false }:
           {advisory.contentText ? (
             <AdvisoryContent contentText={advisory.contentText} />
           ) : (
-            <p className="text-[13px] text-muted-foreground">
+            <p className="text-[15px] text-muted-foreground">
               Todavía no se ha podido obtener el contenido oficial para este país.
             </p>
           )}
 
-          <div className="flex flex-wrap gap-x-4 gap-y-1 pt-1 text-[11px] text-muted-foreground">
+          <div className="flex flex-wrap gap-x-4 gap-y-1 pt-1 text-[14px] text-muted-foreground">
             {advisory.officialUpdatedAt && (
               <span>Última actualización oficial: {advisory.officialUpdatedAt}</span>
             )}
@@ -144,14 +144,14 @@ export function TripSafetyAdvisories({ data, isLoading, showMaucPromo = false }:
       ))}
 
       {showMaucPromo && (
-        <div className="bg-card border border-border rounded-[14px] p-4 space-y-2.5">
+        <div className="bg-card rounded-[18px] p-4 space-y-2.5">
           <div className="flex items-center gap-1.5">
-            <Smartphone className="w-3.5 h-3.5" style={{ color: "var(--terra)" }} />
-            <p className="text-[13px] font-medium" style={{ color: "var(--noche)" }}>
+            <Smartphone className="w-4 h-4" style={{ color: "var(--terra)" }} />
+            <p className="text-[15px] font-medium">
               Regístrate en la app MAUC del Ministerio
             </p>
           </div>
-          <p className="text-[12px] text-muted-foreground">
+          <p className="text-[14px] text-muted-foreground">
             La app "Viajeros Registrados" (MAUC) del Ministerio de Asuntos Exteriores te permite recibir alertas de seguridad y asistencia consular durante tu viaje.
           </p>
           <div className="flex flex-wrap gap-2 pt-1">
@@ -159,21 +159,21 @@ export function TripSafetyAdvisories({ data, isLoading, showMaucPromo = false }:
               href={MAUC_APP_STORE_URL}
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-1.5 h-9 px-3.5 rounded-[10px] text-[12px] font-medium border border-border hover:bg-muted/40 transition-colors"
+              className="flex items-center gap-1.5 h-10 px-3.5 rounded-[12px] text-[14px] font-medium border border-border hover:bg-muted/40 transition-colors"
               style={{ color: "var(--indigo)" }}
             >
               App Store
-              <ExternalLink className="w-3 h-3" />
+              <ExternalLink className="w-4 h-4" />
             </a>
             <a
               href={MAUC_GOOGLE_PLAY_URL}
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-1.5 h-9 px-3.5 rounded-[10px] text-[12px] font-medium border border-border hover:bg-muted/40 transition-colors"
+              className="flex items-center gap-1.5 h-10 px-3.5 rounded-[12px] text-[14px] font-medium border border-border hover:bg-muted/40 transition-colors"
               style={{ color: "var(--indigo)" }}
             >
               Google Play
-              <ExternalLink className="w-3 h-3" />
+              <ExternalLink className="w-4 h-4" />
             </a>
           </div>
         </div>

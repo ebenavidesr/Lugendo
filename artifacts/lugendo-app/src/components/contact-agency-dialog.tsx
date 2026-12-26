@@ -37,23 +37,23 @@ export function ContactAgencyDialog({
     <Dialog open onOpenChange={v => !v && onClose()}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>{sent ? "Consulta enviada" : `Contactar con ${agencyName}`}</DialogTitle>
+          <DialogTitle>{sent ? "Consulta enviada" : `Escribe a ${agencyName}`}</DialogTitle>
         </DialogHeader>
 
         {sent ? (
           <div className="py-2">
-            <p className="text-[13px] text-muted-foreground">
+            <p className="text-[15px] text-muted-foreground">
               Hemos avisado a {agencyName}. Te responderán directamente a tu email.
             </p>
             <DialogFooter className="mt-4">
-              <Button onClick={onClose} style={{ background: "#C4793A", color: "#FAF2EB" }}>Cerrar</Button>
+              <Button onClick={onClose}>Cerrar</Button>
             </DialogFooter>
           </div>
         ) : (
           <div className="space-y-3">
             {itineraryName && (
-              <p className="text-[12px] text-muted-foreground">
-                Sobre el itinerario <span className="font-medium" style={{ color: "#2D1F0E" }}>{itineraryName}</span>
+              <p className="text-[15px] text-muted-foreground">
+                Sobre el itinerario <span className="font-medium" style={{ color: "var(--noche)" }}>{itineraryName}</span>
               </p>
             )}
             <Textarea
@@ -70,7 +70,7 @@ export function ContactAgencyDialog({
                 onClick={handleSubmit}
                 disabled={!message.trim() || createInquiry.isPending}
                 className="gap-1.5"
-                style={{ background: "#C4793A", color: "#FAF2EB" }}>
+               >
                 {createInquiry.isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                 {createInquiry.isPending ? "Enviando…" : "Enviar consulta"}
               </Button>

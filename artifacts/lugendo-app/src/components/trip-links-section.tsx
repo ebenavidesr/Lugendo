@@ -260,7 +260,7 @@ function LinkCard({
           style={{ background: "rgba(61,47,107,0.08)" }}
           title={platform.label}
         >
-          <Icon className="w-4.5 h-4.5" style={{ color: "var(--indigo)" }} />
+          <Icon className="w-4 h-4" style={{ color: "var(--indigo)" }} />
         </a>
         <a
           href={link.url}

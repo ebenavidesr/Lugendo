@@ -39,17 +39,17 @@ export function AgencyPhotoCarousel({ photoUrls, agencyName }: AgencyPhotoCarous
             type="button"
             onClick={() => scroll(-1)}
             aria-label="Foto anterior"
-            className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 shadow flex items-center justify-center hover:bg-white transition-colors"
+            className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-11 rounded-full bg-white/90 shadow flex items-center justify-center hover:bg-white transition-colors"
           >
-            <ChevronLeft className="w-4 h-4" style={{ color: "#2D1F0E" }} />
+            <ChevronLeft className="w-4 h-4" style={{ color: "var(--noche)" }} />
           </button>
           <button
             type="button"
             onClick={() => scroll(1)}
             aria-label="Foto siguiente"
-            className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 shadow flex items-center justify-center hover:bg-white transition-colors"
+            className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-11 rounded-full bg-white/90 shadow flex items-center justify-center hover:bg-white transition-colors"
           >
-            <ChevronRight className="w-4 h-4" style={{ color: "#2D1F0E" }} />
+            <ChevronRight className="w-4 h-4" style={{ color: "var(--noche)" }} />
           </button>
         </>
       )}

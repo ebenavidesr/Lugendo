@@ -309,7 +309,7 @@ export function DayPhotoZone({ photoUrl, editable, onSave, height = 134, square,
               onClick={handleRemove}
               disabled={removing}
               className="p-1.5 rounded-[8px] transition-colors disabled:opacity-50"
-              style={{ background: "rgba(0,0,0,0.45)", color: "#FAF2EB" }}
+              style={{ background: "rgba(0,0,0,0.45)", color: "var(--arena)" }}
               title="Quitar foto"
             >
               {removing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
@@ -318,7 +318,7 @@ export function DayPhotoZone({ photoUrl, editable, onSave, height = 134, square,
           <button
             onClick={e => { e.stopPropagation(); setDialogOpen(true); }}
             className="p-1.5 rounded-[8px] transition-colors"
-            style={{ background: "rgba(0,0,0,0.45)", color: "#FAF2EB" }}
+            style={{ background: "rgba(0,0,0,0.45)", color: "var(--arena)" }}
             title={photoUrl ? "Cambiar foto" : "Añadir foto"}
           >
             <ImagePlus className="w-3.5 h-3.5" />

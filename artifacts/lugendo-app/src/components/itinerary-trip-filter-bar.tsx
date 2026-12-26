@@ -1,4 +1,5 @@
-import { Input } from "@/components/ui/input";
+import type { ReactNode } from "react";
+import { BoSearch } from "@/components/back-office";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { X } from "lucide-react";
@@ -24,43 +25,38 @@ export function hasActiveFilters(f: ItineraryTripFilters): boolean {
  * para no tener dos implementaciones paralelas del mismo patrón.
  */
 export function ItineraryTripFilterBar({
-  filters, onChange, agencies,
+  filters, onChange, agencies, searchLabel, children,
 }: {
   filters: ItineraryTripFilters;
   onChange: (f: ItineraryTripFilters) => void;
   agencies: { id: number; name: string }[];
+  searchLabel: string;
+  /** Control propio de la página, delante del buscador (p. ej. los segmentos de estado). */
+  children?: ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-2 mb-4">
-      <Input
-        placeholder="Buscar por nombre…"
-        value={filters.name}
-        onChange={e => onChange({ ...filters, name: e.target.value })}
-        className="h-9 w-48"
-      />
-      <Select value={filters.agencyId || "all"} onValueChange={v => onChange({ ...filters, agencyId: v === "all" ? "" : v })}>
-        <SelectTrigger className="h-9 w-44"><SelectValue placeholder="Agencia" /></SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">Todas las agencias</SelectItem>
-          {agencies.map(a => <SelectItem key={a.id} value={String(a.id)}>{a.name}</SelectItem>)}
-        </SelectContent>
-      </Select>
+    <div className="flex flex-wrap items-center gap-2.5">
+      {children}
+      <BoSearch label={searchLabel} value={filters.name} onChange={name => onChange({ ...filters, name })} />
+      {agencies.length > 1 && (
+        <Select value={filters.agencyId || "all"} onValueChange={v => onChange({ ...filters, agencyId: v === "all" ? "" : v })}>
+          <SelectTrigger aria-label="Filtrar por agencia" className="h-10 w-auto min-w-[172px] rounded-full bg-card px-4 text-[15px]"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Todas las agencias</SelectItem>
+            {agencies.map(a => <SelectItem key={a.id} value={String(a.id)}>{a.name}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      )}
       <Select value={filters.region || "all"} onValueChange={v => onChange({ ...filters, region: v === "all" ? "" : v })}>
-        <SelectTrigger className="h-9 w-40"><SelectValue placeholder="Región" /></SelectTrigger>
+        <SelectTrigger aria-label="Filtrar por región" className="h-10 w-auto min-w-[172px] rounded-full bg-card px-4 text-[15px]"><SelectValue /></SelectTrigger>
         <SelectContent>
           <SelectItem value="all">Todas las regiones</SelectItem>
           {REGIONS.map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}
         </SelectContent>
       </Select>
       {hasActiveFilters(filters) && (
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="h-9 gap-1 text-muted-foreground"
-          onClick={() => onChange(EMPTY_ITINERARY_TRIP_FILTERS)}
-        >
-          <X className="w-3.5 h-3.5" /> Limpiar filtros
+        <Button type="button" variant="ghost" onClick={() => onChange(EMPTY_ITINERARY_TRIP_FILTERS)}>
+          <X /> Quitar filtros
         </Button>
       )}
     </div>

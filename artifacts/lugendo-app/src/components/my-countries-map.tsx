@@ -97,7 +97,7 @@ export function MyCountriesMap() {
             el.appendChild(title);
 
             const statusLabel = document.createElement("p");
-            statusLabel.style.cssText = "margin:0 0 8px; color:#7A5C3A;";
+            statusLabel.style.cssText = "margin:0 0 8px; color:#6B5138;";
             statusLabel.textContent = current
               ? (current.status === "visitado" ? "Visitado" : "Quiero visitarlo")
               : "Sin clasificar";
@@ -106,7 +106,7 @@ export function MyCountriesMap() {
             if (current?.status === "objetivo") {
               const btn = document.createElement("button");
               btn.textContent = "Marcar como visitado";
-              btn.style.cssText = "background:#C4793A;color:#fff;border:none;border-radius:6px;padding:4px 8px;font-size:12px;cursor:pointer;";
+              btn.style.cssText = "background:#A65A20;color:#fff;border:none;border-radius:6px;padding:4px 8px;font-size:12px;cursor:pointer;";
               btn.onclick = () => {
                 updateStatus.mutate({ countryCode: code, data: { status: "visitado" } }, {
                   onSuccess: () => {

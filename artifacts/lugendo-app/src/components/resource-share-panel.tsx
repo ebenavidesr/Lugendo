@@ -63,7 +63,7 @@ export function ResourceSharePanel({
       {sharedWithAll && (
         <span
           className="inline-flex items-center gap-1 text-[11px] font-medium pl-2 pr-2 py-0.5 rounded-full"
-          style={{ background: "#EAE6F5", color: "#3D2F6B" }}
+          style={{ background: "var(--indigo-light)", color: "var(--indigo)" }}
           title="Compartido con todos los viajeros del viaje, incluidos quienes se unan más adelante"
         >
           <Users className="w-2.5 h-2.5" />
@@ -74,7 +74,7 @@ export function ResourceSharePanel({
         <span
           key={s.id}
           className="inline-flex items-center gap-1 text-[11px] font-medium pl-2 pr-1 py-0.5 rounded-full"
-          style={{ background: "#EAE6F5", color: "#3D2F6B" }}
+          style={{ background: "var(--indigo-light)", color: "var(--indigo)" }}
         >
           {s.name ?? "Viajero"}
           <button

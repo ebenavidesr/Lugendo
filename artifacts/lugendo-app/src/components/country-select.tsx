@@ -52,7 +52,7 @@ export function CountrySelect({
           aria-expanded={open}
           disabled={disabled}
           className={cn(
-            "w-full justify-between font-normal h-9 px-3 text-[13px]",
+            "w-full justify-between font-normal h-11 px-3.5 text-[15px] rounded-[14px] border border-input bg-card",
             !selected && "text-muted-foreground",
             className
           )}
@@ -63,7 +63,7 @@ export function CountrySelect({
       </PopoverTrigger>
       <PopoverContent className="w-[280px] p-0" align="start">
         <Command>
-          <CommandInput placeholder="Buscar país…" className="h-9" />
+          <CommandInput placeholder="Buscar país…" className="h-10" />
           <CommandList>
             <CommandEmpty>Sin resultados.</CommandEmpty>
             <CommandGroup>
@@ -113,7 +113,7 @@ export function CountrySelectSmall({
           aria-expanded={open}
           disabled={disabled}
           className={cn(
-            "w-full justify-between font-normal h-8 px-2 text-[12px]",
+            "w-full justify-between font-normal h-10 px-2 text-[14px]",
             !selected && "text-muted-foreground"
           )}
         >
@@ -123,7 +123,7 @@ export function CountrySelectSmall({
       </PopoverTrigger>
       <PopoverContent className="w-[260px] p-0" align="start">
         <Command>
-          <CommandInput placeholder="Buscar país…" className="h-8" />
+          <CommandInput placeholder="Buscar país…" className="h-10" />
           <CommandList>
             <CommandEmpty>Sin resultados.</CommandEmpty>
             <CommandGroup>
