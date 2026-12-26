@@ -76,7 +76,7 @@ function PublicCatalogCard({ itinerary, itineraryId }: { itinerary: ItineraryDet
     <div className="bg-card border border-border rounded-[14px] shadow-sm p-5 space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-[13px] font-semibold" style={{ color: "#2D1F0E" }}>Catálogo público</p>
+          <p className="text-[13px] font-semibold" style={{ color: "var(--noche)" }}>Catálogo público</p>
           <p className="text-[12px] text-muted-foreground">
             Visible en el buscador público (/buscar) para cualquier persona sin cuenta. Activado por defecto.
           </p>
@@ -87,13 +87,13 @@ function PublicCatalogCard({ itinerary, itineraryId }: { itinerary: ItineraryDet
       {publishedInSearch && (
         <>
           <div>
-            <label className="text-[12px] font-medium block mb-1.5" style={{ color: "#2D1F0E" }}>
+            <label className="text-[12px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>
               Precio orientativo desde (€/persona, opcional)
             </label>
             <Input type="number" min={0} placeholder="890" value={priceFrom} onChange={e => setPriceFrom(e.target.value)} className="max-w-[160px]" />
           </div>
           <div>
-            <label className="text-[12px] font-medium block mb-1.5" style={{ color: "#2D1F0E" }}>Tipo de viaje</label>
+            <label className="text-[12px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>Tipo de viaje</label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-1.5">
               {TRIP_TYPE_OPTIONS.map(opt => {
                 const checked = tripTypes.includes(opt.value);
@@ -113,7 +113,7 @@ function PublicCatalogCard({ itinerary, itineraryId }: { itinerary: ItineraryDet
       )}
 
       <div className="flex justify-end">
-        <Button onClick={handleSave} disabled={updateItinerary.isPending} size="sm" style={{ background: "#C4793A", color: "#FAF2EB" }}>
+        <Button onClick={handleSave} disabled={updateItinerary.isPending} size="sm" style={{ background: "var(--terra)", color: "var(--arena)" }}>
           {updateItinerary.isPending ? "Guardando…" : "Guardar"}
         </Button>
       </div>
@@ -272,17 +272,17 @@ function PdfFillDialog({
 
           {!file ? (
             <button onClick={() => fileInputRef.current?.click()}
-              className="w-full p-8 rounded-[12px] border-2 border-dashed text-center transition-all hover:bg-[#FAF2EB]"
-              style={{ borderColor: "#E5D4BF" }}>
+              className="w-full p-8 rounded-[12px] border-2 border-dashed text-center transition-all hover:bg-[var(--arena)]"
+              style={{ borderColor: "var(--lg-border)" }}>
               <FileUp className="w-8 h-8 mx-auto mb-2 text-muted-foreground" />
-              <div className="text-[13px] font-medium mb-0.5" style={{ color: "#2D1F0E" }}>Haz clic para subir un archivo</div>
+              <div className="text-[13px] font-medium mb-0.5" style={{ color: "var(--noche)" }}>Haz clic para subir un archivo</div>
               <div className="text-[11px] text-muted-foreground">PDF, Word, Excel o texto — máx. 10 MB</div>
             </button>
           ) : (
-            <div className="p-3 rounded-[10px] border border-border flex items-center gap-3" style={{ background: "#FAF2EB" }}>
+            <div className="p-3 rounded-[10px] border border-border flex items-center gap-3" style={{ background: "var(--arena)" }}>
               <FileUp className="w-4 h-4 shrink-0 text-muted-foreground" />
               <div className="flex-1 min-w-0">
-                <div className="text-[13px] font-medium truncate" style={{ color: "#2D1F0E" }}>{file.name}</div>
+                <div className="text-[13px] font-medium truncate" style={{ color: "var(--noche)" }}>{file.name}</div>
                 <div className="text-[11px] text-muted-foreground">{(file.size / 1024).toFixed(0)} KB</div>
               </div>
               <button onClick={() => { setFile(null); setParsed(null); if (fileInputRef.current) fileInputRef.current.value = ""; }}>
@@ -293,22 +293,22 @@ function PdfFillDialog({
 
           {file && !parsed && (
             <Button onClick={handleParse} disabled={isParsing} className="w-full"
-              style={{ background: "#C4793A", color: "#FAF2EB" }}>
+              style={{ background: "var(--terra)", color: "var(--arena)" }}>
               {isParsing ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Analizando con IA…</> : "Analizar con IA"}
             </Button>
           )}
 
           {parsed && (
             <div className="rounded-[12px] border border-border overflow-hidden">
-              <div className="px-4 py-3 flex items-center gap-2" style={{ background: "#E4F3EC" }}>
-                <Check className="w-4 h-4" style={{ color: "#2E7D5A" }} />
-                <span className="text-[13px] font-medium" style={{ color: "#2E7D5A" }}>
+              <div className="px-4 py-3 flex items-center gap-2" style={{ background: "var(--green-light)" }}>
+                <Check className="w-4 h-4" style={{ color: "var(--green)" }} />
+                <span className="text-[13px] font-medium" style={{ color: "var(--green)" }}>
                   {parsed.days.length} días extraídos
                 </span>
               </div>
               <div className="p-4 space-y-2">
                 <label className="flex items-center gap-2 text-[13px] cursor-pointer">
-                  <input type="checkbox" checked={updateMeta} onChange={e => setUpdateMeta(e.target.checked)} className="accent-[#C4793A]" />
+                  <input type="checkbox" checked={updateMeta} onChange={e => setUpdateMeta(e.target.checked)} className="accent-[var(--terra)]" />
                   <span>Actualizar también el nombre y descripción del itinerario</span>
                 </label>
                 {updateMeta && (
@@ -330,17 +330,17 @@ function PdfFillDialog({
                       {(d.hotel || (d.parsedActivities?.length ?? 0) > 0) && (
                         <div className="pl-12 flex flex-wrap items-center gap-1 mt-0.5">
                           {d.hotel && (
-                            <span className="px-1.5 py-0.5 rounded-[5px] text-[10px]" style={{ background: "#FAEEE4", color: "#8B4420" }}>
+                            <span className="px-1.5 py-0.5 rounded-[5px] text-[10px]" style={{ background: "var(--terra-light)", color: "var(--ocre)" }}>
                               🏨 {d.hotel.name}{d.hotel.guaranteed === false ? " (o similar)" : ""}
                             </span>
                           )}
                           {d.hotel?.reviewManually && (
-                            <span className="px-1.5 py-0.5 rounded-[5px] text-[10px] font-medium" style={{ background: "#FDECEA", color: "#C0392B" }}>
+                            <span className="px-1.5 py-0.5 rounded-[5px] text-[10px] font-medium" style={{ background: "var(--red-light)", color: "var(--red)" }}>
                               ⚠ Revisar hotel
                             </span>
                           )}
                           {(d.parsedActivities?.length ?? 0) > 0 && (
-                            <span className="px-1.5 py-0.5 rounded-[5px] text-[10px]" style={{ background: "#EDE9F8", color: "#3D2F6B" }}>
+                            <span className="px-1.5 py-0.5 rounded-[5px] text-[10px]" style={{ background: "#EDE9F8", color: "var(--indigo)" }}>
                               ⚡ {d.parsedActivities!.length} actividad{d.parsedActivities!.length > 1 ? "es" : ""}
                             </span>
                           )}
@@ -361,7 +361,7 @@ function PdfFillDialog({
           <Button variant="outline" onClick={onClose}>Cancelar</Button>
           {parsed && (
             <Button onClick={handleImport} disabled={isImporting}
-              style={{ background: "#C4793A", color: "#FAF2EB" }}>
+              style={{ background: "var(--terra)", color: "var(--arena)" }}>
               {isImporting
                 ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Importando…</>
                 : `Añadir ${parsed.days.length} días`}
@@ -443,11 +443,11 @@ export default function ItineraryDetail() {
             <ArrowLeft className="w-3.5 h-3.5" /> Todos los itinerarios
           </Link>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-medium" style={{ color: "#2D1F0E" }}>{itinerary.name}</h1>
+            <h1 className="text-2xl font-medium" style={{ color: "var(--noche)" }}>{itinerary.name}</h1>
             {itinerary.active === false && (
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium"
-                style={{ background: "#ECD5B8", color: "#7A5C3A" }}>
-                <span className="w-1.5 h-1.5 rounded-full" style={{ background: "#7A5C3A" }} />
+                style={{ background: "var(--duna)", color: "var(--text-sec)" }}>
+                <span className="w-1.5 h-1.5 rounded-full" style={{ background: "var(--text-sec)" }} />
                 Inactivo
               </span>
             )}
@@ -470,8 +470,8 @@ export default function ItineraryDetail() {
               <Link
                 href={`/itineraries/${itineraryId}/stats`}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-[8px] text-[13px] font-medium border transition-colors"
-                style={{ borderColor: "#E5D4BF", color: "#7A5C3A", background: "white" }}
-                onMouseOver={e => (e.currentTarget.style.background = "#FAF2EB")}
+                style={{ borderColor: "var(--lg-border)", color: "var(--text-sec)", background: "white" }}
+                onMouseOver={e => (e.currentTarget.style.background = "var(--arena)")}
                 onMouseOut={e => (e.currentTarget.style.background = "white")}>
                 <BarChart3 className="w-4 h-4" /> Estadísticas
               </Link>
@@ -479,8 +479,8 @@ export default function ItineraryDetail() {
                 onClick={handleToggleActive}
                 disabled={updateItinerary.isPending}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-[8px] text-[13px] font-medium border transition-colors disabled:opacity-60"
-                style={{ borderColor: "#E5D4BF", color: "#7A5C3A", background: "white" }}
-                onMouseOver={e => (e.currentTarget.style.background = "#FAF2EB")}
+                style={{ borderColor: "var(--lg-border)", color: "var(--text-sec)", background: "white" }}
+                onMouseOver={e => (e.currentTarget.style.background = "var(--arena)")}
                 onMouseOut={e => (e.currentTarget.style.background = "white")}>
                 {itinerary.active === false ? "Marcar como activo" : "Marcar como inactivo"}
               </button>
@@ -489,8 +489,8 @@ export default function ItineraryDetail() {
                 disabled={!canDelete}
                 title={canDelete ? undefined : `No se puede borrar: tiene ${tripCount} viaje(s) vinculado(s)`}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-[8px] text-[13px] font-medium border transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-                style={{ borderColor: "#F3D2CC", color: canDelete ? "#C0392B" : "#7A5C3A", background: "white" }}
-                onMouseOver={e => { if (canDelete) e.currentTarget.style.background = "#FDECEA"; }}
+                style={{ borderColor: "#F3D2CC", color: canDelete ? "var(--red)" : "var(--text-sec)", background: "white" }}
+                onMouseOver={e => { if (canDelete) e.currentTarget.style.background = "var(--red-light)"; }}
                 onMouseOut={e => (e.currentTarget.style.background = "white")}>
                 <Trash2 className="w-4 h-4" /> Borrar itinerario
               </button>
@@ -518,7 +518,7 @@ export default function ItineraryDetail() {
           <button
             onClick={() => setPdfFillOpen(true)}
             className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-full transition-colors"
-            style={{ background: "#FAEEE4", color: "#8B4420" }}
+            style={{ background: "var(--terra-light)", color: "var(--ocre)" }}
           >
             <FileUp className="w-3 h-3" />
             Desde PDF
@@ -542,7 +542,7 @@ export default function ItineraryDetail() {
             </DialogHeader>
             <p className="text-[13px] text-muted-foreground">
               ¿Seguro que quieres borrar{" "}
-              <strong className="font-medium" style={{ color: "#2D1F0E" }}>"{itinerary.name}"</strong>?{" "}
+              <strong className="font-medium" style={{ color: "var(--noche)" }}>"{itinerary.name}"</strong>?{" "}
               Esta acción no se puede deshacer.
             </p>
             <DialogFooter>
@@ -551,7 +551,7 @@ export default function ItineraryDetail() {
                 Cancelar
               </Button>
               <Button type="button" size="sm" disabled={deleteItinerary.isPending}
-                onClick={handleDelete} className="gap-1.5" style={{ background: "#C0392B", color: "white" }}>
+                onClick={handleDelete} className="gap-1.5" style={{ background: "var(--red)", color: "white" }}>
                 <Trash2 className="w-3.5 h-3.5" />
                 {deleteItinerary.isPending ? "Eliminando…" : "Borrar itinerario"}
               </Button>

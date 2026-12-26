@@ -77,8 +77,8 @@ export function ChecklistTemplatesSettings() {
   return (
     <div className="rounded-[14px] border border-border p-5 space-y-4" style={{ background: "white" }}>
       <div className="flex items-center gap-2 mb-1">
-        <ListChecks className="w-4 h-4" style={{ color: "#C4793A" }} />
-        <span className="text-[13px] font-semibold" style={{ color: "#2D1F0E" }}>Plantillas de checklist</span>
+        <ListChecks className="w-4 h-4" style={{ color: "var(--terra)" }} />
+        <span className="text-[13px] font-semibold" style={{ color: "var(--noche)" }}>Plantillas de checklist</span>
       </div>
       <p className="text-[12px] text-muted-foreground -mt-1">
         Estas tareas se ofrecerán como sugerencias de la agencia cuando un viajero cree el checklist de su viaje.
@@ -124,7 +124,7 @@ export function ChecklistTemplatesSettings() {
                 </>
               ) : (
                 <>
-                  <span className="flex-1 text-[13px]" style={{ color: t.active ? "#2D1F0E" : "#9C9184" }}>
+                  <span className="flex-1 text-[13px]" style={{ color: t.active ? "var(--noche)" : "#9C9184" }}>
                     {t.title}
                   </span>
                   <Switch checked={t.active} onCheckedChange={() => handleToggleActive(t)} />

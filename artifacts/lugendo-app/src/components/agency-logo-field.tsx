@@ -65,7 +65,7 @@ export function AgencyLogoField({ agencyId, logoFileUrl, logoUrl, onChanged }: A
     <div className="flex items-center gap-3">
       <div
         className="w-14 h-14 rounded-[10px] border border-border flex items-center justify-center overflow-hidden shrink-0"
-        style={{ background: "#FAF2EB" }}
+        style={{ background: "var(--arena)" }}
       >
         {previewUrl ? (
           <img src={previewUrl} alt="Logo" className="w-full h-full object-contain" />

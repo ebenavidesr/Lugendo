@@ -46,12 +46,12 @@ function FlightCard({ label, airline, flightNumber, flightTime, reservationCode 
 }) {
   if (!airline && !flightNumber && !reservationCode) return null;
   return (
-    <div className="p-4 rounded-[14px] border border-border bg-card space-y-2">
+    <div className="p-4 rounded-[22px] bg-card space-y-2">
       <div className="flex items-center gap-2 mb-1">
         <Plane className="w-4 h-4" style={{ color: "var(--indigo)" }} />
-        <span className="text-[12px] font-medium uppercase tracking-wider text-muted-foreground">{label}</span>
+        <span className="text-[15px] font-medium text-muted-foreground">{label}</span>
       </div>
-      <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[13px]">
+      <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[15px]">
         {airline && (
           <>
             <span className="text-muted-foreground">Aerolínea</span>
@@ -280,7 +280,7 @@ export function TripDocumentsTab({ tripId, trip }: TripDocumentsTabProps) {
           <button
             key={t.key}
             onClick={() => setSubTab(t.key)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] text-[12px] font-medium transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[15px] font-medium transition-colors"
             style={subTab === t.key
               ? { background: "var(--card)", color: "var(--noche)" }
               : { color: "var(--noche)", opacity: 0.6 }}
@@ -296,7 +296,7 @@ export function TripDocumentsTab({ tripId, trip }: TripDocumentsTabProps) {
       {subTab === "documents" && <>
       {hasFlightInfo && (
         <div className="space-y-2">
-          <p className="text-[12px] font-medium uppercase tracking-wider text-muted-foreground">
+          <p className="text-[15px] font-medium text-muted-foreground">
             Información de vuelo
           </p>
           {hasOutbound && (
@@ -325,7 +325,7 @@ export function TripDocumentsTab({ tripId, trip }: TripDocumentsTabProps) {
         <div className="space-y-2">
           <div className="flex items-center gap-2">
             <Building2 className="w-3.5 h-3.5 text-muted-foreground" />
-            <p className="text-[12px] font-medium uppercase tracking-wider text-muted-foreground">
+            <p className="text-[15px] font-medium text-muted-foreground">
               Documentos de la agencia
             </p>
           </div>
@@ -334,11 +334,11 @@ export function TripDocumentsTab({ tripId, trip }: TripDocumentsTabProps) {
               const Icon = getMimeIcon(doc.mimeType);
               const canPreview = isPreviewable(doc.mimeType);
               return (
-                <div key={doc.id} className="flex items-center gap-3 p-3 rounded-[14px] border border-border bg-card">
+                <div key={doc.id} className="flex items-center gap-3 p-3 rounded-[22px] bg-card">
                   <button
                     onClick={() => handlePreview(doc)}
                     disabled={previewingId === doc.id}
-                    className="w-9 h-9 rounded-[10px] flex items-center justify-center shrink-0 transition-opacity disabled:opacity-50"
+                    className="w-11 h-11 rounded-[10px] flex items-center justify-center shrink-0 transition-opacity disabled:opacity-50"
                     style={{ background: "rgba(61,47,107,0.08)" }}
                     title={canPreview ? "Ver documento" : "Descargar"}
                   >
@@ -350,24 +350,24 @@ export function TripDocumentsTab({ tripId, trip }: TripDocumentsTabProps) {
                     className="flex-1 min-w-0 text-left disabled:opacity-50"
                   >
                     <div className="flex items-center gap-1.5 mb-0.5">
-                      <p className="text-[13px] font-medium truncate" style={{ color: "var(--noche)" }}>
+                      <p className="text-[15px] font-medium truncate" style={{ color: "var(--noche)" }}>
                         {doc.filename}
                       </p>
                       <span
-                        className="shrink-0 text-[10px] font-semibold px-1.5 py-0.5 rounded-full uppercase tracking-wide"
+                        className="shrink-0 text-[13px] font-semibold px-1.5 py-0.5 rounded-full "
                         style={{ background: "rgba(61,47,107,0.10)", color: "var(--indigo)" }}
                       >
                         Agencia
                       </span>
                     </div>
-                    <p className="text-[11px] text-muted-foreground">{fmtDate(doc.createdAt)}</p>
+                    <p className="text-[13px] text-muted-foreground">{fmtDate(doc.createdAt)}</p>
                   </button>
                   <div className="flex items-center gap-1 shrink-0">
                     {canPreview && (
                       <button
                         onClick={() => handlePreview(doc)}
                         disabled={previewingId === doc.id}
-                        className="p-1.5 rounded-[8px] text-muted-foreground hover:text-foreground hover:bg-accent transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="p-2.5 rounded-full text-muted-foreground hover:text-foreground hover:bg-accent transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         title="Ver"
                       >
                         <Eye className={`w-4 h-4 ${previewingId === doc.id ? "animate-pulse" : ""}`} />
@@ -376,7 +376,7 @@ export function TripDocumentsTab({ tripId, trip }: TripDocumentsTabProps) {
                     <button
                       onClick={() => handleDownload(doc)}
                       disabled={downloadingId === doc.id}
-                      className="p-1.5 rounded-[8px] text-muted-foreground hover:text-foreground hover:bg-accent transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="p-2.5 rounded-full text-muted-foreground hover:text-foreground hover:bg-accent transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                       title="Descargar"
                     >
                       <Download className={`w-4 h-4 ${downloadingId === doc.id ? "animate-pulse" : ""}`} />
@@ -392,7 +392,7 @@ export function TripDocumentsTab({ tripId, trip }: TripDocumentsTabProps) {
       {/* Traveler documents (own + shared-trip uploads from other travelers) */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <p className="text-[13px] font-medium" style={{ color: "var(--noche)" }}>
+          <p className="text-[15px] font-medium" style={{ color: "var(--noche)" }}>
             Mis documentos
           </p>
           <div className="flex items-center gap-2">
@@ -401,7 +401,7 @@ export function TripDocumentsTab({ tripId, trip }: TripDocumentsTabProps) {
                 size="sm"
                 variant="outline"
                 onClick={() => setShowShareAllDialog(true)}
-                className="h-8 gap-1.5 text-[12px]"
+                className="h-11 gap-1.5 text-[15px]"
                 style={{ borderColor: "var(--indigo)", color: "var(--indigo)" }}
               >
                 <Users className="w-3.5 h-3.5" />
@@ -413,7 +413,7 @@ export function TripDocumentsTab({ tripId, trip }: TripDocumentsTabProps) {
               onClick={() => fileInputRef.current?.click()}
               disabled={isUploading}
               style={{ background: "var(--terra)", color: "#fff" }}
-              className="h-8 gap-1.5 text-[12px]"
+              className="h-11 gap-1.5 text-[15px]"
             >
               <Upload className="w-3.5 h-3.5" />
               {isUploading ? "Subiendo…" : "Subir archivo"}
@@ -433,7 +433,7 @@ export function TripDocumentsTab({ tripId, trip }: TripDocumentsTabProps) {
             <DialogHeader>
               <DialogTitle style={{ color: "var(--noche)" }}>Compartir todos tus documentos</DialogTitle>
             </DialogHeader>
-            <p className="text-[13px] text-muted-foreground">
+            <p className="text-[15px] text-muted-foreground">
               {docGaps.length === 0
                 ? "Ya has compartido todos tus documentos con todos los viajeros de este viaje."
                 : `Vas a compartir ${docGaps.length} documento${docGaps.length === 1 ? "" : "s"} con ${affectedTravelerCount} viajero${affectedTravelerCount === 1 ? "" : "s"} que aún no ${affectedTravelerCount === 1 ? "tiene" : "tienen"} acceso a alguno de ellos. No se quitará a nadie de los documentos ya compartidos.`}
@@ -462,12 +462,12 @@ export function TripDocumentsTab({ tripId, trip }: TripDocumentsTabProps) {
 
         {isLoading ? (
           <div className="space-y-2">
-            <div className="h-14 bg-card border border-border rounded-[14px] animate-pulse" />
-            <div className="h-14 bg-card border border-border rounded-[14px] animate-pulse" />
+            <div className="h-14 bg-card rounded-[22px] animate-pulse" />
+            <div className="h-14 bg-card rounded-[22px] animate-pulse" />
           </div>
         ) : travelerDocs.length === 0 ? (
           <div
-            className="border border-border rounded-[14px] p-8 text-center"
+            className="bg-card rounded-[22px] p-8 text-center"
             style={{ background: "var(--arena)" }}
           >
             <FileText className="w-8 h-8 mx-auto mb-3" style={{ color: "var(--indigo)" }} />
@@ -491,12 +491,12 @@ export function TripDocumentsTab({ tripId, trip }: TripDocumentsTabProps) {
               const canPreview = isPreviewable(doc.mimeType);
               const isOwn = doc.userId === user?.id;
               return (
-                <div key={doc.id} className="flex flex-col gap-2 p-3 rounded-[14px] border border-border bg-card">
+                <div key={doc.id} className="flex flex-col gap-2 p-3 rounded-[22px] bg-card">
                 <div className="flex items-center gap-3">
                   <button
                     onClick={() => handlePreview(doc)}
                     disabled={previewingId === doc.id}
-                    className="w-9 h-9 rounded-[10px] flex items-center justify-center shrink-0 transition-opacity disabled:opacity-50"
+                    className="w-11 h-11 rounded-[10px] flex items-center justify-center shrink-0 transition-opacity disabled:opacity-50"
                     style={{ background: "rgba(61,47,107,0.08)" }}
                     title={canPreview ? "Ver documento" : "Descargar"}
                   >
@@ -507,17 +507,17 @@ export function TripDocumentsTab({ tripId, trip }: TripDocumentsTabProps) {
                     disabled={previewingId === doc.id}
                     className="flex-1 min-w-0 text-left disabled:opacity-50"
                   >
-                    <p className="text-[13px] font-medium truncate" style={{ color: "var(--noche)" }}>
+                    <p className="text-[15px] font-medium truncate" style={{ color: "var(--noche)" }}>
                       {doc.filename}
                     </p>
-                    <p className="text-[11px] text-muted-foreground">{fmtDate(doc.createdAt)}</p>
+                    <p className="text-[13px] text-muted-foreground">{fmtDate(doc.createdAt)}</p>
                   </button>
                   <div className="flex items-center gap-1 shrink-0">
                     {canPreview && (
                       <button
                         onClick={() => handlePreview(doc)}
                         disabled={previewingId === doc.id}
-                        className="p-1.5 rounded-[8px] text-muted-foreground hover:text-foreground hover:bg-accent transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="p-2.5 rounded-full text-muted-foreground hover:text-foreground hover:bg-accent transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         title="Ver"
                       >
                         <Eye className={`w-4 h-4 ${previewingId === doc.id ? "animate-pulse" : ""}`} />
@@ -526,7 +526,7 @@ export function TripDocumentsTab({ tripId, trip }: TripDocumentsTabProps) {
                     <button
                       onClick={() => handleDownload(doc)}
                       disabled={downloadingId === doc.id}
-                      className="p-1.5 rounded-[8px] text-muted-foreground hover:text-foreground hover:bg-accent transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="p-2.5 rounded-full text-muted-foreground hover:text-foreground hover:bg-accent transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                       title="Descargar"
                     >
                       <Download className={`w-4 h-4 ${downloadingId === doc.id ? "animate-pulse" : ""}`} />
@@ -535,7 +535,7 @@ export function TripDocumentsTab({ tripId, trip }: TripDocumentsTabProps) {
                       <button
                         onClick={() => handleDelete(doc)}
                         disabled={deletingId === doc.id}
-                        className="p-1.5 rounded-[8px] text-muted-foreground hover:text-destructive hover:bg-accent transition-colors"
+                        className="p-2.5 rounded-full text-muted-foreground hover:text-destructive hover:bg-accent transition-colors"
                         title="Eliminar"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -571,7 +571,7 @@ export function TripDocumentsTab({ tripId, trip }: TripDocumentsTabProps) {
           style={{ maxHeight: "90svh" }}
         >
           <DialogHeader className="flex flex-row items-center justify-between px-4 py-3 border-b shrink-0">
-            <DialogTitle className="text-[14px] font-medium truncate pr-4" style={{ color: "var(--noche)" }}>
+            <DialogTitle className="text-[16px] font-medium truncate pr-4" style={{ color: "var(--noche)" }}>
               {preview?.doc.filename}
             </DialogTitle>
             <div className="flex items-center gap-1 shrink-0">
@@ -580,14 +580,14 @@ export function TripDocumentsTab({ tripId, trip }: TripDocumentsTabProps) {
                 variant="ghost"
                 onClick={() => preview && handleDownload(preview.doc)}
                 disabled={!!downloadingId}
-                className="h-8 gap-1.5 text-[12px]"
+                className="h-11 gap-1.5 text-[15px]"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Descargar</span>
               </Button>
               <button
                 onClick={() => setPreview(null)}
-                className="p-1.5 rounded-[8px] text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+                className="p-2.5 rounded-full text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -616,7 +616,7 @@ export function TripDocumentsTab({ tripId, trip }: TripDocumentsTabProps) {
                     <p className="text-[15px] font-medium mb-1" style={{ color: "var(--noche)" }}>
                       {preview.doc.filename}
                     </p>
-                    <p className="text-[13px] text-muted-foreground">
+                    <p className="text-[15px] text-muted-foreground">
                       Abre el PDF en tu navegador para verlo o descargarlo
                     </p>
                   </div>
@@ -624,7 +624,7 @@ export function TripDocumentsTab({ tripId, trip }: TripDocumentsTabProps) {
                     href={preview.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[10px] text-[14px] font-medium transition-opacity hover:opacity-90"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-[16px] font-medium transition-opacity hover:opacity-90"
                     style={{ background: "var(--terra)", color: "#fff" }}
                   >
                     <ExternalLink className="w-4 h-4" />

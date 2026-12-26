@@ -1,173 +1,168 @@
 import { useState } from "react";
 import { useLocation, Link } from "wouter";
 import {
-  useListMyTrips,
+  useListMyTrips, useGetMyTrip, getGetMyTripQueryKey,
   useDeleteTrip, useLeaveTrip, useDismissTrip,
 } from "@workspace/api-client-react";
-import type { TravelerTrip, TravelerTripStatus, TravelerTripClassification } from "@workspace/api-client-react";
-import { MapPin, ArrowRight, Plus, Users, Trash2, LogOut, AlertTriangle, Compass } from "lucide-react";
+import type { TravelerTrip, TravelerTripStatus } from "@workspace/api-client-react";
+import { AlertTriangle, BedDouble, ChevronDown, ChevronRight, LogOut, MoreHorizontal, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LugendoCompass } from "@/components/logo";
+import { EstadoBadge, type EstadoTone } from "@/components/estado-badge";
+import { CoverScrim, DayProgress, TripCover } from "@/components/trip-scene";
+import { currentDayNumber, daysUntil, formatTripRange, isTripUnderway, nowHHMM, tripLength } from "@/lib/trip-dates";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel,
   AlertDialogContent, AlertDialogDescription, AlertDialogFooter,
   AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
-const statusBadge: Record<TravelerTripStatus, { bg: string; color: string; label: string }> = {
-  draft:     { bg: "#ECD5B8", color: "#7A5C3A", label: "Próximamente" },
-  scheduled: { bg: "#EAE6F5", color: "#3D2F6B", label: "Programado" },
-  active:    { bg: "#E4F3EC", color: "#2E7D5A", label: "En curso" },
-  finished:  { bg: "#E5D4BF", color: "#9C7A58", label: "Finalizado" },
-  cancelled: { bg: "#FDECEA", color: "#C0392B", label: "Cancelado" },
+const STATUS: Record<TravelerTripStatus, { tone: EstadoTone; label: string }> = {
+  draft:     { tone: "duna", label: "Próximamente" },
+  scheduled: { tone: "indigo", label: "Programado" },
+  active:    { tone: "green", label: "En curso" },
+  finished:  { tone: "duna", label: "Finalizado" },
+  cancelled: { tone: "red", label: "Cancelado" },
 };
-
-const tripGradients = [
-  "linear-gradient(135deg, #3D2F6B 0%, #5B4A9B 100%)",
-  "linear-gradient(135deg, #8B4420 0%, #C4793A 100%)",
-  "linear-gradient(135deg, #2E4A5A 0%, #4A7B8B 100%)",
-  "linear-gradient(135deg, #2D4A2D 0%, #3D7B5A 100%)",
-  "linear-gradient(135deg, #4A2D3D 0%, #8B4A6B 100%)",
-];
-
-function fmt(date: string) {
-  return new Date(date).toLocaleDateString("es-ES", { day: "2-digit", month: "long", year: "numeric" });
-}
 
 type TripAction =
   | { type: "delete"; trip: TravelerTrip }
   | { type: "leave"; trip: TravelerTrip }
   | { type: "dismiss"; trip: TravelerTrip };
 
-function TripCard({
-  trip,
-  idx,
-  currentUserId,
-  onAction,
-}: {
-  trip: TravelerTrip;
-  idx: number;
-  currentUserId?: number;
-  onAction?: (action: TripAction) => void;
-}) {
-  const s = statusBadge[trip.status] ?? statusBadge.draft;
-  const gradient = tripGradients[idx % tripGradients.length];
-  const isOwner = currentUserId != null && trip.ownerId === currentUserId;
-  const isCancelled = trip.status === "cancelled";
-
-  const cardContent = (
-    <div
-      className="bg-card border border-border rounded-[16px] overflow-hidden shadow-sm transition-all"
-      style={isCancelled && !isOwner ? { opacity: 0.55 } : undefined}
-    >
-      {isCancelled && !isOwner && (
-        <div className="flex items-center gap-2 px-4 py-2 text-[12px] font-medium"
-          style={{ background: "#FDECEA", color: "#C0392B", borderBottom: "1px solid #F5C6C2" }}>
-          <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-          Viaje cancelado por el organizador
-        </div>
-      )}
-      <div className="h-20 relative flex items-end px-5 pb-3" style={{ background: gradient }}>
-        <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.45) 0%, transparent 60%)" }} />
-        <div className="relative z-10 flex items-end justify-between w-full">
-          <div>
-            {trip.countries && trip.countries.length > 0 && (
-              <div className="flex items-center gap-1 mb-0.5">
-                <MapPin className="w-3 h-3 text-white/70" />
-                <span className="text-[11px] font-medium text-white/70 uppercase tracking-wider">
-                  {trip.countries.join(" · ")}
-                </span>
-              </div>
-            )}
-            <h3 className="text-[18px] font-medium text-white leading-tight">{trip.name}</h3>
-          </div>
-          {trip.isPersonal && isOwner && (
-            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0"
-              style={{ background: "rgba(255,255,255,0.2)", color: "#fff", backdropFilter: "blur(4px)" }}>
-              Propio
-            </span>
-          )}
-        </div>
-      </div>
-      <div className="px-5 py-4 flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-[13px] text-muted-foreground">
-            {fmt(trip.startDate)}{trip.endDate ? ` — ${fmt(trip.endDate)}` : ""}
-          </p>
-          {trip.agencyName && (
-            <p className="text-[12px] text-muted-foreground mt-0.5">{trip.agencyName}</p>
-          )}
-        </div>
-        <div className="flex items-center gap-2 shrink-0">
-          {!isCancelled && isOwner && onAction && (
-            <button
-              onClick={e => { e.preventDefault(); e.stopPropagation(); onAction({ type: "delete", trip }); }}
-              className="p-1.5 rounded-[6px] text-muted-foreground hover:text-red-500 hover:bg-red-50 transition-colors"
-              title="Eliminar viaje"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-            </button>
-          )}
-          {!isCancelled && !isOwner && onAction && (
-            <button
-              onClick={e => { e.preventDefault(); e.stopPropagation(); onAction({ type: "leave", trip }); }}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[6px] text-[11px] font-medium text-muted-foreground hover:text-orange-700 hover:bg-orange-50 transition-colors border border-border"
-              title="Darse de baja del viaje"
-            >
-              <LogOut className="w-3 h-3" />
-              Darme de baja
-            </button>
-          )}
-          {isCancelled && !isOwner && onAction && (
-            <button
-              onClick={e => { e.preventDefault(); e.stopPropagation(); onAction({ type: "dismiss", trip }); }}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[6px] text-[11px] font-medium transition-colors"
-              style={{ background: "#FDECEA", color: "#C0392B", border: "1px solid #F5C6C2" }}
-            >
-              <Trash2 className="w-3 h-3" />
-              Eliminar de mi lista
-            </button>
-          )}
-          {!isCancelled && (
-            <>
-              <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium"
-                style={{ background: s.bg, color: s.color }}>{s.label}</span>
-              <ArrowRight className="w-4 h-4 text-muted-foreground" />
-            </>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-
-  if (isCancelled && !isOwner) {
-    return <div>{cardContent}</div>;
-  }
-
+/** Acción que corresponde a cada persona: quien lo creó lo elimina; el resto se da de baja. */
+function TripMenu({ trip, isOwner, onAction, onCover = false }: { trip: TravelerTrip; isOwner: boolean; onAction: (action: TripAction) => void; onCover?: boolean }) {
   return (
-    <Link href={`/traveler/trips/${trip.id}`}>
-      {cardContent}
-    </Link>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          aria-label={`Más opciones de ${trip.name}`}
+          className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0 transition-colors ${onCover ? "bg-[rgba(30,21,56,0.55)] hover:bg-[rgba(30,21,56,0.75)] text-white" : "hover:bg-muted text-muted-foreground"}`}
+        >
+          <MoreHorizontal className="w-5 h-5" />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="rounded-[16px] p-1.5">
+        {isOwner ? (
+          <DropdownMenuItem className="min-h-11 px-3 text-[15px] gap-2.5 rounded-[12px]" onSelect={() => onAction({ type: "delete", trip })}>
+            <Trash2 className="w-4 h-4" /> Eliminar viaje
+          </DropdownMenuItem>
+        ) : (
+          <DropdownMenuItem className="min-h-11 px-3 text-[15px] gap-2.5 rounded-[12px]" onSelect={() => onAction({ type: "leave", trip })}>
+            <LogOut className="w-4 h-4" /> Darme de baja del viaje
+          </DropdownMenuItem>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
+/** Viaje en curso: siempre lo primero, con lo siguiente del día a la vista. */
+function CurrentTripCard({ trip, isOwner, onAction }: { trip: TravelerTrip; isOwner: boolean; onAction: (action: TripAction) => void }) {
+  const { data: detail } = useGetMyTrip(trip.id, { query: { queryKey: getGetMyTripQueryKey(trip.id) } });
+  const dayNumber = currentDayNumber(trip.startDate);
+  const total = tripLength(trip);
+  const today = detail?.days.find(d => d.dayNumber === dayNumber);
+  const now = nowHHMM();
+  const next = (today?.activities ?? [])
+    .filter(a => a.startTime && a.startTime.slice(0, 5) >= now)
+    .sort((a, b) => a.startTime!.localeCompare(b.startTime!))[0];
+  const hotel = today?.hotels?.[0];
+  const photo = today?.photoUrl ?? detail?.days.find(d => d.photoUrl)?.photoUrl;
+  const city = today?.cityTo ?? today?.cityFrom;
 
-// ── Main Page ─────────────────────────────────────────────────────────────────
+  return (
+    <div className="relative rounded-[28px] overflow-hidden bg-card shadow-[0_10px_30px_rgba(45,31,14,0.10)] flex flex-col md:flex-row">
+      <div className="relative md:flex-[2] min-h-[260px] md:min-h-[330px]">
+        <div className="absolute inset-0"><TripCover photoUrl={photo} seed={trip.id} /></div>
+        <CoverScrim />
+        <div className="on-indigo absolute top-4 right-4 z-10"><TripMenu trip={trip} isOwner={isOwner} onAction={onAction} onCover /></div>
+        <div className="absolute inset-x-6 bottom-6 text-white space-y-3">
+          <div>
+            <h2 className="text-[30px] leading-[36px] md:text-[40px] md:leading-[46px] font-medium tracking-[-0.02em]">
+              <Link href={`/traveler/trips/${trip.id}`} className="after:absolute after:inset-0 after:content-['']">{trip.name}</Link>
+            </h2>
+            <p className="text-[17px]">Día {dayNumber} de {total}{city ? ` · ${city}` : ""}</p>
+          </div>
+          {total > 1 && total <= 31 && <DayProgress current={dayNumber} total={total} />}
+        </div>
+      </div>
+      <div className="md:flex-1 p-6 flex flex-col justify-center gap-5">
+        <div className="flex items-center gap-4">
+          <LugendoCompass size={56} variant="light" className="shrink-0" />
+          <div className="min-w-0">
+            <p style={{ color: "var(--text-sec)" }}>{next ? `Siguiente, a las ${next.startTime!.slice(0, 5)}` : "Hoy"}</p>
+            <p className="text-[20px] leading-[26px] font-medium">{next ? next.activityName : detail ? "Sin más actividades con hora" : "Cargando el día…"}</p>
+          </div>
+        </div>
+        {hotel && (
+          <div className="flex items-center gap-4 pt-5 border-t border-border">
+            <span className="w-14 flex justify-center shrink-0"><BedDouble className="w-7 h-7" strokeWidth={1.7} style={{ color: "var(--text-sec)" }} /></span>
+            <div className="min-w-0">
+              <p style={{ color: "var(--text-sec)" }}>Esta noche</p>
+              <p className="font-medium">{hotel.hotelName}</p>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
 
-type Tab = TravelerTripClassification;
+function TripCard({ trip, isOwner, onAction }: { trip: TravelerTrip; isOwner: boolean; onAction: (action: TripAction) => void }) {
+  const isCancelled = trip.status === "cancelled";
+  // Un viaje cancelado por quien lo organiza ya no se abre: solo se puede quitar de la lista.
+  const isClosed = isCancelled && !isOwner;
+  const s = STATUS[trip.status] ?? STATUS.draft;
+  const wait = daysUntil(trip.startDate);
+  const soon = !isCancelled && trip.status !== "finished" && wait > 0 && wait <= 120;
 
-const TAB_LABELS: Record<Tab, string> = {
-  programado: "Programados",
-  realizado: "Realizados",
-  compartido: "Compartidos",
-};
+  return (
+    <div className="relative rounded-[22px] bg-card p-3.5">
+      <div className="flex items-center gap-4">
+        <div className="w-[92px] h-[88px] sm:w-[110px] shrink-0 rounded-[14px] overflow-hidden" style={isClosed ? { filter: "grayscale(1)", opacity: 0.6 } : undefined}>
+          <TripCover seed={trip.id} />
+        </div>
+        <div className="min-w-0 flex-1">
+          <h3 className="text-[17px] leading-[22px] font-medium">
+            {isClosed
+              ? trip.name
+              : <Link href={`/traveler/trips/${trip.id}`} className="after:absolute after:inset-0 after:content-['']">{trip.name}</Link>}
+          </h3>
+          <p className="text-[15px] leading-5 mt-0.5" style={{ color: "var(--text-sec)" }}>{formatTripRange(trip.startDate, trip.endDate)}</p>
+          <p className="text-[15px] leading-5 truncate" style={{ color: "var(--text-sec)" }}>
+            {[trip.agencyName ?? (isOwner ? "Viaje propio" : null), trip.countries?.join(", ")].filter(Boolean).join(" · ")}
+          </p>
+          <div className="flex items-center flex-wrap gap-2 mt-1.5">
+            <EstadoBadge tone={s.tone} label={s.label} />
+            {soon && <span className="text-[14px] font-medium" style={{ color: "var(--terra)" }}>{wait === 1 ? "Falta 1 día" : `Faltan ${wait} días`}</span>}
+          </div>
+        </div>
+        {!isCancelled && <div className="relative z-10 self-start -mr-1.5 -mt-1.5"><TripMenu trip={trip} isOwner={isOwner} onAction={onAction} /></div>}
+      </div>
+      {isClosed && (
+        <div className="flex flex-wrap items-center justify-between gap-2 mt-3 pt-2 border-t border-border">
+          <p className="flex items-center gap-2 text-[15px]" style={{ color: "var(--red)" }}>
+            <AlertTriangle className="w-4 h-4 shrink-0" /> Cancelado por quien lo organiza
+          </p>
+          <Button variant="secondary" className="min-h-11" onClick={() => onAction({ type: "dismiss", trip })}>Eliminar de mi lista</Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── Página ────────────────────────────────────────────────────────────────────
 
 export default function TravelerHome() {
   const [, navigate] = useLocation();
-  const [tab, setTab] = useState<Tab>("programado");
-  const { data: trips, isLoading } = useListMyTrips();
+  const { data: trips, isLoading, isError, refetch } = useListMyTrips();
   const { user } = useAuth();
   const qc = useQueryClient();
   const { toast } = useToast();
@@ -178,8 +173,14 @@ export default function TravelerHome() {
 
   const [pendingAction, setPendingAction] = useState<TripAction | null>(null);
 
-  const tabTrips = trips?.filter(t => t.classification === tab) ?? [];
-  const hasTrips = tabTrips.length > 0;
+  const underway = trips?.filter(t => t.classification === "programado" && isTripUnderway(t)) ?? [];
+  const upcoming = (trips?.filter(t => t.classification === "programado" && !isTripUnderway(t)) ?? [])
+    // Por fecha; los cancelados, al final.
+    .sort((a, b) => Number(a.status === "cancelled") - Number(b.status === "cancelled") || a.startDate.localeCompare(b.startDate));
+  const shared = trips?.filter(t => t.classification === "compartido") ?? [];
+  const done = (trips?.filter(t => t.classification === "realizado") ?? [])
+    .sort((a, b) => b.startDate.localeCompare(a.startDate));
+  const [showDone, setShowDone] = useState(false);
 
   const handleAction = (action: TripAction) => {
     setPendingAction(action);
@@ -226,126 +227,103 @@ export default function TravelerHome() {
     if (type === "delete") return {
       title: "Eliminar viaje",
       description: `¿Seguro que quieres eliminar "${trip.name}"? Si hay otros viajeros en el viaje, este se marcará como cancelado y ellos lo verán como tal hasta que lo descarten.`,
-      confirmText: "Eliminar / Cancelar",
-      confirmStyle: { background: "#C0392B", color: "white" } as React.CSSProperties,
+      confirmText: "Eliminar viaje",
+      confirmStyle: { background: "var(--red)", color: "white" } as React.CSSProperties,
     };
     if (type === "leave") return {
       title: "Darse de baja del viaje",
       description: `¿Seguro que quieres salir del viaje "${trip.name}"? Ya no aparecerá en tu lista. El viaje seguirá existiendo para los demás participantes.`,
       confirmText: "Darse de baja",
-      confirmStyle: { background: "#3D2F6B", color: "white" } as React.CSSProperties,
+      confirmStyle: { background: "var(--indigo)", color: "white" } as React.CSSProperties,
     };
     return {
       title: "Eliminar de mi lista",
-      description: `¿Quieres eliminar "${trip.name}" de tu lista? Este viaje fue cancelado por el organizador.`,
+      description: `¿Quieres eliminar "${trip.name}" de tu lista? Quien lo organiza lo ha cancelado.`,
       confirmText: "Eliminar de mi lista",
-      confirmStyle: { background: "#C0392B", color: "white" } as React.CSSProperties,
+      confirmStyle: { background: "var(--red)", color: "white" } as React.CSSProperties,
     };
   })() : null;
 
+  const ownsTrip = (trip: TravelerTrip) => user != null && trip.ownerId === user.id;
+  const cards = (list: TravelerTrip[]) => (
+    <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
+      {list.map(trip => <TripCard key={trip.id} trip={trip} isOwner={ownsTrip(trip)} onAction={handleAction} />)}
+    </div>
+  );
+
   return (
-    <div className="space-y-4">
-      <div className="flex items-start justify-between mb-2">
-        <div>
-          <h1 className="text-2xl font-medium" style={{ color: "#2D1F0E" }}>Mis viajes</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">Tu pasaporte de aventuras</p>
-        </div>
-        {tab !== "compartido" && (
-          <Button
-            onClick={() => navigate("/traveler/trips/new")}
-            size="sm"
-            className="shrink-0"
-            style={{ background: "var(--terra)", color: "#fff" }}
-            data-testid="button-new-trip"
-          >
-            <Plus className="w-4 h-4 mr-1.5" />
-            Nuevo viaje
-          </Button>
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <h1 className="text-[34px] leading-[41px] font-medium tracking-[-0.02em]">Viajes</h1>
+        {!!trips?.length && (
+          <div className="flex flex-wrap gap-2.5">
+            <Button variant="secondary" className="min-h-11 text-[16px]" onClick={() => navigate("/traveler/trips/new?origen=codigo")}>
+              Tengo un código
+            </Button>
+            <Button className="min-h-11 text-[16px]" onClick={() => navigate("/traveler/trips/new")} data-testid="button-new-trip">
+              <Plus /> Nuevo viaje
+            </Button>
+          </div>
         )}
       </div>
 
-      <Link href="/buscar"
-        className="flex items-center gap-4 bg-card border border-border rounded-[16px] px-5 py-4 shadow-sm transition-colors hover:bg-[#FAF2EB]">
-        <div className="w-12 h-12 rounded-full flex items-center justify-center shrink-0" style={{ background: "#FAEEE4" }}>
-          <Compass className="w-[22px] h-[22px]" style={{ color: "#C4793A" }} />
-        </div>
-        <div className="flex-1 min-w-0">
-          <h3 className="text-[14px] font-medium" style={{ color: "#2D1F0E" }}>Encuentra tu próximo viaje</h3>
-          <p className="text-[13px] mt-0.5" style={{ color: "#8A7860" }}>
-            Explora viajes publicados por agencias de la red Lugendo, sin necesidad de código de invitación.
-          </p>
-        </div>
-        <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[8px] text-[13px] font-medium shrink-0 whitespace-nowrap"
-          style={{ background: "#C4793A", color: "#fff" }}>
-          Explorar viajes
-          <ArrowRight className="w-3.5 h-3.5" />
-        </span>
-      </Link>
-
-      <div className="flex gap-1 p-1 rounded-[10px] w-fit" style={{ background: "#ECD5B8" }}>
-        {(Object.keys(TAB_LABELS) as Tab[]).map(key => (
-          <button
-            key={key}
-            onClick={() => setTab(key)}
-            className="px-4 py-1.5 rounded-[8px] text-[13px] font-medium transition-all"
-            style={tab === key
-              ? { background: "#fff", color: "#2D1F0E", boxShadow: "0 1px 3px rgba(0,0,0,0.08)" }
-              : { color: "#7A5C3A" }
-            }
-          >
-            {TAB_LABELS[key]}
-          </button>
-        ))}
-      </div>
-
       {isLoading && (
-        <div className="space-y-4">
-          {[...Array(3)].map((_, i) => (
-            <div key={i} className="bg-card border border-border rounded-[16px] h-40 animate-pulse" />
-          ))}
+        <div className="space-y-4" role="status" aria-label="Cargando tus viajes">
+          <div className="bg-card rounded-[28px] h-64 animate-pulse" />
+          <div className="bg-card rounded-[22px] h-28 animate-pulse" />
         </div>
       )}
 
-      {!isLoading && !hasTrips && (
-        <div className="flex flex-col items-center justify-center py-16 text-center">
-          <div className="w-16 h-16 rounded-full flex items-center justify-center mb-4"
-            style={{ background: "#FAEEE4" }}>
-            {tab === "compartido"
-              ? <Users className="w-7 h-7" style={{ color: "#C4793A" }} />
-              : <MapPin className="w-7 h-7" style={{ color: "#C4793A" }} />}
+      {isError && (
+        <div className="rounded-[22px] bg-card p-6 text-center space-y-4">
+          <p className="text-[17px]">No hemos podido cargar tus viajes. Comprueba tu conexión.</p>
+          <Button className="min-h-11" onClick={() => void refetch()}>Volver a intentarlo</Button>
+        </div>
+      )}
+
+      {trips?.length === 0 && (
+        <div className="rounded-[28px] bg-card overflow-hidden">
+          <div className="h-48"><TripCover seed={0} /></div>
+          <div className="p-6 sm:p-8 text-center max-w-lg mx-auto">
+            <h2 className="text-[24px] leading-[30px] font-medium">¿A dónde vas?</h2>
+            <p className="text-[17px] leading-6 mt-2 mb-6" style={{ color: "var(--text-sec)" }}>
+              Crea tu viaje o usa el que alguien ha compartido contigo. Si tu agencia te ha invitado, aparecerá aquí.
+            </p>
+            <div className="flex flex-col sm:flex-row justify-center gap-3">
+              <Button size="lg" onClick={() => navigate("/traveler/trips/new")} data-testid="button-new-trip"><Plus /> Nuevo viaje</Button>
+              <Button size="lg" variant="secondary" onClick={() => navigate("/traveler/trips/new?origen=codigo")}>Tengo un código</Button>
+            </div>
+            <Link href="/buscar" className="inline-flex items-center gap-1 min-h-11 mt-3 font-medium text-primary">
+              Explorar viajes de agencias <ChevronRight className="w-4 h-4" />
+            </Link>
           </div>
-          <h2 className="text-xl font-medium mb-2" style={{ color: "#2D1F0E" }}>
-            {tab === "programado" && "Todavía no tienes viajes programados"}
-            {tab === "realizado" && "Todavía no tienes viajes realizados"}
-            {tab === "compartido" && "Todavía no tienes viajes compartidos"}
-          </h2>
-          <p className="text-sm text-muted-foreground max-w-xs mb-5">
-            {tab === "compartido"
-              ? "Cuando alguien comparta un viaje contigo aparecerá aquí, o introduce un código de invitación arriba."
-              : "Crea tu propio viaje o únete a uno de agencia con el código de invitación que recibirás por email."}
-          </p>
-          {tab !== "compartido" && (
-            <Button onClick={() => navigate("/traveler/trips/new")}
-              style={{ background: "var(--terra)", color: "#fff" }}>
-              <Plus className="w-4 h-4 mr-1.5" />
-              Crear mi primer viaje
-            </Button>
-          )}
         </div>
       )}
 
-      {!isLoading && hasTrips && (
-        <div className="space-y-4">
-          {tabTrips.map((trip: TravelerTrip, idx) => (
-            <TripCard
-              key={trip.id}
-              trip={trip}
-              idx={idx}
-              currentUserId={user?.id}
-              onAction={handleAction}
-            />
-          ))}
-        </div>
+      {underway.map(trip => <CurrentTripCard key={trip.id} trip={trip} isOwner={ownsTrip(trip)} onAction={handleAction} />)}
+
+      {upcoming.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="text-[20px] leading-[25px] font-medium">Próximos</h2>
+          {cards(upcoming)}
+        </section>
+      )}
+
+      {shared.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="text-[20px] leading-[25px] font-medium">Compartidos contigo</h2>
+          {cards(shared)}
+        </section>
+      )}
+
+      {done.length > 0 && (
+        <section className="space-y-3">
+          <button onClick={() => setShowDone(v => !v)} aria-expanded={showDone} className="inline-flex items-center gap-1.5 min-h-11 font-medium text-primary">
+            Viajes realizados ({done.length})
+            <ChevronDown className={`w-4 h-4 transition-transform ${showDone ? "rotate-180" : ""}`} />
+          </button>
+          {showDone && cards(done)}
+        </section>
       )}
 
       {pendingAction && dialogContent && (
@@ -353,7 +331,7 @@ export default function TravelerHome() {
           <AlertDialogContent>
             <AlertDialogHeader>
               <AlertDialogTitle className="flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 shrink-0" style={{ color: "#C4793A" }} />
+                <AlertTriangle className="w-4 h-4 shrink-0" style={{ color: "var(--terra)" }} />
                 {dialogContent.title}
               </AlertDialogTitle>
               <AlertDialogDescription>

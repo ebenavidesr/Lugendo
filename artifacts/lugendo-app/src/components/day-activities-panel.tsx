@@ -242,7 +242,7 @@ export function DayActivitiesPanel({
   return (
     <div className={compact ? "space-y-2" : "mt-3 pt-3 border-t border-border/60"}>
       <div className="flex items-center justify-between mb-2">
-        <div className="text-[11px] font-medium uppercase tracking-wide" style={{ color: "#9C7A58" }}>
+        <div className="text-[11px] font-medium uppercase tracking-wide" style={{ color: "var(--text-ter)" }}>
           Actividades del día
         </div>
         {mode === "idle" && (
@@ -251,14 +251,14 @@ export function DayActivitiesPanel({
               <button
                 onClick={() => setMode("link")}
                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[6px] text-[11px] font-medium"
-                style={{ background: "#EAE6F5", color: "#3D2F6B" }}>
+                style={{ background: "var(--indigo-light)", color: "var(--indigo)" }}>
                 <Plus className="w-3 h-3" /> Vincular
               </button>
             )}
             <button
               onClick={openCreate}
               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[6px] text-[11px] font-medium"
-              style={{ background: "#FAEEE4", color: "#C4793A" }}>
+              style={{ background: "var(--terra-light)", color: "var(--terra)" }}>
               <Plus className="w-3 h-3" /> Nueva
             </button>
           </div>
@@ -294,7 +294,7 @@ export function DayActivitiesPanel({
                       {idx > 0 && transportOpt && (
                         <div className="flex items-center gap-2 py-1">
                           <span className="text-[12px]">{transportOpt.icon}</span>
-                          <span className="text-[10px]" style={{ color: "var(--text-ter, #9C7A58)" }}>
+                          <span className="text-[10px]" style={{ color: "var(--text-ter)" }}>
                             {transportOpt.label}
                           </span>
                         </div>
@@ -326,7 +326,7 @@ export function DayActivitiesPanel({
                         <span className="shrink-0 whitespace-nowrap text-[12.5px] tabular-nums" style={{ color: "var(--ocre)" }}>
                           {timeRange || "—"}
                         </span>
-                        <span className="flex-1 min-w-0 truncate text-[12.5px]" style={{ color: "#2D1F0E" }}>
+                        <span className="flex-1 min-w-0 truncate text-[12.5px]" style={{ color: "var(--noche)" }}>
                           {a.activityName}
                         </span>
                         {canEdit && (
@@ -365,25 +365,25 @@ export function DayActivitiesPanel({
                       {isOpen && hasDetail && (
                         <div className="pb-3 pl-0 sm:pl-12 animate-in fade-in duration-150">
                           {a.description && (
-                            <p className="text-[12.5px] leading-relaxed mb-2.5" style={{ color: "#2D1F0E" }}>{a.description}</p>
+                            <p className="text-[12.5px] leading-relaxed mb-2.5" style={{ color: "var(--noche)" }}>{a.description}</p>
                           )}
                           <div className="flex flex-col gap-1.5">
                             {address && (
                               <div className="flex gap-2 text-[12px]">
                                 <span className="shrink-0" style={{ color: "var(--ocre)", minWidth: 68 }}>Dirección</span>
-                                <span style={{ color: "#2D1F0E" }}>{address}</span>
+                                <span style={{ color: "var(--noche)" }}>{address}</span>
                               </div>
                             )}
                             {isFree && a.costAmount != null && (
                               <div className="flex gap-2 text-[12px]">
                                 <span className="shrink-0" style={{ color: "var(--ocre)", minWidth: 68 }}>Coste</span>
-                                <span style={{ color: "#2D1F0E" }}>{a.costAmount.toFixed(2)} {a.costCurrency ?? "EUR"} por persona</span>
+                                <span style={{ color: "var(--noche)" }}>{a.costAmount.toFixed(2)} {a.costCurrency ?? "EUR"} por persona</span>
                               </div>
                             )}
                             {a.companyContact && (
                               <div className="flex gap-2 text-[12px]">
                                 <span className="shrink-0" style={{ color: "var(--ocre)", minWidth: 68 }}>Contacto</span>
-                                <span style={{ color: "#2D1F0E" }}>{a.companyContact}</span>
+                                <span style={{ color: "var(--noche)" }}>{a.companyContact}</span>
                               </div>
                             )}
                           </div>
@@ -419,7 +419,7 @@ export function DayActivitiesPanel({
           {/* ── Link existing ── */}
           {mode === "link" && (
             <div className="rounded-[8px] border border-border/60 p-3 space-y-2.5" style={{ background: "#FAF8FF" }}>
-              <p className="text-[11px] font-medium uppercase tracking-wide" style={{ color: "#3D2F6B" }}>Vincular actividad del catálogo</p>
+              <p className="text-[11px] font-medium uppercase tracking-wide" style={{ color: "var(--indigo)" }}>Vincular actividad del catálogo</p>
               <Select value={selectedActivityId} onValueChange={setSelectedActivityId}>
                 <SelectTrigger className="h-8 text-[12px]">
                   <SelectValue placeholder="Seleccionar actividad…" />
@@ -445,7 +445,7 @@ export function DayActivitiesPanel({
               </div>
               <button onClick={handleLink} disabled={!selectedActivityId || selectedActivityId === "none" || isPending}
                 className="h-8 px-4 rounded-[6px] text-[12px] font-medium disabled:opacity-40"
-                style={{ background: "#3D2F6B", color: "#FAF2EB" }}>
+                style={{ background: "var(--indigo)", color: "var(--arena)" }}>
                 {isPending ? "Añadiendo…" : "Añadir al día"}
               </button>
             </div>
@@ -453,8 +453,8 @@ export function DayActivitiesPanel({
 
           {/* ── Create new ── */}
           {mode === "create" && (
-            <div className="rounded-[8px] border border-border/60 p-3 space-y-2.5" style={{ background: "#FAEEE4" }}>
-              <p className="text-[11px] font-medium uppercase tracking-wide" style={{ color: "#C4793A" }}>Nueva actividad</p>
+            <div className="rounded-[8px] border border-border/60 p-3 space-y-2.5" style={{ background: "var(--terra-light)" }}>
+              <p className="text-[11px] font-medium uppercase tracking-wide" style={{ color: "var(--terra)" }}>Nueva actividad</p>
 
               {/* Lookup */}
               <div>
@@ -471,7 +471,7 @@ export function DayActivitiesPanel({
                     onClick={handleLookup}
                     disabled={!lookupQ.trim() || lookupLoading}
                     className="h-8 px-3 rounded-[6px] text-[11px] font-medium disabled:opacity-40 inline-flex items-center gap-1"
-                    style={{ background: "#C4793A", color: "#FAF2EB" }}>
+                    style={{ background: "var(--terra)", color: "var(--arena)" }}>
                     {lookupLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Search className="w-3.5 h-3.5" />}
                   </button>
                 </div>
@@ -480,7 +480,7 @@ export function DayActivitiesPanel({
                     {lookupResults.map((r, i) => (
                       <button key={i} onClick={() => applyLookupResult(r)}
                         className="w-full text-left px-3 py-2 hover:bg-muted/50 transition-colors">
-                        <p className="text-[12px] font-medium truncate" style={{ color: "#2D1F0E" }}>{r.name}</p>
+                        <p className="text-[12px] font-medium truncate" style={{ color: "var(--noche)" }}>{r.name}</p>
                         {(r.city || r.country) && (
                           <p className="text-[11px] text-muted-foreground truncate">{[r.city, r.country].filter(Boolean).join(", ")}</p>
                         )}
@@ -556,7 +556,7 @@ export function DayActivitiesPanel({
                         className="flex-1 h-8 rounded-[6px] text-[11px] font-medium border transition-colors"
                         style={{
                           background: newIncluded ? "var(--indigo)" : "transparent",
-                          color: newIncluded ? "#FAF2EB" : "var(--noche)",
+                          color: newIncluded ? "var(--arena)" : "var(--noche)",
                           borderColor: newIncluded ? "var(--indigo)" : "var(--border)",
                         }}
                       >
@@ -591,7 +591,7 @@ export function DayActivitiesPanel({
               </div>
               <button onClick={handleCreateAndLink} disabled={!newName.trim() || isPending}
                 className="h-8 px-4 rounded-[6px] text-[12px] font-medium disabled:opacity-40"
-                style={{ background: "#C4793A", color: "#FAF2EB" }}>
+                style={{ background: "var(--terra)", color: "var(--arena)" }}>
                 {isPending ? "Creando…" : "Crear y añadir al día"}
               </button>
             </div>

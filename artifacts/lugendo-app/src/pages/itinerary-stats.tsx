@@ -6,11 +6,11 @@ import { StatCard } from "@/components/stat-card";
 import { useAuth } from "@/hooks/use-auth";
 
 const statusBadge: Record<TripStatus, { bg: string; color: string; label: string }> = {
-  draft:     { bg: "#ECD5B8", color: "#7A5C3A", label: "Borrador" },
-  scheduled: { bg: "#EAE6F5", color: "#3D2F6B", label: "Programado" },
-  active:    { bg: "#E4F3EC", color: "#2E7D5A", label: "Activo" },
-  finished:  { bg: "#E5D4BF", color: "#9C7A58", label: "Finalizado" },
-  cancelled: { bg: "#FDECEA", color: "#C0392B", label: "Cancelado" },
+  draft:     { bg: "var(--duna)", color: "var(--text-sec)", label: "Borrador" },
+  scheduled: { bg: "var(--indigo-light)", color: "var(--indigo)", label: "Programado" },
+  active:    { bg: "var(--green-light)", color: "var(--green)", label: "Activo" },
+  finished:  { bg: "var(--lg-border)", color: "var(--text-ter)", label: "Finalizado" },
+  cancelled: { bg: "var(--red-light)", color: "var(--red)", label: "Cancelado" },
 };
 
 function fmtEur(n: number) {
@@ -38,7 +38,7 @@ export default function ItineraryStats() {
           className="inline-flex items-center gap-1 text-[12px] text-muted-foreground mb-2 hover:text-foreground">
           <ArrowLeft className="w-3.5 h-3.5" /> {itinerary?.name ?? "Itinerario"}
         </Link>
-        <h1 className="text-2xl font-medium" style={{ color: "#2D1F0E" }}>Estadísticas</h1>
+        <h1 className="text-2xl font-medium" style={{ color: "var(--noche)" }}>Estadísticas</h1>
       </div>
 
       {isLoading ? (
@@ -50,17 +50,17 @@ export default function ItineraryStats() {
       ) : (
         <>
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-            <StatCard label="Viajes creados" value={stats?.tripCount ?? 0} icon={Map} accent="#EAE6F5" />
-            <StatCard label="Total viajeros" value={stats?.totalTravelers ?? 0} icon={Users} accent="#FAEEE4" />
-            <StatCard label="Viajeros / viaje" value={(stats?.avgTravelersPerTrip ?? 0).toFixed(1)} icon={TrendingUp} accent="#E4F3EC" />
-            <StatCard label="Ingresos totales" value={fmtEur(stats?.totalRevenue ?? 0)} icon={Trophy} accent="#ECD5B8" />
-            <StatCard label="Ingresos / viaje" value={fmtEur(stats?.avgRevenuePerTrip ?? 0)} icon={Coins} accent="#FAEEE4" />
+            <StatCard label="Viajes creados" value={stats?.tripCount ?? 0} icon={Map} accent="var(--indigo-light)" />
+            <StatCard label="Total viajeros" value={stats?.totalTravelers ?? 0} icon={Users} accent="var(--terra-light)" />
+            <StatCard label="Viajeros / viaje" value={(stats?.avgTravelersPerTrip ?? 0).toFixed(1)} icon={TrendingUp} accent="var(--green-light)" />
+            <StatCard label="Ingresos totales" value={fmtEur(stats?.totalRevenue ?? 0)} icon={Trophy} accent="var(--duna)" />
+            <StatCard label="Ingresos / viaje" value={fmtEur(stats?.avgRevenuePerTrip ?? 0)} icon={Coins} accent="var(--terra-light)" />
           </div>
           <p className="text-xs text-muted-foreground">{revenueNote}</p>
 
           <div className="bg-card border border-border rounded-[14px] shadow-sm overflow-hidden">
             <div className="px-5 py-3.5 border-b border-border">
-              <span className="text-[13px] font-medium" style={{ color: "#2D1F0E" }}>Viajes vinculados</span>
+              <span className="text-[13px] font-medium" style={{ color: "var(--noche)" }}>Viajes vinculados</span>
             </div>
             {!stats?.trips?.length ? (
               <div className="px-5 py-10 text-center text-sm text-muted-foreground">
@@ -72,7 +72,7 @@ export default function ItineraryStats() {
                   <tr>
                     {["Nombre", "Inicio", "Fin", "Estado", "Viajeros", ""].map(h => (
                       <th key={h} className="text-left px-5 py-2.5 text-[11px] font-medium uppercase tracking-wider border-b border-border"
-                        style={{ color: "#9C7A58", background: "#FAF2EB" }}>{h}</th>
+                        style={{ color: "var(--text-ter)", background: "var(--arena)" }}>{h}</th>
                     ))}
                   </tr>
                 </thead>
@@ -80,8 +80,8 @@ export default function ItineraryStats() {
                   {stats.trips.map((trip: ItineraryStatsTrip) => {
                     const badge = statusBadge[trip.status] ?? statusBadge.draft;
                     return (
-                      <tr key={trip.id} className="border-b border-border/60 hover:bg-[#ECD5B8]/20 transition-colors">
-                        <td className="px-5 py-3 font-medium" style={{ color: "#2D1F0E" }}>{trip.name}</td>
+                      <tr key={trip.id} className="border-b border-border/60 hover:bg-[var(--duna)]/20 transition-colors">
+                        <td className="px-5 py-3 font-medium" style={{ color: "var(--noche)" }}>{trip.name}</td>
                         <td className="px-5 py-3 text-muted-foreground">{fmtDate(trip.startDate)}</td>
                         <td className="px-5 py-3 text-muted-foreground">{trip.endDate ? fmtDate(trip.endDate) : "—"}</td>
                         <td className="px-5 py-3">
@@ -90,7 +90,7 @@ export default function ItineraryStats() {
                         </td>
                         <td className="px-5 py-3 text-muted-foreground">{trip.travelerCount}</td>
                         <td className="px-5 py-3 text-right">
-                          <Link href={`/trips/${trip.id}`} className="text-[12px] font-medium hover:underline" style={{ color: "#C4793A" }}>
+                          <Link href={`/trips/${trip.id}`} className="text-[12px] font-medium hover:underline" style={{ color: "var(--terra)" }}>
                             Ver viaje
                           </Link>
                         </td>

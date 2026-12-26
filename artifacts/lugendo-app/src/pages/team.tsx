@@ -100,7 +100,7 @@ export function AgencyBadge({ name }: { name: string | null | undefined }) {
   if (!name) {
     return <span className="text-[11px] text-muted-foreground italic">Sin agencia</span>;
   }
-  return <span className="text-[13px]" style={{ color: "#2D1F0E" }}>{name}</span>;
+  return <span className="text-[13px]" style={{ color: "var(--noche)" }}>{name}</span>;
 }
 
 // ── Create User Dialog ────────────────────────────────────────────────────────
@@ -170,8 +170,8 @@ function CreateUserDialog({ open, onClose }: { open: boolean; onClose: () => voi
     <Dialog open={open} onOpenChange={v => !v && handleClose()}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle className="font-serif flex items-center gap-2">
-            <UserPlus className="w-4 h-4" style={{ color: "#C4793A" }} />
+          <DialogTitle className="font-display flex items-center gap-2">
+            <UserPlus className="w-4 h-4" style={{ color: "var(--terra)" }} />
             Crear usuario
           </DialogTitle>
         </DialogHeader>
@@ -180,7 +180,7 @@ function CreateUserDialog({ open, onClose }: { open: boolean; onClose: () => voi
           {/* Name + Last name */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-[12px] font-medium block mb-1.5" style={{ color: "#2D1F0E" }}>Nombre *</label>
+              <label className="text-[12px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>Nombre *</label>
               <Input
                 placeholder="Ana"
                 value={form.firstName}
@@ -190,7 +190,7 @@ function CreateUserDialog({ open, onClose }: { open: boolean; onClose: () => voi
               {errors.firstName && <p className="text-[11px] text-destructive mt-1">{errors.firstName}</p>}
             </div>
             <div>
-              <label className="text-[12px] font-medium block mb-1.5" style={{ color: "#2D1F0E" }}>Apellidos *</label>
+              <label className="text-[12px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>Apellidos *</label>
               <Input
                 placeholder="García López"
                 value={form.lastName}
@@ -203,7 +203,7 @@ function CreateUserDialog({ open, onClose }: { open: boolean; onClose: () => voi
           {/* Email + Role */}
           <div className="grid grid-cols-2 gap-3">
             <div className="col-span-2 sm:col-span-1">
-              <label className="text-[12px] font-medium block mb-1.5" style={{ color: "#2D1F0E" }}>Email *</label>
+              <label className="text-[12px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>Email *</label>
               {/* Bug recurrente: el autocompletado/gestor de contraseñas del navegador reconoce el formulario completo (nombre+email+contraseña) como un registro y captura el teclado. Mitigación validada (ver login.tsx): NO usar readOnly-hasta-foco (desbloquear en onFocus provoca que el campo se "active y desactive" al escribir, tanto en Safari como en Chrome). En su lugar: campo no controlado (defaultValue, sin `value`) y relectura del valor real del DOM (emailRef) justo antes de validar/enviar. */}
               <Input
                 inputMode="text"
@@ -221,7 +221,7 @@ function CreateUserDialog({ open, onClose }: { open: boolean; onClose: () => voi
               {errors.email && <p className="text-[11px] text-destructive mt-1">{errors.email}</p>}
             </div>
             <div className="col-span-2 sm:col-span-1">
-              <label className="text-[12px] font-medium block mb-1.5" style={{ color: "#2D1F0E" }}>Rol *</label>
+              <label className="text-[12px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>Rol *</label>
               <Select value={form.role} onValueChange={v => { set({ role: v as UserRole }); setErrors(er => ({ ...er, agencyId: undefined })); }}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -236,7 +236,7 @@ function CreateUserDialog({ open, onClose }: { open: boolean; onClose: () => voi
           {/* Agencia */}
           {needsAgency && (
             <div>
-              <label className="text-[12px] font-medium block mb-1.5" style={{ color: "#2D1F0E" }}>Agencia *</label>
+              <label className="text-[12px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>Agencia *</label>
               <Select value={form.agencyId ? String(form.agencyId) : ""} onValueChange={v => { set({ agencyId: Number(v) }); setErrors(er => ({ ...er, agencyId: undefined })); }}>
                 <SelectTrigger><SelectValue placeholder="Selecciona una agencia" /></SelectTrigger>
                 <SelectContent>
@@ -252,7 +252,7 @@ function CreateUserDialog({ open, onClose }: { open: boolean; onClose: () => voi
           {/* Password */}
           <div>
             <div className="flex items-center gap-1.5 mb-1.5">
-              <label className="text-[12px] font-medium" style={{ color: "#2D1F0E" }}>Contraseña *</label>
+              <label className="text-[12px] font-medium" style={{ color: "var(--noche)" }}>Contraseña *</label>
               <Popover>
                 <PopoverTrigger asChild>
                   <button type="button" className="text-muted-foreground hover:text-foreground">
@@ -260,7 +260,7 @@ function CreateUserDialog({ open, onClose }: { open: boolean; onClose: () => voi
                   </button>
                 </PopoverTrigger>
                 <PopoverContent className="w-64 p-3" side="right">
-                  <p className="text-[12px] font-medium mb-2" style={{ color: "#2D1F0E" }}>Requisitos</p>
+                  <p className="text-[12px] font-medium mb-2" style={{ color: "var(--noche)" }}>Requisitos</p>
                   <PasswordRequirements password={form.password} />
                 </PopoverContent>
               </Popover>
@@ -280,7 +280,7 @@ function CreateUserDialog({ open, onClose }: { open: boolean; onClose: () => voi
                   <div
                     key={r.label}
                     className="flex-1 h-1 rounded-full transition-colors"
-                    style={{ background: r.test(form.password) ? "#C4793A" : "#ECD5B8" }}
+                    style={{ background: r.test(form.password) ? "var(--terra)" : "var(--duna)" }}
                   />
                 ))}
               </div>
@@ -289,7 +289,7 @@ function CreateUserDialog({ open, onClose }: { open: boolean; onClose: () => voi
 
           {/* Confirm password */}
           <div>
-            <label className="text-[12px] font-medium block mb-1.5" style={{ color: "#2D1F0E" }}>Repetir contraseña *</label>
+            <label className="text-[12px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>Repetir contraseña *</label>
             <Input
               type="password"
               autoComplete="new-password"
@@ -301,7 +301,7 @@ function CreateUserDialog({ open, onClose }: { open: boolean; onClose: () => voi
               <p className="text-[11px] text-destructive mt-1">Las contraseñas no coinciden</p>
             )}
             {form.confirm && passwordsMatch && form.confirm.length > 0 && (
-              <p className="text-[11px] mt-1 flex items-center gap-1" style={{ color: "#2E7D5A" }}>
+              <p className="text-[11px] mt-1 flex items-center gap-1" style={{ color: "var(--green)" }}>
                 <Check className="w-3 h-3" /> Las contraseñas coinciden
               </p>
             )}
@@ -313,7 +313,7 @@ function CreateUserDialog({ open, onClose }: { open: boolean; onClose: () => voi
           <Button
             disabled={!canSubmit}
             onClick={handleSubmit}
-            style={{ background: "#C4793A", color: "#FAF2EB" }}
+            style={{ background: "var(--terra)", color: "var(--arena)" }}
           >
             {createUser.isPending ? "Creando…" : "Crear usuario"}
           </Button>
@@ -404,8 +404,8 @@ function EditUserDialog({ user, onClose }: { user: User; onClose: () => void }) 
     <Dialog open onOpenChange={v => !v && onClose()}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle className="font-serif flex items-center gap-2">
-            <Pencil className="w-4 h-4" style={{ color: "#3D2F6B" }} />
+          <DialogTitle className="font-display flex items-center gap-2">
+            <Pencil className="w-4 h-4" style={{ color: "var(--indigo)" }} />
             Editar usuario
           </DialogTitle>
         </DialogHeader>
@@ -414,7 +414,7 @@ function EditUserDialog({ user, onClose }: { user: User; onClose: () => void }) 
           {/* Nombre + Apellidos */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-[12px] font-medium block mb-1.5" style={{ color: "#2D1F0E" }}>Nombre *</label>
+              <label className="text-[12px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>Nombre *</label>
               <Input
                 placeholder="Ana"
                 value={form.firstName}
@@ -424,7 +424,7 @@ function EditUserDialog({ user, onClose }: { user: User; onClose: () => void }) 
               {errors.firstName && <p className="text-[11px] text-destructive mt-1">{errors.firstName}</p>}
             </div>
             <div>
-              <label className="text-[12px] font-medium block mb-1.5" style={{ color: "#2D1F0E" }}>Apellidos *</label>
+              <label className="text-[12px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>Apellidos *</label>
               <Input
                 placeholder="García López"
                 value={form.lastName}
@@ -437,7 +437,7 @@ function EditUserDialog({ user, onClose }: { user: User; onClose: () => void }) 
           {/* Email + Rol */}
           <div className="grid grid-cols-2 gap-3">
             <div className="col-span-2 sm:col-span-1">
-              <label className="text-[12px] font-medium block mb-1.5" style={{ color: "#2D1F0E" }}>Email *</label>
+              <label className="text-[12px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>Email *</label>
               {/* Bug recurrente: el autocompletado/gestor de contraseñas del navegador reconoce el formulario completo (nombre+email+contraseña) como un registro y captura el teclado. Mitigación validada (ver login.tsx): NO usar readOnly-hasta-foco (desbloquear en onFocus provoca que el campo se "active y desactive" al escribir, tanto en Safari como en Chrome). En su lugar: campo no controlado (defaultValue, sin `value`) y relectura del valor real del DOM (emailRef) justo antes de validar/enviar. */}
               <Input
                 inputMode="text"
@@ -454,7 +454,7 @@ function EditUserDialog({ user, onClose }: { user: User; onClose: () => void }) 
               {errors.email && <p className="text-[11px] text-destructive mt-1">{errors.email}</p>}
             </div>
             <div className="col-span-2 sm:col-span-1">
-              <label className="text-[12px] font-medium block mb-1.5" style={{ color: "#2D1F0E" }}>Rol</label>
+              <label className="text-[12px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>Rol</label>
               <Select value={form.role} onValueChange={v => set({ role: v as UserRole })} disabled={isSelf}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -470,7 +470,7 @@ function EditUserDialog({ user, onClose }: { user: User; onClose: () => void }) 
           {/* Agencia */}
           {form.role !== "traveler" && (
             <div>
-              <label className="text-[12px] font-medium block mb-1.5" style={{ color: "#2D1F0E" }}>Agencia</label>
+              <label className="text-[12px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>Agencia</label>
               <Select value={form.agencyId ? String(form.agencyId) : "none"} onValueChange={v => set({ agencyId: v === "none" ? null : Number(v) })}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -485,7 +485,7 @@ function EditUserDialog({ user, onClose }: { user: User; onClose: () => void }) 
 
           {/* Estado */}
           <div>
-            <label className="text-[12px] font-medium block mb-1.5" style={{ color: "#2D1F0E" }}>Estado</label>
+            <label className="text-[12px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>Estado</label>
             <Select value={form.active ? "active" : "inactive"} onValueChange={v => set({ active: v === "active" })} disabled={isSelf}>
               <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -498,7 +498,7 @@ function EditUserDialog({ user, onClose }: { user: User; onClose: () => void }) 
           {/* Nueva contraseña (opcional) */}
           <div>
             <div className="flex items-center gap-1.5 mb-1.5">
-              <label className="text-[12px] font-medium" style={{ color: "#2D1F0E" }}>
+              <label className="text-[12px] font-medium" style={{ color: "var(--noche)" }}>
                 Nueva contraseña
               </label>
               <span className="text-[11px] text-muted-foreground">(dejar vacío para no cambiar)</span>
@@ -510,7 +510,7 @@ function EditUserDialog({ user, onClose }: { user: User; onClose: () => void }) 
                     </button>
                   </PopoverTrigger>
                   <PopoverContent className="w-64 p-3" side="right">
-                    <p className="text-[12px] font-medium mb-2" style={{ color: "#2D1F0E" }}>Requisitos</p>
+                    <p className="text-[12px] font-medium mb-2" style={{ color: "var(--noche)" }}>Requisitos</p>
                     <PasswordRequirements password={form.password} />
                   </PopoverContent>
                 </Popover>
@@ -530,7 +530,7 @@ function EditUserDialog({ user, onClose }: { user: User; onClose: () => void }) 
                   <div
                     key={r.label}
                     className="flex-1 h-1 rounded-full transition-colors"
-                    style={{ background: r.test(form.password) ? "#C4793A" : "#ECD5B8" }}
+                    style={{ background: r.test(form.password) ? "var(--terra)" : "var(--duna)" }}
                   />
                 ))}
               </div>
@@ -540,7 +540,7 @@ function EditUserDialog({ user, onClose }: { user: User; onClose: () => void }) 
           {/* Confirmar contraseña — solo visible si se está cambiando */}
           {changingPwd && (
             <div>
-              <label className="text-[12px] font-medium block mb-1.5" style={{ color: "#2D1F0E" }}>Repetir contraseña *</label>
+              <label className="text-[12px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>Repetir contraseña *</label>
               <Input
                 type="password"
                 autoComplete="new-password"
@@ -552,7 +552,7 @@ function EditUserDialog({ user, onClose }: { user: User; onClose: () => void }) 
                 <p className="text-[11px] text-destructive mt-1">Las contraseñas no coinciden</p>
               )}
               {form.confirm && passwordsMatch && (
-                <p className="text-[11px] mt-1 flex items-center gap-1" style={{ color: "#2E7D5A" }}>
+                <p className="text-[11px] mt-1 flex items-center gap-1" style={{ color: "var(--green)" }}>
                   <Check className="w-3 h-3" /> Las contraseñas coinciden
                 </p>
               )}
@@ -565,7 +565,7 @@ function EditUserDialog({ user, onClose }: { user: User; onClose: () => void }) 
           <Button
             disabled={!canSave}
             onClick={handleSave}
-            style={{ background: "#3D2F6B", color: "white" }}
+            style={{ background: "var(--indigo)", color: "white" }}
           >
             {updateUser.isPending ? "Guardando…" : "Guardar cambios"}
           </Button>
@@ -607,15 +607,15 @@ function InviteDialog({ open, onClose }: { open: boolean; onClose: () => void })
     <Dialog open={open} onOpenChange={v => !v && onClose()}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle className="font-serif flex items-center gap-2">
-            <Mail className="w-4 h-4" style={{ color: "#C4793A" }} />
+          <DialogTitle className="font-display flex items-center gap-2">
+            <Mail className="w-4 h-4" style={{ color: "var(--terra)" }} />
             Invitar viajeros
           </DialogTitle>
         </DialogHeader>
 
         <div className="space-y-4 py-1">
           <div>
-            <label className="text-[12px] font-medium block mb-1.5" style={{ color: "#2D1F0E" }}>Viaje *</label>
+            <label className="text-[12px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>Viaje *</label>
             <Select value={tripId} onValueChange={setTripId}>
               <SelectTrigger><SelectValue placeholder="Selecciona un viaje" /></SelectTrigger>
               <SelectContent>
@@ -628,7 +628,7 @@ function InviteDialog({ open, onClose }: { open: boolean; onClose: () => void })
             </Select>
           </div>
           <div>
-            <label className="text-[12px] font-medium block mb-1.5" style={{ color: "#2D1F0E" }}>Emails de los viajeros *</label>
+            <label className="text-[12px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>Emails de los viajeros *</label>
             <Textarea
               placeholder={"ana@ejemplo.com\ncarlo@ejemplo.com"}
               rows={4}
@@ -644,7 +644,7 @@ function InviteDialog({ open, onClose }: { open: boolean; onClose: () => void })
           <Button
             disabled={invite.isPending || !tripId || !emails.trim()}
             onClick={handleSend}
-            style={{ background: "#C4793A", color: "#FAF2EB" }}
+            style={{ background: "var(--terra)", color: "var(--arena)" }}
           >
             {invite.isPending ? "Enviando…" : "Enviar invitaciones"}
           </Button>
@@ -679,16 +679,16 @@ function UserRow({
   };
 
   return (
-    <tr className="border-b border-border/60 hover:bg-[#ECD5B8]/20 transition-colors group">
+    <tr className="border-b border-border/60 hover:bg-[var(--duna)]/20 transition-colors group">
       <td className="px-5 py-3">
         <div className="flex items-center gap-2.5">
           <div
             className="w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-medium shrink-0"
-            style={{ background: avatarColor, color: "#FAF2EB" }}
+            style={{ background: avatarColor, color: "var(--arena)" }}
           >
             {user.name.charAt(0).toUpperCase()}
           </div>
-          <span className="font-medium" style={{ color: "#2D1F0E" }}>{user.name}</span>
+          <span className="font-medium" style={{ color: "var(--noche)" }}>{user.name}</span>
         </div>
       </td>
       <td className="px-5 py-3 text-muted-foreground">{user.email}</td>
@@ -704,27 +704,27 @@ function UserRow({
                 <button
                   onClick={() => setStatus("approved")}
                   disabled={updateStatus.isPending}
-                  className="p-1.5 rounded-[6px] hover:bg-[#E4F3EC] disabled:opacity-50"
+                  className="p-1.5 rounded-[6px] hover:bg-[var(--green-light)] disabled:opacity-50"
                   title="Aprobar usuario"
                 >
-                  <Check className="w-3.5 h-3.5" style={{ color: "#2E7D5A" }} />
+                  <Check className="w-3.5 h-3.5" style={{ color: "var(--green)" }} />
                 </button>
                 <button
                   onClick={() => setStatus("rejected")}
                   disabled={updateStatus.isPending}
-                  className="p-1.5 rounded-[6px] hover:bg-[#FDECEA] disabled:opacity-50"
+                  className="p-1.5 rounded-[6px] hover:bg-[var(--red-light)] disabled:opacity-50"
                   title="Rechazar usuario"
                 >
-                  <X className="w-3.5 h-3.5" style={{ color: "#C0392B" }} />
+                  <X className="w-3.5 h-3.5" style={{ color: "var(--red)" }} />
                 </button>
               </>
             )}
             <button
               onClick={() => onEdit(user)}
-              className="opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-[6px] hover:bg-[#EAE6F5]"
+              className="opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-[6px] hover:bg-[var(--indigo-light)]"
               title="Editar usuario"
             >
-              <Pencil className="w-3.5 h-3.5" style={{ color: "#3D2F6B" }} />
+              <Pencil className="w-3.5 h-3.5" style={{ color: "var(--indigo)" }} />
             </button>
           </div>
         </td>
@@ -786,15 +786,15 @@ export default function Team() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-medium" style={{ color: "#2D1F0E" }}>Equipo</h1>
+          <h1 className="text-xl font-medium" style={{ color: "var(--noche)" }}>Equipo</h1>
           <p className="text-sm text-muted-foreground mt-0.5">Gestiona los miembros de la agencia</p>
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={() => setInviteOpen(true)}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-[8px] text-[13px] font-medium border transition-colors"
-            style={{ borderColor: "#E5D4BF", color: "#7A5C3A", background: "white" }}
-            onMouseOver={e => (e.currentTarget.style.background = "#FAF2EB")}
+            style={{ borderColor: "var(--lg-border)", color: "var(--text-sec)", background: "white" }}
+            onMouseOver={e => (e.currentTarget.style.background = "var(--arena)")}
             onMouseOut={e => (e.currentTarget.style.background = "white")}
           >
             <Mail className="w-4 h-4" /> Invitar viajeros
@@ -803,9 +803,9 @@ export default function Team() {
             <button
               onClick={() => setCreateOpen(true)}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-[8px] text-[13px] font-medium transition-colors"
-              style={{ background: "#C4793A", color: "#FAF2EB" }}
-              onMouseOver={e => (e.currentTarget.style.background = "#8B4420")}
-              onMouseOut={e => (e.currentTarget.style.background = "#C4793A")}
+              style={{ background: "var(--terra)", color: "var(--arena)" }}
+              onMouseOver={e => (e.currentTarget.style.background = "var(--ocre)")}
+              onMouseOut={e => (e.currentTarget.style.background = "var(--terra)")}
             >
               <Plus className="w-4 h-4" /> Crear usuario
             </button>
@@ -822,8 +822,8 @@ export default function Team() {
             placeholder="Buscar por nombre o email…"
             value={query}
             onChange={e => setQuery(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 text-[13px] rounded-[8px] border border-border bg-white focus:outline-none focus:ring-2 focus:ring-[#3D2F6B]/20 focus:border-[#3D2F6B]"
-            style={{ color: "#2D1F0E" }}
+            className="w-full pl-9 pr-4 py-2 text-[13px] rounded-[8px] border border-border bg-white focus:outline-none focus:ring-2 focus:ring-[var(--indigo)]/20 focus:border-[var(--indigo)]"
+            style={{ color: "var(--noche)" }}
           />
           {query && (
             <button
@@ -848,7 +848,7 @@ export default function Team() {
       {/* Staff table */}
       <div className="bg-card border border-border rounded-[14px] shadow-sm overflow-hidden">
         <div className="px-5 py-3 border-b border-border flex items-center justify-between">
-          <span className="text-[13px] font-medium" style={{ color: "#2D1F0E" }}>
+          <span className="text-[13px] font-medium" style={{ color: "var(--noche)" }}>
             Personal de agencia <span className="text-muted-foreground font-normal">({staff.length})</span>
           </span>
         </div>
@@ -864,7 +864,7 @@ export default function Team() {
                   <th
                     key={`${h}-${i}`}
                     className="text-left px-5 py-2.5 text-[11px] font-medium uppercase tracking-wider border-b border-border"
-                    style={{ color: "#9C7A58", background: "#FAF2EB" }}
+                    style={{ color: "var(--text-ter)", background: "var(--arena)" }}
                   >{h}</th>
                 ))}
               </tr>
@@ -872,7 +872,7 @@ export default function Team() {
             <tbody>
               {staff.map(u => (
                 <UserRow
-                  key={u.id} user={u} isAdmin={isAdmin} onEdit={setEditingUser} avatarColor="#3D2F6B"
+                  key={u.id} user={u} isAdmin={isAdmin} onEdit={setEditingUser} avatarColor="var(--indigo)"
                   showAgency={isAdmin} agencyName={u.agencyId ? agencyNameById.get(u.agencyId) : undefined}
                 />
               ))}
@@ -884,7 +884,7 @@ export default function Team() {
       {/* Travelers table */}
       <div className="bg-card border border-border rounded-[14px] shadow-sm overflow-hidden">
         <div className="px-5 py-3 border-b border-border">
-          <span className="text-[13px] font-medium" style={{ color: "#2D1F0E" }}>
+          <span className="text-[13px] font-medium" style={{ color: "var(--noche)" }}>
             Viajeros <span className="text-muted-foreground font-normal">({travelers.length})</span>
           </span>
         </div>
@@ -893,7 +893,7 @@ export default function Team() {
         ) : !travelers.length ? (
           <div className="p-8 text-center text-sm text-muted-foreground">
             Aún no hay viajeros.{" "}
-            <button className="font-medium hover:underline" style={{ color: "#C4793A" }} onClick={() => setInviteOpen(true)}>
+            <button className="font-medium hover:underline" style={{ color: "var(--terra)" }} onClick={() => setInviteOpen(true)}>
               Invita a los primeros
             </button>
           </div>
@@ -905,14 +905,14 @@ export default function Team() {
                   <th
                     key={`${h}-${i}`}
                     className="text-left px-5 py-2.5 text-[11px] font-medium uppercase tracking-wider border-b border-border"
-                    style={{ color: "#9C7A58", background: "#FAF2EB" }}
+                    style={{ color: "var(--text-ter)", background: "var(--arena)" }}
                   >{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {travelers.map(u => (
-                <UserRow key={u.id} user={u} isAdmin={isAdmin} onEdit={setEditingUser} avatarColor="#C4793A" />
+                <UserRow key={u.id} user={u} isAdmin={isAdmin} onEdit={setEditingUser} avatarColor="var(--terra)" />
               ))}
             </tbody>
           </table>

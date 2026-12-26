@@ -2,11 +2,9 @@ import { useLocation } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLogout, useResendVerificationEmail } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
-import { LugendoCompass } from "@/components/logo";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { AccessLayout } from "@/components/layout/access-layout";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { MailCheck } from "lucide-react";
 
 export default function VerifyEmailPending() {
   const { user } = useAuth();
@@ -37,40 +35,24 @@ export default function VerifyEmailPending() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-muted/30 p-4 font-sans">
-      <div className="w-full max-w-md">
-        <div className="flex flex-col items-center mb-8">
-          <LugendoCompass size={56} variant="light" className="mb-3" />
-          <h1 className="font-sans font-medium text-[2rem] leading-none" style={{ letterSpacing: "-0.02em" }}>
-            <span style={{ color: "#2D1F0E" }}>Lu</span>
-            <span style={{ color: "#C4793A" }}>g</span>
-            <span style={{ color: "#2D1F0E" }}>endo</span>
-          </h1>
+    <AccessLayout
+      title="Confirma tu email"
+      description={<>Te enviamos un enlace a <strong className="font-medium">{user?.email}</strong>. Ábrelo para empezar a usar Lugendo.</>}
+    >
+        <div className="space-y-3">
+        <Button
+          size="lg"
+          className="w-full"
+          onClick={handleResend}
+          disabled={resend.isPending}
+          data-testid="button-resend-verification"
+        >
+          {resend.isPending ? "Reenviando…" : "Reenviar email"}
+        </Button>
+        <Button variant="secondary" size="lg" className="w-full" onClick={handleLogout} data-testid="button-verify-logout">
+          Cerrar sesión
+        </Button>
         </div>
-
-        <Card className="shadow-xl border-border/50">
-          <CardHeader className="items-center text-center space-y-3">
-            <MailCheck className="w-10 h-10" style={{ color: "#C4793A" }} />
-            <CardTitle className="text-2xl font-serif">Confirma tu email</CardTitle>
-            <CardDescription className="text-[15px]">
-              Te enviamos un enlace de verificación a <strong>{user?.email}</strong>. Ábrelo para poder usar Lugendo.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <Button
-              className="w-full"
-              onClick={handleResend}
-              disabled={resend.isPending}
-              data-testid="button-resend-verification"
-            >
-              {resend.isPending ? "Reenviando…" : "Reenviar email"}
-            </Button>
-            <Button variant="outline" className="w-full" onClick={handleLogout} data-testid="button-verify-logout">
-              Cerrar sesión
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
-    </div>
+    </AccessLayout>
   );
 }

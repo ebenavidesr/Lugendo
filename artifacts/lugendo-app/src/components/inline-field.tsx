@@ -60,7 +60,7 @@ export function InlineField({
   }, [draft, value, onSave]);
 
   if (editing) {
-    const baseInputClass = `border border-[#3D2F6B] rounded-[6px] px-2 py-1 text-[13px] outline-none focus:ring-2 focus:ring-[#3D2F6B]/30 w-full bg-white ${inputClassName}`;
+    const baseInputClass = `border border-[var(--indigo)] rounded-[6px] px-2 py-1 text-[13px] outline-none focus:ring-2 focus:ring-[var(--indigo)]/30 w-full bg-white ${inputClassName}`;
 
     if (type === "textarea") {
       return (

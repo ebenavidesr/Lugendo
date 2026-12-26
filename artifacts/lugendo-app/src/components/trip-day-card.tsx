@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Hotel, ChevronRight, ChevronUp, X, Plus, Pencil, Trash2, Loader2, ChevronDown } from "lucide-react";
+import { Hotel, ChevronRight, X, Plus, Pencil, Trash2, Loader2, ChevronDown, Check } from "lucide-react";
 import type { TripDay, TripDayActivityItem, DayActivity } from "@workspace/api-client-react";
 import { useRemoveTripDayActivity, COUNTRIES } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -9,6 +9,9 @@ import { FreeActivitySheet } from "@/components/free-activity-sheet";
 import { ActivityDetailSheet } from "@/components/activity-detail-sheet";
 import { DayHotelPanel, TransitNightBadge, getNightLabel, NightLabelBadge } from "@/components/day-hotel-panel";
 import { DayPhotoZone } from "@/components/day-photo-editor";
+import { LugendoCompass } from "@/components/logo";
+import { nowHHMM, tripDayDate } from "@/lib/trip-dates";
+import { cn } from "@/lib/utils";
 
 function dayTitle(day: TripDay): string {
   if (day.cityFrom && day.cityTo) return `${day.cityFrom} → ${day.cityTo}`;
@@ -23,9 +26,28 @@ function formatTimeRange(startTime: string | null | undefined, endTime: string |
 
 function formatDayDate(startDate: string | null | undefined, dayNumber: number): string | null {
   if (!startDate) return null;
-  const d = new Date(startDate);
-  d.setDate(d.getDate() + dayNumber - 1);
-  return d.toLocaleDateString("es-ES", { day: "numeric", month: "long" });
+  return tripDayDate(startDate, dayNumber).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
+}
+
+type StopState = "done" | "next" | "ahead";
+
+/**
+ * Situación de cada parada: hecha, la siguiente (la que marca la brújula) o por venir.
+ * Sin `today` (viaje aún no empezado, o ya terminado) no hay "siguiente".
+ */
+function stopStates(activities: TripDayActivityItem[], dayNumber: number, today: number | null, finished: boolean): StopState[] {
+  if (finished || (today != null && dayNumber < today)) return activities.map(() => "done");
+  if (today == null || dayNumber > today) return activities.map(() => "ahead");
+  const now = nowHHMM();
+  const states = activities.map((a): StopState => {
+    const until = a.endTime ?? a.startTime;
+    return until && until.slice(0, 5) < now ? "done" : "ahead";
+  });
+  // Una parada sin hora queda hecha si alguna posterior ya lo está.
+  states.fill("done", 0, states.lastIndexOf("done") + 1);
+  const next = states.indexOf("ahead");
+  if (next >= 0) states[next] = "next";
+  return states;
 }
 
 export interface DayEditData {
@@ -47,14 +69,19 @@ interface TripDayCardProps {
   canEditDay?: boolean;
   canEditHotels?: boolean;
   startDate?: string | null;
+  /** Número del día de hoy si el viaje está en curso. */
+  today?: number | null;
+  /** El viaje ya terminó: todo el recorrido se pinta como hecho. */
+  finished?: boolean;
   onSaveDay?: (data: DayEditData) => Promise<void>;
   onDeleteDay?: () => void;
   onSavePhoto?: (photoUrl: string | null) => Promise<void>;
 }
 
-export function TripDayCard({ day, dayIndex, allDays, expanded, onToggle, tripId, canEditDay = false, canEditHotels = false, startDate, onSaveDay, onDeleteDay, onSavePhoto }: TripDayCardProps) {
+export function TripDayCard({ day, dayIndex, allDays, expanded, onToggle, tripId, canEditDay = false, canEditHotels = false, startDate, today = null, finished = false, onSaveDay, onDeleteDay, onSavePhoto }: TripDayCardProps) {
   const hotel = day.hotels?.[0] ?? null;
   const activities: TripDayActivityItem[] = day.activities ?? [];
+  const states = stopStates(activities, day.dayNumber, today, finished);
   const hotelNightLabel = getNightLabel(dayIndex, allDays);
   const dayDateStr = formatDayDate(startDate, day.dayNumber);
   const qc = useQueryClient();
@@ -134,317 +161,101 @@ export function TripDayCard({ day, dayIndex, allDays, expanded, onToggle, tripId
   };
 
   if (!expanded) {
+    const isToday = today === day.dayNumber;
+    const isDone = finished || (today != null && day.dayNumber < today);
     return (
-      <button
-        onClick={onToggle}
-        className="w-full flex items-center gap-3 px-4 border border-border rounded-[14px] text-left hover:bg-muted/40 transition-colors"
-        style={{ minHeight: 44, background: "white" }}
-      >
-        <div className="flex flex-col items-center gap-0.5 shrink-0">
-          <div
-            className="w-7 h-7 rounded-[7px] flex items-center justify-center text-[11px] font-semibold"
-            style={{ background: "var(--indigo)", color: "#FAF2EB" }}
-          >
-            {day.dayNumber}
-          </div>
-          {dayDateStr && (
-            <span className="text-[8px] leading-none text-center" style={{ color: "var(--text-sec)", maxWidth: 36 }}>
-              {dayDateStr}
+      <button onClick={onToggle} className="w-full flex items-center gap-3.5 min-h-[64px] px-4 py-3 rounded-[22px] bg-card text-left hover:bg-secondary transition-colors">
+        <span
+          className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 text-[16px] font-medium"
+          style={isDone || isToday
+            ? { background: "var(--indigo)", color: "#fff" }
+            : { background: "transparent", color: "var(--terra)", border: "2px dotted var(--terra)" }}
+        >
+          {isDone ? <Check className="w-5 h-5" aria-label="Día hecho" /> : day.dayNumber}
+        </span>
+        <span className="flex-1 min-w-0">
+          <span className="block text-[17px] leading-[22px] font-medium">{dayTitle(day)}</span>
+          <span className="block text-[15px] leading-5 first-letter:uppercase" style={{ color: "var(--text-sec)" }}>
+            {[isToday ? "Hoy" : dayDateStr, activities.length > 0 && `${activities.length} ${activities.length === 1 ? "actividad" : "actividades"}`].filter(Boolean).join(" · ")}
+          </span>
+          {day.isTransitNight ? (
+            <span className="block mt-1"><TransitNightBadge /></span>
+          ) : hotel && (
+            <span className="flex items-center gap-1.5 text-[15px] leading-5" style={{ color: "var(--text-sec)" }}>
+              <Hotel className="w-4 h-4 shrink-0" /> <span className="truncate">{hotel.hotelName}</span>
             </span>
           )}
-        </div>
-
-        <div className="flex-1 min-w-0 py-2.5">
-          <p className="text-[13px] font-medium truncate" style={{ color: "var(--noche)" }}>
-            {dayTitle(day)}
-          </p>
-          <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-            {activities.length > 0 && (
-              <span className="text-[11px]" style={{ color: "var(--text-ter)" }}>
-                {activities.length} {activities.length === 1 ? "actividad" : "actividades"}
-              </span>
-            )}
-            {day.isTransitNight ? (
-              <TransitNightBadge />
-            ) : hotel && (
-              <span
-                className="inline-flex items-center gap-1 text-[11px] px-1.5 py-0.5 rounded-full"
-                style={{ background: "var(--arena)", color: "var(--text-sec)" }}
-              >
-                <Hotel className="w-3 h-3" />
-                {hotel.hotelName}
-              </span>
-            )}
-          </div>
-        </div>
-
-        <ChevronRight className="w-4 h-4 shrink-0 opacity-30" />
+        </span>
+        <ChevronRight className="w-5 h-5 shrink-0" style={{ color: "var(--text-sec)" }} />
       </button>
     );
   }
 
+  const photoEditable = canEditDay && !!onSavePhoto;
+
   return (
-    <div className="border border-border rounded-[18px] overflow-hidden" style={{ background: "white" }}>
-      {/* Day row: square photo + header, side by side on desktop, stacked on mobile */}
-      <div className="flex flex-col sm:flex-row gap-3 sm:gap-5 p-4">
-        <div className="relative shrink-0">
+    <div className="space-y-4">
+      <div className="flex items-start gap-4">
+        {(day.photoUrl || photoEditable) && (
           <DayPhotoZone
             photoUrl={day.photoUrl}
-            editable={canEditDay && !!onSavePhoto}
+            editable={photoEditable}
             onSave={photoUrl => onSavePhoto!(photoUrl)}
-            square={140}
-            onClick={onToggle}
-            className="rounded-[10px]"
+            square={96}
+            className="rounded-[18px] shrink-0"
           />
-        </div>
-
+        )}
         <div className="flex-1 min-w-0">
-          <div className="flex items-start justify-between gap-2">
-            <div className="flex items-center gap-2 flex-wrap">
-              {canEditDay && (
-                <button
-                  onClick={e => { e.stopPropagation(); openDayEdit(); }}
-                  className="shrink-0 p-1 -m-1 rounded-[6px] transition-colors hover:bg-muted/40"
-                  style={{ color: "var(--ocre)" }}
-                  title="Editar día"
-                >
-                  <Pencil className="w-3.5 h-3.5" />
-                </button>
-              )}
-              <span className="text-[12px] font-medium uppercase tracking-[0.5px]" style={{ color: "var(--terra)" }}>
-                Día {day.dayNumber}
-              </span>
-              <span className="text-[12px]" style={{ color: "var(--ocre)" }}>
-                {dayDateStr && `· ${dayDateStr} `}
-                {(day.cityTo ?? day.cityFrom) && `· ${day.cityTo ?? day.cityFrom}`}
-              </span>
-            </div>
-            <button
-              onClick={onToggle}
-              className="shrink-0 p-1.5 -m-1.5 rounded-[8px] opacity-70 hover:opacity-100 hover:bg-muted/40 transition-all"
-              style={{ color: "var(--ocre)" }}
-              title="Colapsar día"
-            >
-              <ChevronUp className="w-4 h-4" />
-            </button>
-          </div>
-          <h3 className="text-[17px] font-medium mt-1" style={{ color: "var(--noche)" }}>
-            {dayTitle(day)}
-          </h3>
-          {day.description && (
-            <p className="text-[12px] mt-1 leading-relaxed" style={{ color: "var(--noche)" }}>
-              {day.description}
-            </p>
-          )}
-
-        {/* Hotel section — always visible when tripId is set */}
-        {tripId && (
-          <div className="mt-3">
-            {hotelNightLabel && (
-              <div className="flex items-center gap-1 mb-1.5">
-                <NightLabelBadge label={hotelNightLabel} />
-              </div>
-            )}
-            <DayHotelPanel
-              entityType="trip"
-              entityId={tripId}
-              day={day}
-              allDays={allDays}
-              compact={true}
-              readOnly={!canEditHotels}
-              transitReadOnly={!canEditHotels}
-              travelerTrip
-              invalidateKey={`/api/me/trips/${tripId}`}
-            />
-          </div>
-        )}
-  
-        {/* Activities */}
-        {activities.length > 0 && (
-          <div className="mt-1">
-            <ul className="list-none m-0 p-0">
-              {activities.map((activity, idx) => {
-                const timeRange = formatTimeRange(activity.startTime, activity.endTime);
-                const isFree = !activity.included;
-                const transportOpt = getTransportOption(activity.transportMode);
-                const canDelete = activity.canEdit && tripId != null;
-                const canEdit = activity.canEdit && tripId != null;
-                const isOpen = openActivityIds.has(activity.id);
-                const address = activity.addressOverride ?? activity.address;
-                const hasDetail = !!(activity.description || activity.companyContact || address || activity.notes || (isFree && activity.costAmount != null));
-  
-                return (
-                  <li key={activity.id} className={idx > 0 ? "border-t" : ""} style={{ borderColor: "var(--arena)" }}>
-                    {/* Transport separator before this activity (skip first) */}
-                    {idx > 0 && transportOpt && (
-                      <div className="flex items-center gap-2 py-1.5">
-                        <span className="text-[13px]">{transportOpt.icon}</span>
-                        <span className="text-[11px]" style={{ color: "var(--text-ter)" }}>
-                          {transportOpt.label}
-                        </span>
-                      </div>
-                    )}
-  
-                    {/* Activity row -- collapsed to one line, expands individually on click */}
-                    <div
-                      role="button"
-                      tabIndex={0}
-                      onClick={() => hasDetail && toggleActivity(activity.id)}
-                      onKeyDown={e => { if (hasDetail && (e.key === "Enter" || e.key === " ")) toggleActivity(activity.id); }}
-                      className="flex items-center gap-2.5 py-2.5"
-                      style={{ minHeight: 44, cursor: hasDetail ? "pointer" : "default" }}
-                    >
-                      {activity.included ? (
-                        <span
-                          className="shrink-0 text-[10px] font-medium uppercase tracking-[0.4px] px-[7px] py-[3px] rounded-[5px]"
-                          style={{ background: "var(--indigo)", color: "var(--arena)" }}
-                        >
-                          Incluída
-                        </span>
-                      ) : (
-                        <span
-                          className="shrink-0 text-[10px] font-medium uppercase tracking-[0.4px] px-[7px] py-[3px] rounded-[5px]"
-                          style={{ background: "var(--arena)", color: "var(--ocre)", border: "1px solid var(--duna)" }}
-                        >
-                          {activity.isMine ? "Mi actividad" : "Por libre"}
-                        </span>
-                      )}
-                      <span className="shrink-0 whitespace-nowrap text-[13px] tabular-nums" style={{ color: "var(--ocre)" }}>
-                        {timeRange || "—"}
-                      </span>
-                      <span className="flex-1 min-w-0 truncate text-[13.5px]" style={{ color: "var(--noche)" }}>
-                        {activity.activityName}
-                      </span>
-                      {canEdit && (
-                        <button
-                          onClick={e => { e.stopPropagation(); setEditActivity(activity); setEditSheetOpen(true); }}
-                          className="shrink-0 p-0.5 opacity-60 hover:opacity-100 transition-opacity"
-                          style={{ color: "var(--ocre)" }}
-                          title="Editar actividad"
-                        >
-                          <Pencil className="w-3.5 h-3.5" />
-                        </button>
-                      )}
-                      {canDelete && (
-                        <button
-                          onClick={e => { e.stopPropagation(); handleRemoveActivity(activity.id); }}
-                          className="shrink-0 p-0.5 opacity-60 hover:opacity-100 hover:text-red-500 transition-colors"
-                          style={{ color: "var(--ocre)" }}
-                          title="Eliminar actividad"
-                        >
-                          <X className="w-3.5 h-3.5" />
-                        </button>
-                      )}
-                      {hasDetail && (
-                        <ChevronDown
-                          className="shrink-0 w-3.5 h-3.5 transition-transform"
-                          style={{ color: "var(--ocre)", transform: isOpen ? "rotate(180deg)" : undefined }}
-                        />
-                      )}
-                    </div>
-  
-                    {/* Expanded detail */}
-                    {isOpen && hasDetail && (
-                      <div className="pb-4 pl-0 sm:pl-12 animate-in fade-in duration-150">
-                        {activity.description && (
-                          <p className="text-[13px] leading-relaxed mb-3" style={{ color: "var(--noche)" }}>
-                            {activity.description}
-                          </p>
-                        )}
-                        <div className="flex flex-col gap-2">
-                          {address && (
-                            <div className="flex gap-2 text-[12.5px]">
-                              <span className="shrink-0" style={{ color: "var(--ocre)", minWidth: 68 }}>Dirección</span>
-                              <span style={{ color: "var(--noche)" }}>{address}</span>
-                            </div>
-                          )}
-                          {isFree && activity.costAmount != null && (
-                            <div className="flex gap-2 text-[12.5px]">
-                              <span className="shrink-0" style={{ color: "var(--ocre)", minWidth: 68 }}>Coste</span>
-                              <span style={{ color: "var(--noche)" }}>{activity.costAmount.toFixed(2)} {activity.costCurrency ?? "EUR"} por persona</span>
-                            </div>
-                          )}
-                          {activity.companyContact && (
-                            <div className="flex gap-2 text-[12.5px]">
-                              <span className="shrink-0" style={{ color: "var(--ocre)", minWidth: 68 }}>Contacto</span>
-                              <span style={{ color: "var(--noche)" }}>{activity.companyContact}</span>
-                            </div>
-                          )}
-                        </div>
-                        {activity.notes && (
-                          <div className="mt-2.5 px-2.5 py-2 rounded-[7px] text-[12px] leading-relaxed" style={{ background: "var(--arena)", color: "var(--ocre)" }}>
-                            {activity.notes}
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        )}
-  
-        {/* Add free activity button (traveler view) */}
-        {tripId && (
-          <div className="mt-3">
-            <button
-              onClick={() => setFreeSheetOpen(true)}
-              className="w-full flex items-center justify-center gap-1.5 h-8 rounded-[8px] text-[12px] font-medium border border-dashed border-border/80 hover:bg-muted/40 transition-colors"
-              style={{ color: "var(--terra)" }}
-            >
-              <Plus className="w-3.5 h-3.5" />
-              Añadir actividad libre
-            </button>
-          </div>
-        )}
-  
-        {/* Empty state for activities */}
-        {activities.length === 0 && !hotel && !tripId && (
-          <p className="pt-2 pb-0 text-[12px] italic" style={{ color: "var(--text-ter)" }}>
-            Sin actividades ni alojamiento para este día.
+          <p className="text-[15px] leading-5" style={{ color: "var(--text-sec)" }}>
+            Día {day.dayNumber}{dayDateStr && ` · ${dayDateStr}`}
           </p>
-        )}
+          <h2 className="text-[22px] leading-[28px] font-medium">{dayTitle(day)}</h2>
+          {day.description && <p className="text-[16px] leading-[23px] mt-1.5 whitespace-pre-line">{day.description}</p>}
         </div>
+        {canEditDay && (
+          <button onClick={openDayEdit} aria-label={`Editar el día ${day.dayNumber}`} className="w-11 h-11 shrink-0 rounded-full bg-secondary flex items-center justify-center">
+            <Pencil className="w-[18px] h-[18px]" />
+          </button>
+        )}
       </div>
 
       {/* Inline day edit form */}
       {canEditDay && dayEditOpen && (
-        <div ref={dayEditFormRef} className="mx-4 mt-3 border border-[var(--indigo)]/30 rounded-[12px] overflow-hidden">
+        <div ref={dayEditFormRef} className="rounded-[22px] bg-card overflow-hidden scroll-mt-4">
           <button
             onClick={() => setDayEditOpen(false)}
-            className="w-full flex items-center justify-between px-3 py-2 text-[12px] font-medium border-b border-border/60"
-            style={{ background: "#EAE6F5", color: "#3D2F6B" }}
+            className="w-full flex items-center justify-between px-5 min-h-12 text-[16px] font-medium"
+            style={{ background: "var(--indigo-light)", color: "var(--indigo)" }}
           >
             <span>Editar información del día</span>
-            <ChevronDown className="w-3.5 h-3.5" />
+            <ChevronDown className="w-5 h-5" />
           </button>
-          <div className="px-3 py-3 space-y-2.5 bg-white/60">
-            <div className="grid grid-cols-2 gap-2">
+          <div className="p-5 space-y-4">
+            <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <label className="text-[11px] text-muted-foreground">Ciudad origen</label>
+                <label className="text-[15px] font-medium">Ciudad origen</label>
                 <input
-                  className="w-full h-7 px-2 text-[12px] border border-border rounded-[6px] outline-none focus:ring-1 focus:ring-[var(--indigo)]"
+                  className="w-full h-12 px-3 text-[16px] border border-input rounded-[14px] outline-none focus:ring-2 focus:ring-[var(--indigo)]"
                   placeholder="Madrid"
                   value={editCityFrom}
                   onChange={e => setEditCityFrom(e.target.value)}
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-[11px] text-muted-foreground">Ciudad destino</label>
+                <label className="text-[15px] font-medium">Ciudad destino</label>
                 <input
-                  className="w-full h-7 px-2 text-[12px] border border-border rounded-[6px] outline-none focus:ring-1 focus:ring-[var(--indigo)]"
+                  className="w-full h-12 px-3 text-[16px] border border-input rounded-[14px] outline-none focus:ring-2 focus:ring-[var(--indigo)]"
                   placeholder="Tokio"
                   value={editCityTo}
                   onChange={e => setEditCityTo(e.target.value)}
                 />
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <label className="text-[11px] text-muted-foreground">País origen</label>
+                <label className="text-[15px] font-medium">País origen</label>
                 <select
-                  className="w-full h-7 px-2 text-[12px] border border-border rounded-[6px] outline-none focus:ring-1 focus:ring-[var(--indigo)] bg-white"
+                  className="w-full h-12 px-3 text-[16px] border border-input rounded-[14px] outline-none focus:ring-2 focus:ring-[var(--indigo)] bg-white"
                   value={editCityFromCountry}
                   onChange={e => setEditCityFromCountry(e.target.value)}
                 >
@@ -455,9 +266,9 @@ export function TripDayCard({ day, dayIndex, allDays, expanded, onToggle, tripId
                 </select>
               </div>
               <div className="space-y-1">
-                <label className="text-[11px] text-muted-foreground">País destino</label>
+                <label className="text-[15px] font-medium">País destino</label>
                 <select
-                  className="w-full h-7 px-2 text-[12px] border border-border rounded-[6px] outline-none focus:ring-1 focus:ring-[var(--indigo)] bg-white"
+                  className="w-full h-12 px-3 text-[16px] border border-input rounded-[14px] outline-none focus:ring-2 focus:ring-[var(--indigo)] bg-white"
                   value={editCityToCountry}
                   onChange={e => setEditCityToCountry(e.target.value)}
                 >
@@ -469,9 +280,9 @@ export function TripDayCard({ day, dayIndex, allDays, expanded, onToggle, tripId
               </div>
             </div>
             <div className="space-y-1">
-              <label className="text-[11px] text-muted-foreground">Transporte</label>
+              <label className="text-[15px] font-medium">Transporte</label>
               <select
-                className="w-full h-7 px-2 text-[12px] border border-border rounded-[6px] outline-none focus:ring-1 focus:ring-[var(--indigo)] bg-white"
+                className="w-full h-12 px-3 text-[16px] border border-input rounded-[14px] outline-none focus:ring-2 focus:ring-[var(--indigo)] bg-white"
                 value={editTransport}
                 onChange={e => setEditTransport(e.target.value)}
               >
@@ -482,37 +293,37 @@ export function TripDayCard({ day, dayIndex, allDays, expanded, onToggle, tripId
               </select>
             </div>
             <div className="space-y-1">
-              <label className="text-[11px] text-muted-foreground">Descripción</label>
+              <label className="text-[15px] font-medium">Descripción</label>
               <textarea
-                className="w-full px-2 py-1.5 text-[12px] border border-border rounded-[6px] outline-none focus:ring-1 focus:ring-[var(--indigo)] resize-none"
+                className="w-full px-3 py-2.5 text-[16px] border border-input rounded-[14px] outline-none focus:ring-2 focus:ring-[var(--indigo)] resize-none"
                 rows={2}
                 placeholder="Notas sobre este día…"
                 value={editDescription}
                 onChange={e => setEditDescription(e.target.value)}
               />
             </div>
-            <div className="flex items-center gap-2 pt-1">
+            <div className="flex flex-wrap items-center gap-2 pt-1">
               <button
                 onClick={handleSaveDay}
                 disabled={savingDay}
-                className="inline-flex items-center gap-1.5 h-7 px-3 rounded-[6px] text-[12px] font-medium disabled:opacity-50"
-                style={{ background: "#3D2F6B", color: "#FAF2EB" }}
+                className="inline-flex items-center gap-1.5 min-h-11 px-5 rounded-full text-[16px] font-medium disabled:opacity-50"
+                style={{ background: "var(--terra)", color: "#fff" }}
               >
-                {savingDay ? <Loader2 className="w-3 h-3 animate-spin" /> : null}
+                {savingDay ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
                 {savingDay ? "Guardando…" : "Guardar día"}
               </button>
               {onDeleteDay && (
                 <button
                   onClick={onDeleteDay}
-                  className="inline-flex items-center gap-1.5 h-7 px-3 rounded-[6px] text-[12px] font-medium border border-red-200 text-red-500 hover:bg-red-50"
+                  className="inline-flex items-center gap-1.5 min-h-11 px-5 rounded-full text-[16px] font-medium text-destructive hover:bg-secondary"
                 >
-                  <Trash2 className="w-3 h-3" />
+                  <Trash2 className="w-4 h-4" />
                   Eliminar día
                 </button>
               )}
               <button
                 onClick={() => setDayEditOpen(false)}
-                className="h-7 px-3 rounded-[6px] text-[12px] text-muted-foreground hover:bg-muted/40"
+                className="min-h-11 px-5 rounded-full text-[16px] text-muted-foreground hover:bg-muted/40"
               >
                 Cancelar
               </button>
@@ -521,7 +332,166 @@ export function TripDayCard({ day, dayIndex, allDays, expanded, onToggle, tripId
         </div>
       )}
 
-      <div className="h-4" />
+      {/* Recorrido: índigo continuo lo hecho, terracota punteado lo que viene, y la brújula en lo siguiente */}
+      {activities.length > 0 && (
+        <ol className="rounded-[22px] bg-card px-3 sm:px-5 py-2 list-none">
+          {activities.map((activity, idx) => {
+            const state = states[idx];
+            const timeRange = formatTimeRange(activity.startTime, activity.endTime);
+            const isFree = !activity.included;
+            const transportOpt = getTransportOption(activity.transportMode);
+            const canChange = activity.canEdit && tripId != null;
+            const isOpen = openActivityIds.has(activity.id);
+            const address = activity.addressOverride ?? activity.address;
+            const hasDetail = !!(activity.description || activity.companyContact || address || activity.notes || (isFree && activity.costAmount != null));
+            const isLast = idx === activities.length - 1;
+            const lineDone = states[idx + 1] === "done" || states[idx + 1] === "next";
+            const body = (
+              <>
+                <span className="block text-[15px] leading-5 tabular-nums" style={{ color: "var(--text-sec)" }}>
+                  {timeRange || "Sin hora"}
+                  {state === "next" && <span className="font-medium" style={{ color: "var(--terra)" }}> · Siguiente</span>}
+                  {state === "done" && <span className="sr-only"> · Hecho</span>}
+                </span>
+                <span className="block text-[17px] leading-[23px] font-medium">{activity.activityName}</span>
+                {isFree && (
+                  <span className="block text-[15px] leading-5" style={{ color: "var(--text-sec)" }}>
+                    {activity.isMine ? "Añadida por ti" : "Por libre, no incluida"}
+                  </span>
+                )}
+              </>
+            );
+
+            return (
+              <li key={activity.id} className="relative flex gap-3 sm:gap-4">
+                <div className="relative w-9 shrink-0 flex justify-center" aria-hidden="true">
+                  {!isLast && (
+                    <span
+                      className="absolute top-8 -bottom-3.5"
+                      style={lineDone
+                        ? { width: 4, borderRadius: 2, background: "var(--indigo)" }
+                        : { width: 0, borderLeft: "4px dotted var(--terra)" }}
+                    />
+                  )}
+                  <span className="relative mt-3.5 h-9 flex items-center">
+                    {state === "next" ? (
+                      <LugendoCompass size={36} variant="light" />
+                    ) : state === "done" ? (
+                      <span className="w-5 h-5 rounded-full" style={{ background: "var(--indigo)" }} />
+                    ) : (
+                      <span className="w-5 h-5 rounded-full bg-card" style={{ border: "3px solid var(--terra)" }} />
+                    )}
+                  </span>
+                </div>
+
+                <div className={cn("flex-1 min-w-0 py-3", !isLast && "border-b border-border")}>
+                  {idx > 0 && transportOpt && (
+                    <p className="text-[14px] leading-5 mb-1" style={{ color: "var(--text-sec)" }}>
+                      <span aria-hidden="true">{transportOpt.icon}</span> {transportOpt.label}
+                    </p>
+                  )}
+                  <div className="flex items-start gap-1">
+                    {hasDetail ? (
+                      <button onClick={() => toggleActivity(activity.id)} aria-expanded={isOpen} className="flex-1 min-w-0 flex items-center gap-2 text-left min-h-11">
+                        <span className="flex-1 min-w-0">{body}</span>
+                        <ChevronDown className={cn("w-5 h-5 shrink-0 transition-transform", isOpen && "rotate-180")} style={{ color: "var(--text-sec)" }} />
+                      </button>
+                    ) : (
+                      <div className="flex-1 min-w-0 min-h-11">{body}</div>
+                    )}
+                    {canChange && (
+                      <>
+                        <button
+                          onClick={() => { setEditActivity(activity); setEditSheetOpen(true); }}
+                          aria-label={`Editar ${activity.activityName}`}
+                          className="w-10 h-11 shrink-0 rounded-full flex items-center justify-center hover:bg-secondary"
+                          style={{ color: "var(--text-sec)" }}
+                        >
+                          <Pencil className="w-[18px] h-[18px]" />
+                        </button>
+                        <button
+                          onClick={() => handleRemoveActivity(activity.id)}
+                          aria-label={`Eliminar ${activity.activityName}`}
+                          className="w-10 h-11 shrink-0 rounded-full flex items-center justify-center hover:bg-secondary"
+                          style={{ color: "var(--text-sec)" }}
+                        >
+                          <X className="w-5 h-5" />
+                        </button>
+                      </>
+                    )}
+                  </div>
+
+                  {isOpen && hasDetail && (
+                    <div className="pt-2 pb-1 space-y-2.5 text-[16px] leading-[23px] animate-in fade-in duration-150">
+                      {activity.description && <p>{activity.description}</p>}
+                      <dl className="space-y-2">
+                        {address && (
+                          <div>
+                            <dt className="text-[14px]" style={{ color: "var(--text-sec)" }}>Dirección</dt>
+                            <dd className="m-0">{address}</dd>
+                          </div>
+                        )}
+                        {isFree && activity.costAmount != null && (
+                          <div>
+                            <dt className="text-[14px]" style={{ color: "var(--text-sec)" }}>Coste</dt>
+                            <dd className="m-0">{activity.costAmount.toFixed(2)} {activity.costCurrency ?? "EUR"} por persona</dd>
+                          </div>
+                        )}
+                        {activity.companyContact && (
+                          <div>
+                            <dt className="text-[14px]" style={{ color: "var(--text-sec)" }}>Contacto</dt>
+                            <dd className="m-0">{activity.companyContact}</dd>
+                          </div>
+                        )}
+                      </dl>
+                      {activity.notes && <p className="px-3.5 py-2.5 rounded-[14px]" style={{ background: "var(--soft)" }}>{activity.notes}</p>}
+                      {address && (
+                        <a
+                          href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center min-h-11 font-medium text-primary"
+                        >
+                          Cómo llegar
+                        </a>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+
+      {activities.length === 0 && (
+        <p className="rounded-[22px] bg-card px-5 py-6 text-center text-[16px]" style={{ color: "var(--text-sec)" }}>
+          No hay actividades para este día.
+        </p>
+      )}
+
+      {tripId && (
+        <button onClick={() => setFreeSheetOpen(true)} className="w-full flex items-center justify-center gap-2 min-h-11 rounded-full bg-secondary text-[16px] font-medium">
+          <Plus className="w-[18px] h-[18px]" /> Añadir actividad
+        </button>
+      )}
+
+      {tripId && (
+        <div className="rounded-[22px] bg-card p-4 sm:px-5">
+          {hotelNightLabel && <div className="mb-2"><NightLabelBadge label={hotelNightLabel} /></div>}
+          <DayHotelPanel
+            entityType="trip"
+            entityId={tripId}
+            day={day}
+            allDays={allDays}
+            compact={true}
+            readOnly={!canEditHotels}
+            transitReadOnly={!canEditHotels}
+            travelerTrip
+            invalidateKey={`/api/me/trips/${tripId}`}
+          />
+        </div>
+      )}
 
       {/* Free activity sheet (create) */}
       {tripId && (

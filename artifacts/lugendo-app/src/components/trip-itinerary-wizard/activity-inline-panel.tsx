@@ -58,7 +58,7 @@ export function ActivityInlineAddPanel({
 
   return (
     <div className="border-t border-border p-3 space-y-2" style={{ background: "#F8F6FC" }}>
-      <div className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: "#3D2F6B" }}>
+      <div className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: "var(--indigo)" }}>
         Añadir actividad
       </div>
       <Input
@@ -68,11 +68,11 @@ export function ActivityInlineAddPanel({
         className="h-7 text-[12px]"
       />
       {catalog.length === 0 ? (
-        <div className="text-[12px] py-2 text-center rounded-[8px]" style={{ background: "#EDE9F8", color: "#3D2F6B" }}>
+        <div className="text-[12px] py-2 text-center rounded-[8px]" style={{ background: "#EDE9F8", color: "var(--indigo)" }}>
           Tu catálogo está vacío — crea una nueva actividad abajo
         </div>
       ) : filtered.length === 0 ? (
-        <div className="text-[11px] py-2 text-center" style={{ color: "#9C7A58" }}>
+        <div className="text-[11px] py-2 text-center" style={{ color: "var(--text-ter)" }}>
           {catalogSearchQ ? `Sin coincidencias para "${catalogSearchQ}"` : "Todas las actividades ya están añadidas"}
         </div>
       ) : (
@@ -81,10 +81,10 @@ export function ActivityInlineAddPanel({
             <button
               key={a.id}
               className="w-full text-left px-2 py-1.5 rounded-[6px] hover:bg-[#EDE9F8] text-[12px] transition-colors"
-              style={{ color: "#2D1F0E" }}
+              style={{ color: "var(--noche)" }}
               onClick={() => onPickExisting(a.id)}
             >
-              {a.name}{a.city ? <span style={{ color: "#9C7A58" }}> · {a.city}</span> : null}
+              {a.name}{a.city ? <span style={{ color: "var(--text-ter)" }}> · {a.city}</span> : null}
             </button>
           ))}
         </div>
@@ -93,14 +93,14 @@ export function ActivityInlineAddPanel({
       {!creatingMode ? (
         <button
           className="w-full text-[11px] font-medium py-1 rounded-[6px] flex items-center justify-center gap-1 transition-colors"
-          style={{ color: "#3D2F6B", background: "#EDE9F8" }}
+          style={{ color: "var(--indigo)", background: "#EDE9F8" }}
           onClick={onStartCreate}
         >
           <Plus className="w-3 h-3" /> Nueva actividad
         </button>
       ) : (
         <div className="space-y-2 pt-2 border-t border-border">
-          <div className="text-[11px] font-medium" style={{ color: "#9C7A58" }}>Nueva actividad</div>
+          <div className="text-[11px] font-medium" style={{ color: "var(--text-ter)" }}>Nueva actividad</div>
           <div className="flex gap-1.5">
             <Input
               placeholder="Buscar en internet…"
@@ -114,7 +114,7 @@ export function ActivityInlineAddPanel({
               onClick={onLookup}
               disabled={!lookupQ.trim() || lookupLoading}
               className="h-7 px-2 rounded-[6px] text-[11px] font-medium disabled:opacity-40 inline-flex items-center gap-1"
-              style={{ background: "#3D2F6B", color: "white" }}
+              style={{ background: "var(--indigo)", color: "white" }}
             >
               {lookupLoading ? "…" : <Search className="w-3 h-3" />}
             </button>
@@ -127,7 +127,7 @@ export function ActivityInlineAddPanel({
                   onClick={() => onApplyResult(r)}
                   className="w-full text-left px-2.5 py-1.5 hover:bg-muted/50 transition-colors"
                 >
-                  <p className="text-[11px] font-medium truncate" style={{ color: "#2D1F0E" }}>{r.name}</p>
+                  <p className="text-[11px] font-medium truncate" style={{ color: "var(--noche)" }}>{r.name}</p>
                   {(r.city || r.country) && <p className="text-[10px] text-muted-foreground truncate">{[r.city, r.country].filter(Boolean).join(", ")}</p>}
                 </button>
               ))}
@@ -159,7 +159,7 @@ export function ActivityInlineAddPanel({
             <Button type="button" variant="ghost" size="sm" className="h-6 text-[11px]" onClick={onCancel}>Cancelar</Button>
             <Button
               type="button" size="sm" className="h-6 text-[11px]"
-              style={{ background: "#3D2F6B", color: "white" }}
+              style={{ background: "var(--indigo)", color: "white" }}
               disabled={!form.name || creating}
               onClick={() => onCreate(dayNumber)}
             >

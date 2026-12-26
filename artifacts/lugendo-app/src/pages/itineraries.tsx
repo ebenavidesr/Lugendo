@@ -26,9 +26,9 @@ import {
 } from "@/components/itinerary-trip-filter-bar";
 
 const diffBadge: Record<NonNullable<ItineraryDifficulty>, { bg: string; color: string; label: string }> = {
-  easy:      { bg: "#E4F3EC", color: "#2E7D5A", label: "Fácil" },
-  moderate:  { bg: "#FFF3D6", color: "#C47A00", label: "Moderado" },
-  demanding: { bg: "#FDECEA", color: "#C0392B", label: "Exigente" },
+  easy:      { bg: "var(--green-light)", color: "var(--green)", label: "Fácil" },
+  moderate:  { bg: "var(--amber-light)", color: "var(--amber)", label: "Moderado" },
+  demanding: { bg: "var(--red-light)", color: "var(--red)", label: "Exigente" },
 };
 
 function DiffBadge({ diff }: { diff: ItineraryDifficulty }) {
@@ -147,7 +147,7 @@ function ItineraryForm({
             <DialogFooter>
               <Button type="button" variant="outline" onClick={onCancel}>Cancelar</Button>
               <Button type="submit" disabled={isPending}
-                style={{ background: "#C4793A", color: "#FAF2EB" }}>
+                style={{ background: "var(--terra)", color: "var(--arena)" }}>
                 {isPending ? "Guardando…" : "Guardar itinerario"}
               </Button>
             </DialogFooter>
@@ -231,7 +231,7 @@ export default function Itineraries() {
     <div className="p-6 max-w-6xl space-y-5">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-medium" style={{ color: "#2D1F0E" }}>Itinerarios</h1>
+          <h1 className="text-xl font-medium" style={{ color: "var(--noche)" }}>Itinerarios</h1>
           <p className="text-sm text-muted-foreground mt-0.5">Plantillas de ruta reutilizables en múltiples viajes</p>
         </div>
         <div className="flex items-center gap-3">
@@ -243,9 +243,9 @@ export default function Itineraries() {
           <button
             onClick={() => navigate("/itineraries/new")}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-[8px] text-[13px] font-medium transition-colors"
-            style={{ background: "#C4793A", color: "#FAF2EB" }}
-            onMouseOver={e => (e.currentTarget.style.background = "#8B4420")}
-            onMouseOut={e => (e.currentTarget.style.background = "#C4793A")}>
+            style={{ background: "var(--terra)", color: "var(--arena)" }}
+            onMouseOver={e => (e.currentTarget.style.background = "var(--ocre)")}
+            onMouseOut={e => (e.currentTarget.style.background = "var(--terra)")}>
             <Plus className="w-4 h-4" /> Nuevo itinerario
           </button>
         </div>
@@ -261,7 +261,7 @@ export default function Itineraries() {
         ) : !itineraries?.length ? (
           <div className="p-12 text-center">
             <p className="text-sm text-muted-foreground mb-3">No hay itinerarios todavía</p>
-            <button onClick={() => navigate("/itineraries/new")} className="text-[13px] font-medium" style={{ color: "#C4793A" }}>
+            <button onClick={() => navigate("/itineraries/new")} className="text-[13px] font-medium" style={{ color: "var(--terra)" }}>
               Crea el primer itinerario →
             </button>
           </div>
@@ -281,7 +281,7 @@ export default function Itineraries() {
                   "Nombre", ...(isAdmin ? ["Agencia"] : []), "Creado por", "Países", "Días", "Precio desde", "Dificultad", "Viajes", "Estado", "",
                 ].map(h => (
                   <th key={h} className="text-left px-5 py-2.5 text-[11px] font-medium uppercase tracking-wider border-b border-border"
-                    style={{ color: "#9C7A58", background: "#FAF2EB" }}>{h}</th>
+                    style={{ color: "var(--text-ter)", background: "var(--arena)" }}>{h}</th>
                 ))}
               </tr>
             </thead>
@@ -289,9 +289,9 @@ export default function Itineraries() {
               {visibleItineraries.map((it: Itinerary) => {
                 const canDeleteThis = (it.tripCount ?? 0) === 0;
                 return (
-                <tr key={it.id} className="border-b border-border/60 hover:bg-[#ECD5B8]/20 transition-colors group">
+                <tr key={it.id} className="border-b border-border/60 hover:bg-[var(--duna)]/20 transition-colors group">
                   <td className="px-5 py-3">
-                    <span className="font-medium" style={{ color: "#2D1F0E" }}>{it.name}</span>
+                    <span className="font-medium" style={{ color: "var(--noche)" }}>{it.name}</span>
                     {it.region && <div className="text-[11px] text-muted-foreground mt-0.5">{it.region}</div>}
                   </td>
                   {isAdmin && (
@@ -337,7 +337,7 @@ export default function Itineraries() {
                         )}
                       </div>
                       <Link href={`/itineraries/${it.id}`}
-                        className="inline-flex items-center gap-1 text-[12px] font-medium" style={{ color: "#C4793A" }}>
+                        className="inline-flex items-center gap-1 text-[12px] font-medium" style={{ color: "var(--terra)" }}>
                         Ver <ArrowRight className="w-3.5 h-3.5" />
                       </Link>
                     </div>
@@ -375,7 +375,7 @@ export default function Itineraries() {
             </DialogHeader>
             <p className="text-[13px] text-muted-foreground">
               ¿Seguro que quieres borrar{" "}
-              <strong className="font-medium" style={{ color: "#2D1F0E" }}>"{deleteTarget.name}"</strong>?{" "}
+              <strong className="font-medium" style={{ color: "var(--noche)" }}>"{deleteTarget.name}"</strong>?{" "}
               Esta acción no se puede deshacer.
             </p>
             <DialogFooter>
@@ -384,7 +384,7 @@ export default function Itineraries() {
                 Cancelar
               </Button>
               <Button type="button" size="sm" disabled={deleteIt.isPending}
-                onClick={handleDelete} className="gap-1.5" style={{ background: "#C0392B", color: "white" }}>
+                onClick={handleDelete} className="gap-1.5" style={{ background: "var(--red)", color: "white" }}>
                 <Trash2 className="w-3.5 h-3.5" />
                 {deleteIt.isPending ? "Eliminando…" : "Borrar itinerario"}
               </Button>

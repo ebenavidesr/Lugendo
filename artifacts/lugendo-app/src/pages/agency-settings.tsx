@@ -122,8 +122,8 @@ export default function AgencySettings() {
       )}
 
       {isPlatformAdmin && allAgencies && allAgencies.length > 0 && (
-        <div className="rounded-[14px] border border-border p-4" style={{ background: "#EAE6F5" }}>
-          <label className="text-[12px] font-medium block mb-1.5" style={{ color: "#3D2F6B" }}>
+        <div className="rounded-[14px] border border-border p-4" style={{ background: "var(--indigo-light)" }}>
+          <label className="text-[12px] font-medium block mb-1.5" style={{ color: "var(--indigo)" }}>
             Editando la configuración de
           </label>
           <Select
@@ -147,11 +147,11 @@ export default function AgencySettings() {
       {/* Header */}
       <div className="flex items-center justify-between gap-3 mb-2">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-[10px] flex items-center justify-center shrink-0" style={{ background: "#EAE6F5" }}>
-            <Settings className="w-5 h-5" style={{ color: "#3D2F6B" }} />
+          <div className="w-10 h-10 rounded-[10px] flex items-center justify-center shrink-0" style={{ background: "var(--indigo-light)" }}>
+            <Settings className="w-5 h-5" style={{ color: "var(--indigo)" }} />
           </div>
           <div>
-            <h1 className="text-[20px] font-semibold" style={{ color: "#2D1F0E" }}>Configuración de agencia</h1>
+            <h1 className="text-[20px] font-semibold" style={{ color: "var(--noche)" }}>Configuración de agencia</h1>
             <p className="text-[13px] text-muted-foreground">Personaliza el perfil y el tono de escritura IA de {agency?.name ?? "tu agencia"}</p>
           </div>
         </div>
@@ -168,11 +168,11 @@ export default function AgencySettings() {
       {/* Identity card */}
       <div className="rounded-[14px] border border-border p-5 space-y-4" style={{ background: "white" }}>
         <div className="flex items-center gap-2 mb-3">
-          <Palette className="w-4 h-4" style={{ color: "#C4793A" }} />
-          <span className="text-[13px] font-semibold" style={{ color: "#2D1F0E" }}>Identidad</span>
+          <Palette className="w-4 h-4" style={{ color: "var(--terra)" }} />
+          <span className="text-[13px] font-semibold" style={{ color: "var(--noche)" }}>Identidad</span>
         </div>
         <div>
-          <label className="text-[12px] font-medium block mb-1.5" style={{ color: "#2D1F0E" }}>Nombre de la agencia</label>
+          <label className="text-[12px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>Nombre de la agencia</label>
           <Input
             value={form.name}
             onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
@@ -180,13 +180,13 @@ export default function AgencySettings() {
           />
         </div>
         <div>
-          <label className="text-[12px] font-medium block mb-1.5" style={{ color: "#2D1F0E" }}>Logo</label>
+          <label className="text-[12px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>Logo</label>
           {targetAgencyId && (
             <AgencyLogoField agencyId={targetAgencyId} logoFileUrl={agency?.logoFileUrl} logoUrl={agency?.logoUrl} />
           )}
         </div>
         <div>
-          <label className="text-[12px] font-medium block mb-1.5" style={{ color: "#2D1F0E" }}>Color principal</label>
+          <label className="text-[12px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>Color principal</label>
           <div className="flex items-center gap-2">
             <input
               type="color"
@@ -210,8 +210,8 @@ export default function AgencySettings() {
       {/* Public profile card (tarea #162) */}
       <div className="rounded-[14px] border border-border p-5 space-y-4" style={{ background: "white" }}>
         <div className="flex items-center gap-2 mb-1">
-          <Globe className="w-4 h-4" style={{ color: "#2E7D5A" }} />
-          <span className="text-[13px] font-semibold" style={{ color: "#2D1F0E" }}>Perfil público</span>
+          <Globe className="w-4 h-4" style={{ color: "var(--green)" }} />
+          <span className="text-[13px] font-semibold" style={{ color: "var(--noche)" }}>Perfil público</span>
         </div>
         <p className="text-[12px] text-muted-foreground -mt-1">
           Página visible para cualquier persona sin cuenta, con vuestra identidad y los itinerarios que hayáis publicado en el buscador.
@@ -219,10 +219,10 @@ export default function AgencySettings() {
 
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="text-[13px] font-medium" style={{ color: "#2D1F0E" }}>Perfil visible públicamente</p>
+            <p className="text-[13px] font-medium" style={{ color: "var(--noche)" }}>Perfil visible públicamente</p>
             {form.publicProfileEnabled && agency?.slug && (
               <a href={`/${agency.slug}`} target="_blank" rel="noopener noreferrer"
-                className="text-[12px] font-mono" style={{ color: "#C4793A" }}>
+                className="text-[12px] font-mono" style={{ color: "var(--terra)" }}>
                 lugendo.io/{agency.slug} ↗
               </a>
             )}
@@ -231,14 +231,14 @@ export default function AgencySettings() {
         </div>
 
         <div>
-          <label className="text-[12px] font-medium block mb-1.5" style={{ color: "#2D1F0E" }}>Fotos del perfil</label>
+          <label className="text-[12px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>Fotos del perfil</label>
           {targetAgencyId && (
             <AgencyPhotosField agencyId={targetAgencyId} photoUrls={agency?.photoUrls ?? []} />
           )}
         </div>
 
         <div>
-          <label className="text-[12px] font-medium block mb-1.5" style={{ color: "#2D1F0E" }}>Descripción</label>
+          <label className="text-[12px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>Descripción</label>
           <NoteRichTextEditor
             key={targetAgencyId}
             initialHtml={agency?.description ?? ""}
@@ -252,8 +252,8 @@ export default function AgencySettings() {
       {/* Writing tone card */}
       <div className="rounded-[14px] border border-border p-5 space-y-4" style={{ background: "white" }}>
         <div className="flex items-center gap-2 mb-1">
-          <Mic2 className="w-4 h-4" style={{ color: "#3D2F6B" }} />
-          <span className="text-[13px] font-semibold" style={{ color: "#2D1F0E" }}>Tono de escritura IA</span>
+          <Mic2 className="w-4 h-4" style={{ color: "var(--indigo)" }} />
+          <span className="text-[13px] font-semibold" style={{ color: "var(--noche)" }}>Tono de escritura IA</span>
         </div>
         <p className="text-[12px] text-muted-foreground -mt-1">
           Este tono se usará cuando la IA genere descripciones de días en los itinerarios.
@@ -270,7 +270,7 @@ export default function AgencySettings() {
         </Select>
         {form.writingTone && TONE_LABELS[form.writingTone] && (
           <div className="rounded-[10px] p-3" style={{ background: "#EDE9F8" }}>
-            <span className="text-[12px]" style={{ color: "#3D2F6B" }}>
+            <span className="text-[12px]" style={{ color: "var(--indigo)" }}>
               <strong>{TONE_LABELS[form.writingTone].label}:</strong> {TONE_LABELS[form.writingTone].desc}
             </span>
           </div>
@@ -278,7 +278,7 @@ export default function AgencySettings() {
 
         {/* Tone preview examples */}
         <div className="space-y-2 pt-2 border-t border-border">
-          <div className="text-[11px] font-medium uppercase tracking-wide" style={{ color: "#9C7A58" }}>
+          <div className="text-[11px] font-medium uppercase tracking-wide" style={{ color: "var(--text-ter)" }}>
             Ejemplos de cada tono
           </div>
           {Object.entries(TONE_LABELS).map(([value, { label }]) => (
@@ -286,11 +286,11 @@ export default function AgencySettings() {
               key={value}
               className="rounded-[8px] p-2.5 cursor-pointer transition-colors"
               style={{
-                background: form.writingTone === value ? "#EDE9F8" : "#FAF2EB",
+                background: form.writingTone === value ? "#EDE9F8" : "var(--arena)",
                 border: form.writingTone === value ? "1px solid #C5B8EA" : "1px solid transparent",
               }}
               onClick={() => setForm(f => ({ ...f, writingTone: value }))}>
-              <div className="text-[11px] font-semibold mb-0.5" style={{ color: form.writingTone === value ? "#3D2F6B" : "#9C7A58" }}>
+              <div className="text-[11px] font-semibold mb-0.5" style={{ color: form.writingTone === value ? "var(--indigo)" : "var(--text-ter)" }}>
                 {label}
               </div>
               <div className="text-[11px]" style={{ color: "#6B5744" }}>{label === "Cercano" ? "\"¡Hoy te lleva el corazón de Marrakech! Descubre los zocos y déjate llevar por la magia de la medina.\"" : label === "Informativo" ? "\"El día incluye visita al zoco El Fna (3h), degustación de cocina local y traslado al riad. Duración estimada: 6h.\"" : label === "Aventurero" ? "\"¡Adrénaline al máximo! Te adentrarás en las callejuelas de Marrakech en una experiencia que no olvidarás.\"" : label === "Lujo" ? "\"Un día exclusivo de inmersión cultural en la histórica medina, con guía privado y degustación de alta gastronomía marroquí.\"" : "\"Día 3: Visita cultural a la medina de Marrakech. Incluye: zoco El Fna, palacio Bahía y almuerzo en restaurante local.\""}</div>
@@ -307,7 +307,7 @@ export default function AgencySettings() {
           onClick={handleSave}
           disabled={updateAgency.isPending}
           className="gap-2"
-          style={{ background: "#C4793A", color: "#FAF2EB" }}>
+          style={{ background: "var(--terra)", color: "var(--arena)" }}>
           {updateAgency.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           {updateAgency.isPending ? "Guardando…" : "Guardar cambios"}
         </Button>
@@ -321,7 +321,7 @@ export default function AgencySettings() {
             </DialogHeader>
             <p className="text-[13px] text-muted-foreground">
               ¿Seguro que quieres eliminar{" "}
-              <strong className="font-medium" style={{ color: "#2D1F0E" }}>"{agency.name}"</strong>?{" "}
+              <strong className="font-medium" style={{ color: "var(--noche)" }}>"{agency.name}"</strong>?{" "}
               Solo se puede eliminar si no tiene itinerarios, viajes, usuarios, hoteles ni actividades vinculados. Esta acción no se puede deshacer.
             </p>
             <DialogFooter>

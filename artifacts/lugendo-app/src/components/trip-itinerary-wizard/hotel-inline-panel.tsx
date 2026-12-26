@@ -57,7 +57,7 @@ export function HotelInlineCreatePanel({
 
   return (
     <div className="border-t border-border p-3 space-y-3" style={{ background: "#FAF8F5" }}>
-      <div className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: "#C4793A" }}>
+      <div className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: "var(--terra)" }}>
         Buscar o crear hotel
       </div>
 
@@ -74,11 +74,11 @@ export function HotelInlineCreatePanel({
               {filteredCatalog.map(h => (
                 <button
                   key={h.id}
-                  className="w-full text-left px-2 py-1.5 rounded-[6px] hover:bg-[#FAEEE4] text-[12px] transition-colors"
-                  style={{ color: "#2D1F0E" }}
+                  className="w-full text-left px-2 py-1.5 rounded-[6px] hover:bg-[var(--terra-light)] text-[12px] transition-colors"
+                  style={{ color: "var(--noche)" }}
                   onClick={() => onPickExisting(h.id)}
                 >
-                  {h.name} <span style={{ color: "#9C7A58" }}>· {h.city}</span>
+                  {h.name} <span style={{ color: "var(--text-ter)" }}>· {h.city}</span>
                 </button>
               ))}
             </div>
@@ -96,7 +96,7 @@ export function HotelInlineCreatePanel({
         />
         <Button
           type="button" size="sm" className="h-8 text-[11px] gap-1 flex-shrink-0"
-          style={{ background: "#C4793A", color: "white" }}
+          style={{ background: "var(--terra)", color: "white" }}
           onClick={onLookup}
           disabled={lookupLoading || !searchQ.trim()}
         >
@@ -105,28 +105,28 @@ export function HotelInlineCreatePanel({
         </Button>
       </div>
       {lookupDone && lookupResults.length === 0 && (
-        <div className="text-[12px] py-1.5 px-2 rounded-[8px] text-center" style={{ background: "#FFF3E0", color: "#8B4420" }}>
+        <div className="text-[12px] py-1.5 px-2 rounded-[8px] text-center" style={{ background: "#FFF3E0", color: "var(--ocre)" }}>
           Sin resultados — rellena el formulario manualmente o prueba otro nombre
         </div>
       )}
       {lookupResults.length > 0 && (
         <div className="space-y-1">
-          <div className="text-[11px]" style={{ color: "#9C7A58" }}>Selecciona para pre-rellenar el formulario:</div>
+          <div className="text-[11px]" style={{ color: "var(--text-ter)" }}>Selecciona para pre-rellenar el formulario:</div>
           {lookupResults.map((r, i) => (
             <button
               key={i}
               onClick={() => onApplyResult(r)}
-              className="w-full text-left p-2 rounded-[8px] border border-border hover:border-[#C4793A] text-[12px] transition-colors"
+              className="w-full text-left p-2 rounded-[8px] border border-border hover:border-[var(--terra)] text-[12px] transition-colors"
             >
-              <div className="font-medium" style={{ color: "#2D1F0E" }}>{r.name}</div>
-              <div style={{ color: "#9C7A58" }}>{r.city}{r.country ? `, ${r.country}` : ""}</div>
-              {r.address && <div className="text-[11px] truncate" style={{ color: "#9C7A58" }}>{r.address}</div>}
+              <div className="font-medium" style={{ color: "var(--noche)" }}>{r.name}</div>
+              <div style={{ color: "var(--text-ter)" }}>{r.city}{r.country ? `, ${r.country}` : ""}</div>
+              {r.address && <div className="text-[11px] truncate" style={{ color: "var(--text-ter)" }}>{r.address}</div>}
             </button>
           ))}
         </div>
       )}
 
-      <div className="text-[11px] font-medium" style={{ color: "#9C7A58" }}>Datos del hotel</div>
+      <div className="text-[11px] font-medium" style={{ color: "var(--text-ter)" }}>Datos del hotel</div>
       <div className="grid grid-cols-2 gap-2">
         <Input placeholder="Nombre *" value={form.name} onChange={e => onFormChange({ ...form, name: e.target.value })} className="h-7 text-[12px]" />
         <Input placeholder="Ciudad *" value={form.city} onChange={e => onFormChange({ ...form, city: e.target.value })} className="h-7 text-[12px]" />
@@ -139,7 +139,7 @@ export function HotelInlineCreatePanel({
         <Button type="button" variant="ghost" size="sm" className="h-7 text-[12px]" onClick={onCancel}>Cancelar</Button>
         <Button
           type="button" size="sm" className="h-7 text-[12px]"
-          style={{ background: "#C4793A", color: "white" }}
+          style={{ background: "var(--terra)", color: "white" }}
           disabled={!form.name || !form.city || !form.country || creating}
           onClick={() => onCreate(dayNumber)}
         >

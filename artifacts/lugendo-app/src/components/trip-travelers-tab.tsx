@@ -21,21 +21,21 @@ import {
 import { Share2 } from "lucide-react";
 
 const statusStyle: Record<string, { bg: string; color: string; label: string }> = {
-  pending:  { bg: "#FFF3D6", color: "#C47A00", label: "Pendiente" },
-  accepted: { bg: "#E4F3EC", color: "#2E7D5A", label: "Aceptado" },
-  rejected: { bg: "#FDECEA", color: "#C0392B", label: "Rechazado" },
+  pending:  { bg: "var(--amber-light)", color: "var(--amber)", label: "Pendiente" },
+  accepted: { bg: "var(--green-light)", color: "var(--green)", label: "Aceptado" },
+  rejected: { bg: "var(--red-light)", color: "var(--red)", label: "Rechazado" },
 };
 
 const permStyle: Record<string, { bg: string; color: string; label: string }> = {
   read: { bg: "#E8F0FB", color: "#2B5BAD", label: "Solo ver" },
-  full: { bg: "#EDE9F7", color: "#3D2F6B", label: "Edición completa" },
+  full: { bg: "#EDE9F7", color: "var(--indigo)", label: "Edición completa" },
 };
 
 // "Miembro" = real co-traveler (classified programado/realizado like the owner);
 // "Invitado" = view-only inspiration access (always classified compartido) — task #141.
 const memberTypeStyle: Record<string, { bg: string; color: string; label: string }> = {
-  member: { bg: "#FAEEE4", color: "var(--terra)", label: "Miembro" },
-  guest:  { bg: "#F2EFEA", color: "#7A5C3A", label: "Invitado" },
+  member: { bg: "var(--terra-light)", color: "var(--terra)", label: "Miembro" },
+  guest:  { bg: "#F2EFEA", color: "var(--text-sec)", label: "Invitado" },
 };
 
 function InviteDialog({
@@ -82,14 +82,14 @@ function InviteDialog({
     <Dialog open={open} onOpenChange={v => !v && onClose()}>
       <DialogContent className="max-w-sm">
         <DialogHeader>
-          <DialogTitle className="font-serif flex items-center gap-2">
+          <DialogTitle className="font-display flex items-center gap-2">
             <UserPlus className="w-4 h-4" style={{ color: "var(--terra)" }} />
             Invitar viajero
           </DialogTitle>
         </DialogHeader>
         <div className="space-y-3 py-1">
           <div>
-            <label className="text-[12px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>
+            <label className="text-[15px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>
               Email del viajero
             </label>
             {/* Bug recurrente: el autocompletado/gestor de contraseñas del navegador reconoce el campo como "email" y captura el teclado. Mitigación validada (ver login.tsx): NO usar readOnly-hasta-foco (desbloquear en onFocus llega tarde en iOS Safari y en Chrome/Safari de escritorio provoca que el campo se "active y desactive" al escribir). En su lugar: campo no controlado (defaultValue, sin `value`) para que el autofill pueda escribir directamente en el DOM sin que un re-render lo borre, y se relee el valor real del DOM (emailRef) justo antes de enviar. */}
@@ -109,7 +109,7 @@ function InviteDialog({
             />
           </div>
           <div>
-            <label className="text-[12px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>
+            <label className="text-[15px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>
               Tipo de acceso
             </label>
             <Select value={memberType} onValueChange={v => handleMemberTypeChange(v as "member" | "guest")}>
@@ -121,14 +121,14 @@ function InviteDialog({
                 <SelectItem value="guest">Invitado — solo lo consulta</SelectItem>
               </SelectContent>
             </Select>
-            <p className="text-[11px] text-muted-foreground mt-1">
+            <p className="text-[13px] text-muted-foreground mt-1">
               {memberType === "member"
                 ? "Le aparecerá en \"Programados\"/\"Realizados\", como a ti."
                 : "Le aparecerá en \"Compartidos\" y solo puede ver el viaje."}
             </p>
           </div>
           <div>
-            <label className="text-[12px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>
+            <label className="text-[15px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>
               Nivel de acceso
             </label>
             <Select
@@ -212,8 +212,8 @@ export function TripTravelersTab({ tripId, isOwner, canEdit, ownerLabel }: TripT
   if (isLoading) {
     return (
       <div className="space-y-3">
-        <div className="h-16 bg-card border border-border rounded-[14px] animate-pulse" />
-        <div className="h-16 bg-card border border-border rounded-[14px] animate-pulse" />
+        <div className="h-16 bg-card rounded-[22px] animate-pulse" />
+        <div className="h-16 bg-card rounded-[22px] animate-pulse" />
       </div>
     );
   }
@@ -221,7 +221,7 @@ export function TripTravelersTab({ tripId, isOwner, canEdit, ownerLabel }: TripT
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <p className="text-[13px] font-medium" style={{ color: "var(--noche)" }}>
+        <p className="text-[15px] font-medium" style={{ color: "var(--noche)" }}>
           Viajeros con acceso
         </p>
         {canEdit && (
@@ -229,7 +229,7 @@ export function TripTravelersTab({ tripId, isOwner, canEdit, ownerLabel }: TripT
             size="sm"
             onClick={() => setInviteOpen(true)}
             style={{ background: "var(--terra)", color: "#fff" }}
-            className="h-8 gap-1.5 text-[12px]"
+            className="h-11 gap-1.5 text-[15px]"
           >
             <UserPlus className="w-3.5 h-3.5" />
             Invitar viajero
@@ -239,14 +239,14 @@ export function TripTravelersTab({ tripId, isOwner, canEdit, ownerLabel }: TripT
 
       <div className="space-y-2">
         {/* Owner row */}
-        <div className="p-4 rounded-[14px] border border-border bg-card flex items-center gap-3">
+        <div className="p-4 rounded-[22px] bg-card flex items-center gap-3">
           <Crown className="w-4 h-4 shrink-0" style={{ color: "var(--terra)" }} />
           <div className="min-w-0 flex-1">
-            <p className="text-[13px] font-medium truncate" style={{ color: "var(--noche)" }}>
+            <p className="text-[15px] font-medium truncate" style={{ color: "var(--noche)" }}>
               {isOwner ? "Tú" : (ownerLabel ?? "Propietario del viaje")}
             </p>
             <span
-              className="text-[11px] px-2 py-0.5 rounded-full font-medium inline-block mt-1"
+              className="text-[13px] px-2 py-0.5 rounded-full font-medium inline-block mt-1"
               style={{ background: "#EDE9F7", color: "var(--indigo)" }}
             >
               Propietario
@@ -257,7 +257,7 @@ export function TripTravelersTab({ tripId, isOwner, canEdit, ownerLabel }: TripT
         {/* Shares */}
         {(!shares || shares.length === 0) ? (
           canEdit ? (
-            <div className="bg-card border border-border rounded-[14px] p-6 text-center">
+            <div className="bg-card rounded-[22px] p-6 text-center">
               <Share2 className="w-7 h-7 mx-auto mb-2 text-muted-foreground" />
               <p className="text-sm text-muted-foreground mb-3">
                 No hay viajeros invitados aún
@@ -272,7 +272,7 @@ export function TripTravelersTab({ tripId, isOwner, canEdit, ownerLabel }: TripT
               </Button>
             </div>
           ) : (
-            <div className="bg-card border border-border rounded-[14px] p-6 text-center">
+            <div className="bg-card rounded-[22px] p-6 text-center">
               <Users className="w-7 h-7 mx-auto mb-2 text-muted-foreground" />
               <p className="text-sm text-muted-foreground">No hay otros viajeros invitados</p>
             </div>
@@ -283,30 +283,30 @@ export function TripTravelersTab({ tripId, isOwner, canEdit, ownerLabel }: TripT
             const pm = permStyle[s.permission] ?? permStyle.read;
             const mt = memberTypeStyle[s.memberType] ?? memberTypeStyle.guest;
             return (
-              <div key={s.id} className="p-4 rounded-[14px] border border-border bg-card space-y-2">
+              <div key={s.id} className="p-4 rounded-[22px] bg-card space-y-2">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
-                    <p className="text-[13px] font-medium truncate" style={{ color: "var(--noche)" }}>
+                    <p className="text-[15px] font-medium truncate" style={{ color: "var(--noche)" }}>
                       {s.sharedWithEmail}
                     </p>
                     <div className="flex items-center gap-2 mt-1 flex-wrap">
                       {/* Status badge */}
                       <span
-                        className="text-[11px] px-2 py-0.5 rounded-full font-medium"
+                        className="text-[13px] px-2 py-0.5 rounded-full font-medium"
                         style={{ background: st.bg, color: st.color }}
                       >
                         {st.label}
                       </span>
                       {/* Member-type badge — always visible */}
                       <span
-                        className="text-[11px] px-2 py-0.5 rounded-full font-medium"
+                        className="text-[13px] px-2 py-0.5 rounded-full font-medium"
                         style={{ background: mt.bg, color: mt.color }}
                       >
                         {mt.label}
                       </span>
                       {/* Permission badge — always visible */}
                       <span
-                        className="text-[11px] px-2 py-0.5 rounded-full font-medium"
+                        className="text-[13px] px-2 py-0.5 rounded-full font-medium"
                         style={{ background: pm.bg, color: pm.color }}
                       >
                         {pm.label}
@@ -333,7 +333,7 @@ export function TripTravelersTab({ tripId, isOwner, canEdit, ownerLabel }: TripT
                         onValueChange={v => handleMemberTypeChange(s.id, v as "member" | "guest")}
                         disabled={updateShare.isPending}
                       >
-                        <SelectTrigger className="h-7 text-[12px] border-0 bg-transparent px-1 focus:ring-0 shadow-none w-full">
+                        <SelectTrigger className="h-11 text-[15px] border-0 bg-transparent px-1 focus:ring-0 shadow-none w-full">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -349,7 +349,7 @@ export function TripTravelersTab({ tripId, isOwner, canEdit, ownerLabel }: TripT
                         onValueChange={v => handlePermissionChange(s.id, v as "read" | "full")}
                         disabled={updateShare.isPending || s.memberType === "guest"}
                       >
-                        <SelectTrigger className="h-7 text-[12px] border-0 bg-transparent px-1 focus:ring-0 shadow-none w-full">
+                        <SelectTrigger className="h-11 text-[15px] border-0 bg-transparent px-1 focus:ring-0 shadow-none w-full">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -420,15 +420,15 @@ function TripPhotoSharesSection({ tripId }: { tripId: number }) {
     <div className="pt-4 mt-4 border-t border-border/50 space-y-3">
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-[13px] font-medium" style={{ color: "var(--noche)" }}>Fotos para invitadas</p>
-          <p className="text-[12px] text-muted-foreground">Enlaces de solo lectura para compartir con contactos sin cuenta.</p>
+          <p className="text-[15px] font-medium" style={{ color: "var(--noche)" }}>Fotos para invitadas</p>
+          <p className="text-[15px] text-muted-foreground">Enlaces de solo lectura para compartir con contactos sin cuenta.</p>
         </div>
         <Button
           size="sm"
           variant="outline"
           onClick={handleCreate}
           disabled={createPhotoShare.isPending}
-          className="h-8 gap-1.5 text-[12px]"
+          className="h-11 gap-1.5 text-[15px]"
         >
           <Camera className="w-3.5 h-3.5" />
           Crear foto
@@ -441,7 +441,7 @@ function TripPhotoSharesSection({ tripId }: { tripId: number }) {
             <div key={s.id} className="p-3 rounded-[12px] border border-border bg-card flex items-center justify-between gap-2">
               <button
                 onClick={() => copyLink(s.shareCode)}
-                className="flex items-center gap-1.5 text-[12px] text-muted-foreground hover:text-foreground transition-colors min-w-0"
+                className="flex items-center gap-1.5 text-[15px] text-muted-foreground hover:text-foreground transition-colors min-w-0"
               >
                 {copied === s.shareCode
                   ? <><Check className="w-3.5 h-3.5 shrink-0" /> Enlace copiado</>

@@ -20,14 +20,14 @@ import { CountrySelect } from "@/components/country-select";
 import { EstadoBadge } from "@/components/estado-badge";
 
 const categoryMeta: Record<string, { label: string; bg: string; color: string; emoji: string }> = {
-  cultural:    { label: "Cultural",     bg: "#EAE6F5", color: "#3D2F6B", emoji: "🏛️" },
-  gastronomic: { label: "Gastronómica", bg: "#FFF3D6", color: "#C47A00", emoji: "🍽️" },
-  adventure:   { label: "Aventura",     bg: "#FDECEA", color: "#C0392B", emoji: "🧗" },
-  nature:      { label: "Naturaleza",   bg: "#E4F3EC", color: "#2E7D5A", emoji: "🌿" },
-  beach:       { label: "Playa",        bg: "#ECD5B8", color: "#7A5C3A", emoji: "🏖️" },
-  city:        { label: "Ciudad",       bg: "#ECD5B8", color: "#7A5C3A", emoji: "🏙️" },
-  excursion:   { label: "Excursión",    bg: "#FAEEE4", color: "#8B4420", emoji: "🚌" },
-  other:       { label: "Otros",        bg: "#E5D4BF", color: "#9C7A58", emoji: "⭐" },
+  cultural:    { label: "Cultural",     bg: "var(--indigo-light)", color: "var(--indigo)", emoji: "🏛️" },
+  gastronomic: { label: "Gastronómica", bg: "var(--amber-light)", color: "var(--amber)", emoji: "🍽️" },
+  adventure:   { label: "Aventura",     bg: "var(--red-light)", color: "var(--red)", emoji: "🧗" },
+  nature:      { label: "Naturaleza",   bg: "var(--green-light)", color: "var(--green)", emoji: "🌿" },
+  beach:       { label: "Playa",        bg: "var(--duna)", color: "var(--text-sec)", emoji: "🏖️" },
+  city:        { label: "Ciudad",       bg: "var(--duna)", color: "var(--text-sec)", emoji: "🏙️" },
+  excursion:   { label: "Excursión",    bg: "var(--terra-light)", color: "var(--ocre)", emoji: "🚌" },
+  other:       { label: "Otros",        bg: "var(--lg-border)", color: "var(--text-ter)", emoji: "⭐" },
 };
 
 function CategoryBadge({ category }: { category: string | null | undefined }) {
@@ -145,7 +145,7 @@ function ActivityForm({
             {/* ── Web search (creation only) ─────────────────────────────── */}
             {isNew && (
               <div className="rounded-[10px] border border-border p-3 space-y-2" style={{ background: "#F8F6FC" }}>
-                <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide" style={{ color: "#3D2F6B" }}>
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide" style={{ color: "var(--indigo)" }}>
                   <Globe className="w-3.5 h-3.5" /> Buscar en internet
                 </div>
                 <div className="flex gap-2">
@@ -160,7 +160,7 @@ function ActivityForm({
                     type="button"
                     size="sm"
                     className="h-8 gap-1.5 shrink-0"
-                    style={{ background: "#3D2F6B", color: "white" }}
+                    style={{ background: "var(--indigo)", color: "white" }}
                     disabled={lookupLoading || !lookupQ.trim()}
                     onClick={handleLookup}
                   >
@@ -179,10 +179,10 @@ function ActivityForm({
                         key={i}
                         type="button"
                         onClick={() => applyResult(r)}
-                        className="w-full text-left px-3 py-2 hover:bg-[#FAF2EB] transition-colors flex items-start justify-between gap-3 border-t border-border/40 first:border-t-0"
+                        className="w-full text-left px-3 py-2 hover:bg-[var(--arena)] transition-colors flex items-start justify-between gap-3 border-t border-border/40 first:border-t-0"
                       >
                         <div>
-                          <p className="text-[13px] font-medium" style={{ color: "#2D1F0E" }}>{r.name}</p>
+                          <p className="text-[13px] font-medium" style={{ color: "var(--noche)" }}>{r.name}</p>
                           {r.description && <p className="text-[11px] text-muted-foreground line-clamp-1 max-w-[280px]">{r.description}</p>}
                         </div>
                         <span className="text-[11px] text-muted-foreground shrink-0 mt-0.5">{r.city}{r.country ? `, ${r.country}` : ""}</span>
@@ -239,7 +239,7 @@ function ActivityForm({
                 <div className="flex items-center justify-between">
                   <FormLabel>Descripción (opcional)</FormLabel>
                   {descLoading && (
-                    <span className="flex items-center gap-1 text-[11px]" style={{ color: "#3D2F6B" }}>
+                    <span className="flex items-center gap-1 text-[11px]" style={{ color: "var(--indigo)" }}>
                       <Loader2 className="w-3 h-3 animate-spin" /> Generando…
                     </span>
                   )}
@@ -314,11 +314,11 @@ function ActivityForm({
                       onClick={() => field.onChange(!field.value)}
                       className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[12px] font-medium transition-colors border"
                       style={{
-                        background: field.value ? "#E4F3EC" : "#ECD5B8",
-                        color: field.value ? "#2E7D5A" : "#7A5C3A",
+                        background: field.value ? "var(--green-light)" : "var(--duna)",
+                        color: field.value ? "var(--green)" : "var(--text-sec)",
                         borderColor: field.value ? "#2E7D5A40" : "#7A5C3A40",
                       }}>
-                      <span className="w-2 h-2 rounded-full" style={{ background: field.value ? "#2E7D5A" : "#7A5C3A" }} />
+                      <span className="w-2 h-2 rounded-full" style={{ background: field.value ? "var(--green)" : "var(--text-sec)" }} />
                       {field.value ? "Activa" : "Inactiva"}
                     </button>
                     <span className="text-[11px] text-muted-foreground">
@@ -332,7 +332,7 @@ function ActivityForm({
             <DialogFooter className="pt-2">
               <Button type="button" variant="outline" onClick={onCancel}>Cancelar</Button>
               <Button type="submit" disabled={isPending}
-                style={{ background: "#C4793A", color: "#FAF2EB" }}>
+                style={{ background: "var(--terra)", color: "var(--arena)" }}>
                 {isPending ? "Guardando…" : "Guardar actividad"}
               </Button>
             </DialogFooter>
@@ -440,14 +440,14 @@ export default function Activities() {
     <div className="p-6 max-w-6xl space-y-5">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-medium" style={{ color: "#2D1F0E" }}>Actividades</h1>
+          <h1 className="text-xl font-medium" style={{ color: "var(--noche)" }}>Actividades</h1>
           <p className="text-sm text-muted-foreground mt-0.5">Catálogo de actividades y experiencias de la agencia</p>
         </div>
         <button onClick={() => setCreateOpen(true)}
           className="inline-flex items-center gap-2 px-4 py-2 rounded-[8px] text-[13px] font-medium transition-colors"
-          style={{ background: "#C4793A", color: "#FAF2EB" }}
-          onMouseOver={e => (e.currentTarget.style.background = "#8B4420")}
-          onMouseOut={e => (e.currentTarget.style.background = "#C4793A")}>
+          style={{ background: "var(--terra)", color: "var(--arena)" }}
+          onMouseOver={e => (e.currentTarget.style.background = "var(--ocre)")}
+          onMouseOut={e => (e.currentTarget.style.background = "var(--terra)")}>
           <Plus className="w-4 h-4" /> Nueva actividad
         </button>
       </div>
@@ -474,7 +474,7 @@ export default function Activities() {
           <div className="p-12 text-center">
             <div className="text-4xl mb-3">🗺️</div>
             <p className="text-sm text-muted-foreground mb-3">No hay actividades en el catálogo todavía</p>
-            <button onClick={() => setCreateOpen(true)} className="text-[13px] font-medium" style={{ color: "#C4793A" }}>
+            <button onClick={() => setCreateOpen(true)} className="text-[13px] font-medium" style={{ color: "var(--terra)" }}>
               Añade la primera actividad →
             </button>
           </div>
@@ -484,15 +484,15 @@ export default function Activities() {
               <tr>
                 {["Actividad", "Categoría", "Lugar", "Duración", "Precio/pax", "Grupo", "Estado", ""].map(h => (
                   <th key={h} className="text-left px-5 py-2.5 text-[11px] font-medium uppercase tracking-wider border-b border-border"
-                    style={{ color: "#9C7A58", background: "#FAF2EB" }}>{h}</th>
+                    style={{ color: "var(--text-ter)", background: "var(--arena)" }}>{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {activities.map((a: Activity) => (
-                <tr key={a.id} className="border-b border-border/60 hover:bg-[#ECD5B8]/20 transition-colors group">
+                <tr key={a.id} className="border-b border-border/60 hover:bg-[var(--duna)]/20 transition-colors group">
                   <td className="px-5 py-3">
-                    <span className="font-medium" style={{ color: "#2D1F0E" }}>{a.name}</span>
+                    <span className="font-medium" style={{ color: "var(--noche)" }}>{a.name}</span>
                     {a.description && (
                       <p className="text-[11px] text-muted-foreground mt-0.5 line-clamp-1 max-w-[200px]">
                         {a.description}

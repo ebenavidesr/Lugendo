@@ -80,7 +80,7 @@ function CompactDayRow({ mode, entityId, day, startDate, onClick }: {
     >
       <div className="flex flex-col items-center justify-center min-w-[48px] h-10 rounded-lg bg-muted/40 border border-border/50">
         <span className="text-[10px] font-semibold text-muted-foreground uppercase leading-none mb-0.5">Día</span>
-        <span className="text-[16px] font-bold leading-none" style={{ color: "#3D2F6B" }}>{day.dayNumber}</span>
+        <span className="text-[16px] font-bold leading-none" style={{ color: "var(--indigo)" }}>{day.dayNumber}</span>
       </div>
 
       <div className="flex-1 min-w-0">
@@ -173,7 +173,7 @@ function DayEditForm({ mode, entityId, day, allDays, onSave, onSavePhoto, onDele
         <div className="space-y-1">
           <label className="text-[11px] text-muted-foreground">Ciudad origen</label>
           <input
-            className="w-full h-7 px-2 text-[12px] border border-border rounded-[6px] outline-none focus:ring-1 focus:ring-[#3D2F6B]"
+            className="w-full h-7 px-2 text-[12px] border border-border rounded-[6px] outline-none focus:ring-1 focus:ring-[var(--indigo)]"
             placeholder="Madrid"
             value={cityFrom}
             onChange={e => setCityFrom(e.target.value)}
@@ -182,7 +182,7 @@ function DayEditForm({ mode, entityId, day, allDays, onSave, onSavePhoto, onDele
         <div className="space-y-1">
           <label className="text-[11px] text-muted-foreground">Ciudad destino</label>
           <input
-            className="w-full h-7 px-2 text-[12px] border border-border rounded-[6px] outline-none focus:ring-1 focus:ring-[#3D2F6B]"
+            className="w-full h-7 px-2 text-[12px] border border-border rounded-[6px] outline-none focus:ring-1 focus:ring-[var(--indigo)]"
             placeholder="Tokio"
             value={cityTo}
             onChange={e => setCityTo(e.target.value)}
@@ -193,7 +193,7 @@ function DayEditForm({ mode, entityId, day, allDays, onSave, onSavePhoto, onDele
         <div className="space-y-1">
           <label className="text-[11px] text-muted-foreground">País origen</label>
           <select
-            className="w-full h-7 px-2 text-[12px] border border-border rounded-[6px] outline-none focus:ring-1 focus:ring-[#3D2F6B] bg-white"
+            className="w-full h-7 px-2 text-[12px] border border-border rounded-[6px] outline-none focus:ring-1 focus:ring-[var(--indigo)] bg-white"
             value={cityFromCountry}
             onChange={e => setCityFromCountry(e.target.value)}
           >
@@ -206,7 +206,7 @@ function DayEditForm({ mode, entityId, day, allDays, onSave, onSavePhoto, onDele
         <div className="space-y-1">
           <label className="text-[11px] text-muted-foreground">País destino</label>
           <select
-            className="w-full h-7 px-2 text-[12px] border border-border rounded-[6px] outline-none focus:ring-1 focus:ring-[#3D2F6B] bg-white"
+            className="w-full h-7 px-2 text-[12px] border border-border rounded-[6px] outline-none focus:ring-1 focus:ring-[var(--indigo)] bg-white"
             value={cityToCountry}
             onChange={e => setCityToCountry(e.target.value)}
           >
@@ -220,7 +220,7 @@ function DayEditForm({ mode, entityId, day, allDays, onSave, onSavePhoto, onDele
       <div className="space-y-1">
         <label className="text-[11px] text-muted-foreground">Transporte</label>
         <select
-          className="w-full h-7 px-2 text-[12px] border border-border rounded-[6px] outline-none focus:ring-1 focus:ring-[#3D2F6B] bg-white"
+          className="w-full h-7 px-2 text-[12px] border border-border rounded-[6px] outline-none focus:ring-1 focus:ring-[var(--indigo)] bg-white"
           value={transport}
           onChange={e => setTransport(e.target.value)}
         >
@@ -233,7 +233,7 @@ function DayEditForm({ mode, entityId, day, allDays, onSave, onSavePhoto, onDele
       <div className="space-y-1">
         <label className="text-[11px] text-muted-foreground">Descripción</label>
         <textarea
-          className="w-full px-2 py-1.5 text-[12px] border border-border rounded-[6px] outline-none focus:ring-1 focus:ring-[#3D2F6B] resize-none"
+          className="w-full px-2 py-1.5 text-[12px] border border-border rounded-[6px] outline-none focus:ring-1 focus:ring-[var(--indigo)] resize-none"
           rows={2}
           placeholder="Notas sobre este día…"
           value={description}
@@ -248,7 +248,7 @@ function DayEditForm({ mode, entityId, day, allDays, onSave, onSavePhoto, onDele
           onClick={handleSave}
           disabled={saving}
           className="inline-flex items-center gap-1.5 h-7 px-3 rounded-[6px] text-[12px] font-medium disabled:opacity-50"
-          style={{ background: "#3D2F6B", color: "#FAF2EB" }}
+          style={{ background: "var(--indigo)", color: "var(--arena)" }}
         >
           {saving ? <Loader2 className="w-3 h-3 animate-spin" /> : null}
           {saving ? "Guardando…" : "Guardar"}
@@ -370,7 +370,7 @@ export function DayListPanel({ mode, entityId, days, isLoading, startDate, heade
   return (
     <div className="space-y-3">
       <div className="bg-card border border-border rounded-[14px] shadow-sm px-5 py-3.5 flex items-center justify-between flex-wrap gap-2">
-        <span className="text-[13px] font-medium" style={{ color: "#2D1F0E" }}>{headerLabel}</span>
+        <span className="text-[13px] font-medium" style={{ color: "var(--noche)" }}>{headerLabel}</span>
         <div className="flex items-center gap-3 flex-wrap">
           <ToggleGroup
             type="single"
@@ -394,7 +394,7 @@ export function DayListPanel({ mode, entityId, days, isLoading, startDate, heade
             onClick={handleAddDay}
             disabled={addingDay}
             className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-full transition-colors"
-            style={{ background: "#EAE6F5", color: "#3D2F6B" }}
+            style={{ background: "var(--indigo-light)", color: "var(--indigo)" }}
           >
             {addingDay ? <Loader2 className="w-3 h-3 animate-spin" /> : <Plus className="w-3 h-3" />}
             Añadir día
@@ -461,7 +461,7 @@ export function DayListPanel({ mode, entityId, days, isLoading, startDate, heade
                           {(day.cityTo ?? day.cityFrom) && `· ${day.cityTo ?? day.cityFrom}`}
                         </span>
                       </div>
-                      <p className="text-[14px] font-medium mt-1" style={{ color: "#2D1F0E" }}>{dayTitle(day)}</p>
+                      <p className="text-[14px] font-medium mt-1" style={{ color: "var(--noche)" }}>{dayTitle(day)}</p>
                       <div className="flex items-center gap-3 mt-0.5 flex-wrap">
                         {day.transport && (
                           <span className="text-[12px] text-muted-foreground">
@@ -518,7 +518,7 @@ export function DayListPanel({ mode, entityId, days, isLoading, startDate, heade
                           setEditingDayId(isEditingThisDay ? null : day.id);
                           if (!isExpanded) toggleDay(day.id);
                         }}
-                        className="p-1.5 rounded-[6px] text-muted-foreground hover:text-[#3D2F6B] hover:bg-[#EAE6F5] transition-colors"
+                        className="p-1.5 rounded-[6px] text-muted-foreground hover:text-[var(--indigo)] hover:bg-[var(--indigo-light)] transition-colors"
                         title="Editar día"
                       >
                         <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

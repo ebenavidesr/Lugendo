@@ -179,7 +179,7 @@ export function TravelerAvatarEditor({ avatarUrl, name, initials, avatarColor }:
             onClick={handleRemove}
             disabled={removing}
             className="p-1.5 rounded-full transition-colors disabled:opacity-50"
-            style={{ background: "rgba(45,31,14,0.85)", color: "#FAF2EB" }}
+            style={{ background: "rgba(45,31,14,0.85)", color: "var(--arena)" }}
             title="Quitar foto"
           >
             {removing ? <Loader2 className="w-3 h-3 animate-spin" /> : <Trash2 className="w-3 h-3" />}
@@ -188,7 +188,7 @@ export function TravelerAvatarEditor({ avatarUrl, name, initials, avatarColor }:
         <button
           onClick={() => setDialogOpen(true)}
           className="p-1.5 rounded-full transition-colors"
-          style={{ background: "rgba(45,31,14,0.85)", color: "#FAF2EB" }}
+          style={{ background: "rgba(45,31,14,0.85)", color: "var(--arena)" }}
           title={avatarUrl ? "Cambiar foto" : "Añadir foto"}
         >
           <Camera className="w-3 h-3" />

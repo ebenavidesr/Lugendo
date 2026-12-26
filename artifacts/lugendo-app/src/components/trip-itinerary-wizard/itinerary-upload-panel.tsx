@@ -15,9 +15,9 @@ export function ItineraryModePicker({ mode, onChange }: { mode: NewItineraryMode
           key={m}
           onClick={() => onChange(m)}
           className="p-4 rounded-[12px] border-2 text-left transition-all"
-          style={{ borderColor: mode === m ? "#C4793A" : "#E5D4BF", background: mode === m ? "#FAEEE4" : "white" }}
+          style={{ borderColor: mode === m ? "var(--terra)" : "var(--lg-border)", background: mode === m ? "var(--terra-light)" : "white" }}
         >
-          <div className="text-[13px] font-medium mb-0.5" style={{ color: "#2D1F0E" }}>
+          <div className="text-[13px] font-medium mb-0.5" style={{ color: "var(--noche)" }}>
             {m === "scratch" ? "Desde cero" : "Subir archivo"}
           </div>
           <div className="text-[11px] text-muted-foreground">
@@ -62,13 +62,13 @@ export function ItineraryUploadPanel({
       <input ref={fileInputRef} type="file" accept=".pdf,.txt,.doc,.docx,.md,.xlsx" className="hidden" onChange={onFileChange} />
 
       {!pdfFile && (
-        <div className="flex gap-1 p-1 rounded-[10px] w-fit" style={{ background: "#ECD5B8" }}>
+        <div className="flex gap-1 p-1 rounded-[10px] w-fit" style={{ background: "var(--duna)" }}>
           {(["upload", "paste"] as const).map(m => (
             <button
               key={m}
               onClick={() => setMode(m)}
               className="px-3 py-1.5 rounded-[7px] text-[12px] font-medium transition-colors"
-              style={{ background: mode === m ? "white" : "transparent", color: mode === m ? "#2D1F0E" : "#7A5C3A" }}
+              style={{ background: mode === m ? "white" : "transparent", color: mode === m ? "var(--noche)" : "var(--text-sec)" }}
             >
               {m === "upload" ? "Subir archivo" : "Pegar texto"}
             </button>
@@ -79,11 +79,11 @@ export function ItineraryUploadPanel({
       {!pdfFile && mode === "upload" && (
         <button
           onClick={() => fileInputRef.current?.click()}
-          className="w-full p-8 rounded-[12px] border-2 border-dashed text-center transition-all hover:bg-[#FAF2EB]"
-          style={{ borderColor: "#E5D4BF" }}
+          className="w-full p-8 rounded-[12px] border-2 border-dashed text-center transition-all hover:bg-[var(--arena)]"
+          style={{ borderColor: "var(--lg-border)" }}
         >
           <Upload className="w-8 h-8 mx-auto mb-2 text-muted-foreground" />
-          <div className="text-[13px] font-medium mb-0.5" style={{ color: "#2D1F0E" }}>Haz clic para subir un archivo</div>
+          <div className="text-[13px] font-medium mb-0.5" style={{ color: "var(--noche)" }}>Haz clic para subir un archivo</div>
           <div className="text-[11px] text-muted-foreground">PDF, Word, Excel o texto — máx. 10 MB</div>
         </button>
       )}
@@ -101,7 +101,7 @@ export function ItineraryUploadPanel({
             onClick={usePastedText}
             disabled={!pastedText.trim()}
             className="w-full py-2.5 rounded-[8px] text-[13px] font-medium transition-colors disabled:opacity-40"
-            style={{ background: "#C4793A", color: "#FAF2EB" }}
+            style={{ background: "var(--terra)", color: "var(--arena)" }}
           >
             Usar este texto
           </button>
@@ -109,12 +109,12 @@ export function ItineraryUploadPanel({
       )}
 
       {pdfFile && (
-        <div className="p-4 rounded-[12px] border border-border flex items-center gap-3" style={{ background: "#FAF2EB" }}>
-          <div className="w-9 h-9 rounded-[8px] flex items-center justify-center flex-shrink-0" style={{ background: "#FDECEA" }}>
-            <FileText className="w-4 h-4" style={{ color: "#C0392B" }} />
+        <div className="p-4 rounded-[12px] border border-border flex items-center gap-3" style={{ background: "var(--arena)" }}>
+          <div className="w-9 h-9 rounded-[8px] flex items-center justify-center flex-shrink-0" style={{ background: "var(--red-light)" }}>
+            <FileText className="w-4 h-4" style={{ color: "var(--red)" }} />
           </div>
           <div className="flex-1 min-w-0">
-            <div className="text-[13px] font-medium truncate" style={{ color: "#2D1F0E" }}>{pdfFile.name}</div>
+            <div className="text-[13px] font-medium truncate" style={{ color: "var(--noche)" }}>{pdfFile.name}</div>
             <div className="text-[11px] text-muted-foreground">{(pdfFile.size / 1024).toFixed(0)} KB</div>
           </div>
           <button onClick={() => { setPastedText(""); onClearFile(); }}>
@@ -128,19 +128,19 @@ export function ItineraryUploadPanel({
           onClick={onParse}
           disabled={isParsing}
           className="w-full py-2.5 rounded-[8px] text-[13px] font-medium transition-colors"
-          style={{ background: "#C4793A", color: "#FAF2EB", opacity: isParsing ? 0.7 : 1 }}
+          style={{ background: "var(--terra)", color: "var(--arena)", opacity: isParsing ? 0.7 : 1 }}
         >
           {isParsing ? "Analizando con IA…" : "Analizar con IA"}
         </button>
       )}
 
       {parsedItinerary && (
-        <div className="p-4 rounded-[12px] border border-border" style={{ background: "#E4F3EC" }}>
+        <div className="p-4 rounded-[12px] border border-border" style={{ background: "var(--green-light)" }}>
           <div className="flex items-center gap-2 mb-2">
-            <Check className="w-4 h-4" style={{ color: "#2E7D5A" }} />
-            <span className="text-[13px] font-medium" style={{ color: "#2E7D5A" }}>Estructura extraída</span>
+            <Check className="w-4 h-4" style={{ color: "var(--green)" }} />
+            <span className="text-[13px] font-medium" style={{ color: "var(--green)" }}>Estructura extraída</span>
           </div>
-          <div className="text-[12px]" style={{ color: "#2D1F0E" }}>
+          <div className="text-[12px]" style={{ color: "var(--noche)" }}>
             <strong>{parsedItinerary.name}</strong> · {parsedItinerary.numDays} días
             {parsedItinerary.countries?.length ? ` · ${parsedItinerary.countries.join(", ")}` : ""}
           </div>

@@ -72,21 +72,21 @@ function Stepper({ step }: { step: Step }) {
               <div
                 className="w-7 h-7 rounded-full flex items-center justify-center text-[12px] font-medium flex-shrink-0"
                 style={{
-                  background: done ? "#C4793A" : active ? "#3D2F6B" : "#ECD5B8",
-                  color: done || active ? "white" : "#9C7A58",
+                  background: done ? "var(--terra)" : active ? "var(--indigo)" : "var(--duna)",
+                  color: done || active ? "white" : "var(--text-ter)",
                 }}>
                 {done ? <Check className="w-3.5 h-3.5" /> : num}
               </div>
               <div
                 className="text-[10px] mt-1 text-center whitespace-nowrap"
-                style={{ color: active ? "#2D1F0E" : "#9C7A58", fontWeight: active ? 500 : 400 }}>
+                style={{ color: active ? "var(--noche)" : "var(--text-ter)", fontWeight: active ? 500 : 400 }}>
                 {label}
               </div>
             </div>
             {i < STEP_LABELS.length - 1 && (
               <div
                 className="flex-1 h-[2px] mt-3.5 mx-1"
-                style={{ background: done ? "#C4793A" : "#ECD5B8" }}
+                style={{ background: done ? "var(--terra)" : "var(--duna)" }}
               />
             )}
           </div>
@@ -459,28 +459,28 @@ export default function ItineraryWizard() {
         return (
           <div className="space-y-4">
             <div>
-              <h2 className="text-[17px] font-medium mb-1" style={{ color: "#2D1F0E" }}>¿Cómo quieres crear el itinerario?</h2>
+              <h2 className="text-[17px] font-medium mb-1" style={{ color: "var(--noche)" }}>¿Cómo quieres crear el itinerario?</h2>
               <p className="text-[13px] text-muted-foreground">Rellena los datos manualmente o extráelos desde un archivo.</p>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <button
                 onClick={() => set({ mode: "scratch" })}
                 className="p-5 rounded-[14px] border-2 text-left transition-all hover:shadow-md"
-                style={{ borderColor: data.mode === "scratch" ? "#3D2F6B" : "#E5D4BF", background: data.mode === "scratch" ? "#EAE6F5" : "white" }}>
-                <div className="w-10 h-10 rounded-[10px] flex items-center justify-center mb-3" style={{ background: "#EAE6F5" }}>
-                  <FileText className="w-5 h-5" style={{ color: "#3D2F6B" }} />
+                style={{ borderColor: data.mode === "scratch" ? "var(--indigo)" : "var(--lg-border)", background: data.mode === "scratch" ? "var(--indigo-light)" : "white" }}>
+                <div className="w-10 h-10 rounded-[10px] flex items-center justify-center mb-3" style={{ background: "var(--indigo-light)" }}>
+                  <FileText className="w-5 h-5" style={{ color: "var(--indigo)" }} />
                 </div>
-                <div className="text-[14px] font-medium mb-1" style={{ color: "#2D1F0E" }}>Desde cero</div>
+                <div className="text-[14px] font-medium mb-1" style={{ color: "var(--noche)" }}>Desde cero</div>
                 <div className="text-[12px] text-muted-foreground">Rellena los campos manualmente y define los días a tu ritmo.</div>
               </button>
               <button
                 onClick={() => set({ mode: "pdf" })}
                 className="p-5 rounded-[14px] border-2 text-left transition-all hover:shadow-md"
-                style={{ borderColor: data.mode === "pdf" ? "#C4793A" : "#E5D4BF", background: data.mode === "pdf" ? "#FAEEE4" : "white" }}>
-                <div className="w-10 h-10 rounded-[10px] flex items-center justify-center mb-3" style={{ background: "#FAEEE4" }}>
-                  <Upload className="w-5 h-5" style={{ color: "#C4793A" }} />
+                style={{ borderColor: data.mode === "pdf" ? "var(--terra)" : "var(--lg-border)", background: data.mode === "pdf" ? "var(--terra-light)" : "white" }}>
+                <div className="w-10 h-10 rounded-[10px] flex items-center justify-center mb-3" style={{ background: "var(--terra-light)" }}>
+                  <Upload className="w-5 h-5" style={{ color: "var(--terra)" }} />
                 </div>
-                <div className="text-[14px] font-medium mb-1" style={{ color: "#2D1F0E" }}>Desde archivo</div>
+                <div className="text-[14px] font-medium mb-1" style={{ color: "var(--noche)" }}>Desde archivo</div>
                 <div className="text-[12px] text-muted-foreground">PDF, Word, Excel o texto — la IA extrae automáticamente nombre, días y ciudades.</div>
               </button>
             </div>
@@ -492,7 +492,7 @@ export default function ItineraryWizard() {
         return (
           <div className="space-y-4">
             <div>
-              <h2 className="text-[17px] font-medium mb-1" style={{ color: "#2D1F0E" }}>
+              <h2 className="text-[17px] font-medium mb-1" style={{ color: "var(--noche)" }}>
                 {data.mode === "pdf" ? "Subir archivo" : "Datos del itinerario"}
               </h2>
               <p className="text-[13px] text-muted-foreground">
@@ -509,19 +509,19 @@ export default function ItineraryWizard() {
                 {!pdfFile ? (
                   <button
                     onClick={() => fileInputRef.current?.click()}
-                    className="w-full p-8 rounded-[12px] border-2 border-dashed text-center transition-all hover:bg-[#FAF2EB]"
-                    style={{ borderColor: "#E5D4BF" }}>
+                    className="w-full p-8 rounded-[12px] border-2 border-dashed text-center transition-all hover:bg-[var(--arena)]"
+                    style={{ borderColor: "var(--lg-border)" }}>
                     <Upload className="w-8 h-8 mx-auto mb-2 text-muted-foreground" />
-                    <div className="text-[13px] font-medium mb-0.5" style={{ color: "#2D1F0E" }}>Haz clic para subir un archivo</div>
+                    <div className="text-[13px] font-medium mb-0.5" style={{ color: "var(--noche)" }}>Haz clic para subir un archivo</div>
                     <div className="text-[11px] text-muted-foreground">PDF, Word, Excel o texto — máx. 10 MB</div>
                   </button>
                 ) : (
-                  <div className="p-4 rounded-[12px] border border-border flex items-center gap-3" style={{ background: "#FAF2EB" }}>
-                    <div className="w-9 h-9 rounded-[8px] flex items-center justify-center flex-shrink-0" style={{ background: "#FDECEA" }}>
-                      <FileText className="w-4 h-4" style={{ color: "#C0392B" }} />
+                  <div className="p-4 rounded-[12px] border border-border flex items-center gap-3" style={{ background: "var(--arena)" }}>
+                    <div className="w-9 h-9 rounded-[8px] flex items-center justify-center flex-shrink-0" style={{ background: "var(--red-light)" }}>
+                      <FileText className="w-4 h-4" style={{ color: "var(--red)" }} />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="text-[13px] font-medium truncate" style={{ color: "#2D1F0E" }}>{pdfFile.name}</div>
+                      <div className="text-[13px] font-medium truncate" style={{ color: "var(--noche)" }}>{pdfFile.name}</div>
                       <div className="text-[11px] text-muted-foreground">{(pdfFile.size / 1024).toFixed(0)} KB</div>
                     </div>
                     <button onClick={() => { setPdfFile(null); set({ parsedItinerary: null }); if (fileInputRef.current) fileInputRef.current.value = ""; }}>
@@ -535,19 +535,19 @@ export default function ItineraryWizard() {
                     onClick={handleParsePdf}
                     disabled={isParsing}
                     className="w-full py-2.5 rounded-[8px] text-[13px] font-medium transition-colors flex items-center justify-center gap-2"
-                    style={{ background: "#C4793A", color: "#FAF2EB", opacity: isParsing ? 0.7 : 1 }}>
+                    style={{ background: "var(--terra)", color: "var(--arena)", opacity: isParsing ? 0.7 : 1 }}>
                     {isParsing && <Loader2 className="w-4 h-4 animate-spin" />}
                     {isParsing ? "Analizando con IA…" : "Analizar con IA"}
                   </button>
                 )}
 
                 {data.parsedItinerary && (
-                  <div className="p-4 rounded-[12px] border border-border" style={{ background: "#E4F3EC" }}>
+                  <div className="p-4 rounded-[12px] border border-border" style={{ background: "var(--green-light)" }}>
                     <div className="flex items-center gap-2 mb-2">
-                      <Check className="w-4 h-4" style={{ color: "#2E7D5A" }} />
-                      <span className="text-[13px] font-medium" style={{ color: "#2E7D5A" }}>Estructura extraída</span>
+                      <Check className="w-4 h-4" style={{ color: "var(--green)" }} />
+                      <span className="text-[13px] font-medium" style={{ color: "var(--green)" }}>Estructura extraída</span>
                     </div>
-                    <div className="text-[12px]" style={{ color: "#2D1F0E" }}>
+                    <div className="text-[12px]" style={{ color: "var(--noche)" }}>
                       <strong>{data.parsedItinerary.name}</strong> · {data.parsedItinerary.numDays} días
                       {data.parsedItinerary.countries?.length ? ` · ${data.parsedItinerary.countries.join(", ")}` : ""}
                     </div>
@@ -556,7 +556,7 @@ export default function ItineraryWizard() {
                         {data.parsedItinerary.days.map(d => (
                           <div key={d.dayNumber} className="text-[11px] min-w-0">
                             <div className="flex items-baseline gap-2 min-w-0">
-                              <span className="shrink-0 font-medium w-10" style={{ color: "#2E7D5A" }}>Día {d.dayNumber}</span>
+                              <span className="shrink-0 font-medium w-10" style={{ color: "var(--green)" }}>Día {d.dayNumber}</span>
                               <span className="text-muted-foreground truncate min-w-0">
                                 {d.title ?? [d.cityFrom, d.cityTo].filter(Boolean).join(" → ")}
                                 {d.meals ? ` · 🍽 ${d.meals}` : ""}
@@ -565,24 +565,24 @@ export default function ItineraryWizard() {
                             {(d.hotel || (d.parsedActivities?.length ?? 0) > 0 || (d.dayNotes?.length ?? 0) > 0) && (
                               <div className="pl-12 flex flex-wrap items-center gap-1 mt-0.5">
                                 {d.hotel && (
-                                  <span className="px-1.5 py-0.5 rounded-[5px] text-[10px]" style={{ background: "#FAEEE4", color: "#8B4420" }}>
+                                  <span className="px-1.5 py-0.5 rounded-[5px] text-[10px]" style={{ background: "var(--terra-light)", color: "var(--ocre)" }}>
                                     🏨 {d.hotel.name}
                                     {d.hotel.guaranteed === false ? " (o similar)" : ""}
                                     {d.hotel.alternatives?.length ? ` +${d.hotel.alternatives.length} alt.` : ""}
                                   </span>
                                 )}
                                 {d.hotel?.reviewManually && (
-                                  <span className="px-1.5 py-0.5 rounded-[5px] text-[10px] font-medium" style={{ background: "#FDECEA", color: "#C0392B" }}>
+                                  <span className="px-1.5 py-0.5 rounded-[5px] text-[10px] font-medium" style={{ background: "var(--red-light)", color: "var(--red)" }}>
                                     ⚠ Revisar hotel
                                   </span>
                                 )}
                                 {(d.parsedActivities?.length ?? 0) > 0 && (
-                                  <span className="px-1.5 py-0.5 rounded-[5px] text-[10px]" style={{ background: "#EDE9F8", color: "#3D2F6B" }}>
+                                  <span className="px-1.5 py-0.5 rounded-[5px] text-[10px]" style={{ background: "#EDE9F8", color: "var(--indigo)" }}>
                                     ⚡ {d.parsedActivities!.length} actividad{d.parsedActivities!.length > 1 ? "es" : ""}
                                   </span>
                                 )}
                                 {(d.dayNotes?.length ?? 0) > 0 && (
-                                  <span className="px-1.5 py-0.5 rounded-[5px] text-[10px]" style={{ background: "#FFF3E0", color: "#8B4420" }}>
+                                  <span className="px-1.5 py-0.5 rounded-[5px] text-[10px]" style={{ background: "#FFF3E0", color: "var(--ocre)" }}>
                                     📌 {d.dayNotes!.length} nota{d.dayNotes!.length > 1 ? "s" : ""}
                                   </span>
                                 )}
@@ -595,17 +595,17 @@ export default function ItineraryWizard() {
                     {((data.parsedItinerary.tripNotes?.length ?? 0) > 0 || (data.parsedItinerary.recommendations?.length ?? 0) > 0 || (data.parsedItinerary.checklist?.length ?? 0) > 0) && (
                       <div className="mt-2 pt-2 border-t border-[#B2D9C3] flex flex-wrap gap-1.5 text-[10px]">
                         {(data.parsedItinerary.tripNotes?.length ?? 0) > 0 && (
-                          <span className="px-1.5 py-0.5 rounded-[5px]" style={{ background: "#FFF3E0", color: "#8B4420" }}>
+                          <span className="px-1.5 py-0.5 rounded-[5px]" style={{ background: "#FFF3E0", color: "var(--ocre)" }}>
                             📌 {data.parsedItinerary.tripNotes!.length} nota{data.parsedItinerary.tripNotes!.length > 1 ? "s" : ""} del viaje
                           </span>
                         )}
                         {(data.parsedItinerary.recommendations?.length ?? 0) > 0 && (
-                          <span className="px-1.5 py-0.5 rounded-[5px]" style={{ background: "#E4F3EC", color: "#2E7D5A" }}>
+                          <span className="px-1.5 py-0.5 rounded-[5px]" style={{ background: "var(--green-light)", color: "var(--green)" }}>
                             💡 {data.parsedItinerary.recommendations!.length} recomendacion{data.parsedItinerary.recommendations!.length > 1 ? "es" : ""}
                           </span>
                         )}
                         {(data.parsedItinerary.checklist?.length ?? 0) > 0 && (
-                          <span className="px-1.5 py-0.5 rounded-[5px]" style={{ background: "#EDE9F8", color: "#3D2F6B" }}>
+                          <span className="px-1.5 py-0.5 rounded-[5px]" style={{ background: "#EDE9F8", color: "var(--indigo)" }}>
                             ✓ {data.parsedItinerary.checklist!.length} ítem{data.parsedItinerary.checklist!.length > 1 ? "s" : ""} de checklist
                           </span>
                         )}
@@ -620,13 +620,13 @@ export default function ItineraryWizard() {
             {(data.mode === "scratch" || data.parsedItinerary) && (
               <div className={`space-y-3 ${data.mode === "pdf" ? "pt-3 border-t border-border" : ""}`}>
                 {data.mode === "pdf" && (
-                  <div className="text-[11px] font-medium uppercase tracking-wide" style={{ color: "#9C7A58" }}>
+                  <div className="text-[11px] font-medium uppercase tracking-wide" style={{ color: "var(--text-ter)" }}>
                     Revisa y ajusta los datos extraídos
                   </div>
                 )}
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-[12px] font-medium block mb-1" style={{ color: "#2D1F0E" }}>Nombre del itinerario *</label>
+                    <label className="text-[12px] font-medium block mb-1" style={{ color: "var(--noche)" }}>Nombre del itinerario *</label>
                     <Input
                       placeholder="Marruecos Imperial"
                       value={data.name}
@@ -634,7 +634,7 @@ export default function ItineraryWizard() {
                     />
                   </div>
                   <div>
-                    <label className="text-[12px] font-medium block mb-1" style={{ color: "#2D1F0E" }}>Número de días *</label>
+                    <label className="text-[12px] font-medium block mb-1" style={{ color: "var(--noche)" }}>Número de días *</label>
                     <Input
                       type="number"
                       placeholder="8"
@@ -645,11 +645,11 @@ export default function ItineraryWizard() {
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-[12px] font-medium block mb-1" style={{ color: "#2D1F0E" }}>Países (separados por coma)</label>
+                    <label className="text-[12px] font-medium block mb-1" style={{ color: "var(--noche)" }}>Países (separados por coma)</label>
                     <Input placeholder="Marruecos, España" value={data.countries} onChange={e => set({ countries: e.target.value })} />
                   </div>
                   <div>
-                    <label className="text-[12px] font-medium block mb-1" style={{ color: "#2D1F0E" }}>Dificultad</label>
+                    <label className="text-[12px] font-medium block mb-1" style={{ color: "var(--noche)" }}>Dificultad</label>
                     <Select value={data.difficulty || "none"} onValueChange={v => set({ difficulty: v })}>
                       <SelectTrigger><SelectValue placeholder="Seleccionar" /></SelectTrigger>
                       <SelectContent>
@@ -663,9 +663,9 @@ export default function ItineraryWizard() {
                 </div>
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <label className="text-[12px] font-medium" style={{ color: "#2D1F0E" }}>Descripción</label>
+                    <label className="text-[12px] font-medium" style={{ color: "var(--noche)" }}>Descripción</label>
                     {descLoading && (
-                      <span className="flex items-center gap-1 text-[11px]" style={{ color: "#3D2F6B" }}>
+                      <span className="flex items-center gap-1 text-[11px]" style={{ color: "var(--indigo)" }}>
                         <Loader2 className="w-3 h-3 animate-spin" /> Generando…
                       </span>
                     )}
@@ -679,12 +679,12 @@ export default function ItineraryWizard() {
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-[12px] font-medium block mb-1" style={{ color: "#2D1F0E" }}>Meses recomendados</label>
+                    <label className="text-[12px] font-medium block mb-1" style={{ color: "var(--noche)" }}>Meses recomendados</label>
                     <Input placeholder="Marzo, Abril, Octubre" value={data.recommendedMonths}
                       onChange={e => set({ recommendedMonths: e.target.value })} />
                   </div>
                   <div>
-                    <label className="text-[12px] font-medium block mb-1" style={{ color: "#2D1F0E" }}>Rango de precio</label>
+                    <label className="text-[12px] font-medium block mb-1" style={{ color: "var(--noche)" }}>Rango de precio</label>
                     <Select value={data.priceRange || "none"} onValueChange={v => set({ priceRange: v === "none" ? "" : v })}>
                       <SelectTrigger><SelectValue placeholder="Seleccionar" /></SelectTrigger>
                       <SelectContent>
@@ -698,7 +698,7 @@ export default function ItineraryWizard() {
                   </div>
                 </div>
                 <div>
-                  <label className="text-[12px] font-medium block mb-1" style={{ color: "#2D1F0E" }}>Etiquetas (separadas por coma)</label>
+                  <label className="text-[12px] font-medium block mb-1" style={{ color: "var(--noche)" }}>Etiquetas (separadas por coma)</label>
                   <Input placeholder="cultural, gastronomía, familia" value={data.tags}
                     onChange={e => set({ tags: e.target.value })} />
                 </div>
@@ -712,14 +712,14 @@ export default function ItineraryWizard() {
         return (
           <div className="space-y-3">
             <div>
-              <h2 className="text-[17px] font-medium mb-1" style={{ color: "#2D1F0E" }}>Hoteles y actividades por día</h2>
+              <h2 className="text-[17px] font-medium mb-1" style={{ color: "var(--noche)" }}>Hoteles y actividades por día</h2>
               <p className="text-[13px] text-muted-foreground">Opcional — puedes completarlo después desde el detalle del itinerario.</p>
             </div>
 
             {days.length === 0 ? (
-              <div className="p-6 rounded-[12px] border border-border text-center" style={{ background: "#FAF2EB" }}>
+              <div className="p-6 rounded-[12px] border border-border text-center" style={{ background: "var(--arena)" }}>
                 <Hotel className="w-8 h-8 mx-auto mb-2 text-muted-foreground" />
-                <div className="text-[13px] font-medium mb-1" style={{ color: "#2D1F0E" }}>Sin días definidos</div>
+                <div className="text-[13px] font-medium mb-1" style={{ color: "var(--noche)" }}>Sin días definidos</div>
                 <div className="text-[12px] text-muted-foreground">Vuelve al paso anterior y especifica el número de días.</div>
               </div>
             ) : (
@@ -742,19 +742,19 @@ export default function ItineraryWizard() {
                       <div className="flex items-center gap-3 px-3 pt-3 pb-2">
                         <div
                           className="w-8 h-8 rounded-[8px] flex items-center justify-center flex-shrink-0 text-[12px] font-semibold"
-                          style={{ background: "#FAEEE4", color: "#C4793A" }}>
+                          style={{ background: "var(--terra-light)", color: "var(--terra)" }}>
                           {day.dayNumber}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <div className="text-[12px] font-medium truncate" style={{ color: "#2D1F0E" }}>
+                          <div className="text-[12px] font-medium truncate" style={{ color: "var(--noche)" }}>
                             {day.cityTo ?? day.cityFrom ?? `Día ${day.dayNumber}`}
                           </div>
                           {(day.cityFrom && day.cityTo && day.cityFrom !== day.cityTo) && (
-                            <div className="text-[11px]" style={{ color: "#9C7A58" }}>{day.cityFrom} → {day.cityTo}</div>
+                            <div className="text-[11px]" style={{ color: "var(--text-ter)" }}>{day.cityFrom} → {day.cityTo}</div>
                           )}
                         </div>
                         {day.meals && (
-                          <span className="flex-shrink-0 text-[10px] px-1.5 py-0.5 rounded-[5px]" style={{ background: "#E4F3EC", color: "#2E7D5A" }}>
+                          <span className="flex-shrink-0 text-[10px] px-1.5 py-0.5 rounded-[5px]" style={{ background: "var(--green-light)", color: "var(--green)" }}>
                             🍽 {day.meals}
                           </span>
                         )}
@@ -765,16 +765,16 @@ export default function ItineraryWizard() {
                         <div className="px-3 pb-2 space-y-1">
                           {day.hotel && (
                             <div className="flex flex-wrap items-center gap-1 text-[11px]">
-                              <span className="px-1.5 py-0.5 rounded-[5px]" style={{ background: "#FAEEE4", color: "#8B4420" }}>
+                              <span className="px-1.5 py-0.5 rounded-[5px]" style={{ background: "var(--terra-light)", color: "var(--ocre)" }}>
                                 🏨 Detectado: {day.hotel.name}{day.hotel.guaranteed === false ? " (o similar)" : ""}
                               </span>
                               {day.hotel.reviewManually && (
-                                <span className="px-1.5 py-0.5 rounded-[5px] font-medium" style={{ background: "#FDECEA", color: "#C0392B" }}>
+                                <span className="px-1.5 py-0.5 rounded-[5px] font-medium" style={{ background: "var(--red-light)", color: "var(--red)" }}>
                                   ⚠ Revisar manualmente
                                 </span>
                               )}
                               {(day.hotel.alternatives?.length ?? 0) > 0 && (
-                                <span className="text-[10px]" style={{ color: "#9C7A58" }}>
+                                <span className="text-[10px]" style={{ color: "var(--text-ter)" }}>
                                   Alternativas: {day.hotel.alternatives!.join(", ")}
                                 </span>
                               )}
@@ -783,7 +783,7 @@ export default function ItineraryWizard() {
                           {(day.parsedActivities?.length ?? 0) > 0 && (
                             <div className="flex flex-wrap gap-1">
                               {day.parsedActivities!.map((pa, i) => (
-                                <span key={i} className="px-1.5 py-0.5 rounded-[5px] text-[10px]" style={{ background: "#EDE9F8", color: "#3D2F6B" }}>
+                                <span key={i} className="px-1.5 py-0.5 rounded-[5px] text-[10px]" style={{ background: "#EDE9F8", color: "var(--indigo)" }}>
                                   {pa.title}
                                   {pa.type ? ` · ${pa.type}` : ""}
                                   {pa.moment ? ` · ${pa.moment}` : ""}
@@ -794,7 +794,7 @@ export default function ItineraryWizard() {
                           {(day.dayNotes?.length ?? 0) > 0 && (
                             <div className="space-y-0.5">
                               {day.dayNotes!.map((n, i) => (
-                                <div key={i} className="text-[10px] px-1.5 py-0.5 rounded-[5px]" style={{ background: "#FFF3E0", color: "#8B4420" }}>
+                                <div key={i} className="text-[10px] px-1.5 py-0.5 rounded-[5px]" style={{ background: "#FFF3E0", color: "var(--ocre)" }}>
                                   📌 {n}
                                 </div>
                               ))}
@@ -805,10 +805,10 @@ export default function ItineraryWizard() {
 
                       {/* Hotel row */}
                       <div className="px-3 pb-2 flex items-center gap-2 border-t border-border/50 pt-2">
-                        <Hotel className="w-3.5 h-3.5 flex-shrink-0" style={{ color: "#9C7A58" }} />
+                        <Hotel className="w-3.5 h-3.5 flex-shrink-0" style={{ color: "var(--text-ter)" }} />
                         <div className="flex-1 min-w-0">
                           {isTransit ? (
-                            <span className="inline-flex items-center gap-1 text-[11px] px-1.5 py-0.5 rounded-full font-medium" style={{ background: "#EAE6F5", color: "#3D2F6B" }}>
+                            <span className="inline-flex items-center gap-1 text-[11px] px-1.5 py-0.5 rounded-full font-medium" style={{ background: "var(--indigo-light)", color: "var(--indigo)" }}>
                               <Plane className="w-3 h-3" /> Noche en transporte
                             </span>
                           ) : (
@@ -830,7 +830,7 @@ export default function ItineraryWizard() {
                         {!isTransit && (
                           <button
                             className="flex-shrink-0 text-[11px] font-medium flex items-center gap-0.5 px-2 py-1 rounded-[6px] transition-colors"
-                            style={{ color: "#C4793A", background: isHotelOpen ? "#FAEEE4" : "transparent" }}
+                            style={{ color: "var(--terra)", background: isHotelOpen ? "var(--terra-light)" : "transparent" }}
                             onClick={() => {
                               setInlineHotelDay(isHotelOpen ? null : day.dayNumber);
                               setInlineActivityDay(null);
@@ -844,8 +844,8 @@ export default function ItineraryWizard() {
                         <button
                           className="flex-shrink-0 text-[11px] font-medium flex items-center gap-1 px-2 py-1 rounded-[6px] transition-colors"
                           style={isTransit
-                            ? { background: "#3D2F6B", color: "#FAF2EB" }
-                            : { background: "#F0EEF7", color: "#3D2F6B" }}
+                            ? { background: "var(--indigo)", color: "var(--arena)" }
+                            : { background: "#F0EEF7", color: "var(--indigo)" }}
                           title="Marcar este día como noche en transporte (tren nocturno, vuelo, ferry…)"
                           onClick={() => {
                             const next = !isTransit;
@@ -863,10 +863,10 @@ export default function ItineraryWizard() {
                       {/* AI Description row */}
                       <div className="px-3 pb-2 border-t border-border/50 pt-2">
                         <div className="flex items-center justify-between mb-1.5">
-                          <span className="text-[11px] font-medium" style={{ color: "#9C7A58" }}>Descripción del día</span>
+                          <span className="text-[11px] font-medium" style={{ color: "var(--text-ter)" }}>Descripción del día</span>
                           <button
                             className="flex items-center gap-1 px-2 py-0.5 rounded-[6px] text-[11px] font-medium transition-colors"
-                            style={{ background: "#EDE9F8", color: "#3D2F6B", opacity: aiSuggestingDay === day.dayNumber ? 0.7 : 1 }}
+                            style={{ background: "#EDE9F8", color: "var(--indigo)", opacity: aiSuggestingDay === day.dayNumber ? 0.7 : 1 }}
                             disabled={aiSuggestingDay === day.dayNumber}
                             onClick={() => handleSuggestDayDescription(day)}>
                             {aiSuggestingDay === day.dayNumber
@@ -886,13 +886,13 @@ export default function ItineraryWizard() {
 
                       {/* Activities row */}
                       <div className="px-3 pb-3 flex items-start gap-2">
-                        <Zap className="w-3.5 h-3.5 flex-shrink-0 mt-1" style={{ color: "#9C7A58" }} />
+                        <Zap className="w-3.5 h-3.5 flex-shrink-0 mt-1" style={{ color: "var(--text-ter)" }} />
                         <div className="flex-1 space-y-1">
                           {dayActs.map(({ activity: a, included }) => (
                             <div key={a.id} className="flex items-center gap-1.5 px-2 py-1 rounded-[8px]"
                               style={{ background: included ? "#EDE9F8" : "#EAF0EA" }}>
                               <span className="flex-1 min-w-0 truncate text-[11px] font-medium"
-                                style={{ color: included ? "#3D2F6B" : "#4A6A4A" }}>
+                                style={{ color: included ? "var(--indigo)" : "#4A6A4A" }}>
                                 {a.name}
                               </span>
                               <div className="flex gap-1 flex-shrink-0">
@@ -902,7 +902,7 @@ export default function ItineraryWizard() {
                                   className="px-1.5 py-0.5 rounded-[5px] text-[10px] font-medium border transition-colors"
                                   style={{
                                     background: included ? "var(--indigo)" : "transparent",
-                                    color: included ? "#FAF2EB" : "var(--noche)",
+                                    color: included ? "var(--arena)" : "var(--noche)",
                                     borderColor: included ? "var(--indigo)" : "var(--border)",
                                   }}>
                                   Incluida
@@ -928,7 +928,7 @@ export default function ItineraryWizard() {
                           ))}
                           <button
                             className="text-[11px] font-medium flex items-center gap-0.5 px-2 py-0.5 rounded-full transition-colors"
-                            style={{ color: "#3D2F6B", background: isActOpen ? "#EDE9F8" : "#F5F3FB" }}
+                            style={{ color: "var(--indigo)", background: isActOpen ? "#EDE9F8" : "#F5F3FB" }}
                             onClick={() => {
                               setInlineActivityDay(isActOpen ? null : day.dayNumber);
                               setInlineHotelDay(null);
@@ -943,7 +943,7 @@ export default function ItineraryWizard() {
                       {/* Inline hotel creation panel */}
                       {isHotelOpen && (
                         <div className="border-t border-border p-3 space-y-3" style={{ background: "#FAF8F5" }}>
-                          <div className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: "#C4793A" }}>
+                          <div className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: "var(--terra)" }}>
                             Buscar o crear hotel
                           </div>
                           <div className="flex gap-2">
@@ -955,7 +955,7 @@ export default function ItineraryWizard() {
                               className="h-8 text-[12px] flex-1"
                             />
                             <Button type="button" size="sm" className="h-8 text-[11px] gap-1 flex-shrink-0"
-                              style={{ background: "#C4793A", color: "white" }}
+                              style={{ background: "var(--terra)", color: "white" }}
                               onClick={handleHotelLookup}
                               disabled={hotelLookupLoading || !hotelSearchQ.trim()}>
                               <Search className="w-3 h-3" />
@@ -963,25 +963,25 @@ export default function ItineraryWizard() {
                             </Button>
                           </div>
                           {hotelSearchDone && hotelLookupResults.length === 0 && (
-                            <div className="text-[12px] py-1.5 px-2 rounded-[8px] text-center" style={{ background: "#FFF3E0", color: "#8B4420" }}>
+                            <div className="text-[12px] py-1.5 px-2 rounded-[8px] text-center" style={{ background: "#FFF3E0", color: "var(--ocre)" }}>
                               Sin resultados — rellena el formulario manualmente
                             </div>
                           )}
                           {hotelLookupResults.length > 0 && (
                             <div className="space-y-1">
-                              <div className="text-[11px]" style={{ color: "#9C7A58" }}>Selecciona para pre-rellenar:</div>
+                              <div className="text-[11px]" style={{ color: "var(--text-ter)" }}>Selecciona para pre-rellenar:</div>
                               {hotelLookupResults.map((r, i) => (
                                 <button key={i}
                                   onClick={() => setNewHotelForm({ name: r.name, city: r.city, country: r.country, address: r.address, phone: r.phone, website: r.website })}
-                                  className="w-full text-left p-2 rounded-[8px] border border-border hover:border-[#C4793A] text-[12px] transition-colors">
-                                  <div className="font-medium" style={{ color: "#2D1F0E" }}>{r.name}</div>
-                                  <div style={{ color: "#9C7A58" }}>{r.city}{r.country ? `, ${r.country}` : ""}</div>
+                                  className="w-full text-left p-2 rounded-[8px] border border-border hover:border-[var(--terra)] text-[12px] transition-colors">
+                                  <div className="font-medium" style={{ color: "var(--noche)" }}>{r.name}</div>
+                                  <div style={{ color: "var(--text-ter)" }}>{r.city}{r.country ? `, ${r.country}` : ""}</div>
                                 </button>
                               ))}
                             </div>
                           )}
                           <div className="space-y-2 pt-2 border-t border-border">
-                            <div className="text-[11px] font-medium" style={{ color: "#9C7A58" }}>Datos del hotel</div>
+                            <div className="text-[11px] font-medium" style={{ color: "var(--text-ter)" }}>Datos del hotel</div>
                             <div className="grid grid-cols-3 gap-2">
                               <Input placeholder="Nombre *" value={newHotelForm.name}
                                 onChange={e => setNewHotelForm(f => ({ ...f, name: e.target.value }))} className="h-7 text-[12px] col-span-3" />
@@ -997,7 +997,7 @@ export default function ItineraryWizard() {
                             </div>
                             <div className="flex justify-end">
                               <Button type="button" size="sm" className="h-7 text-[11px]"
-                                style={{ background: "#C4793A", color: "white" }}
+                                style={{ background: "var(--terra)", color: "white" }}
                                 disabled={!newHotelForm.name || !newHotelForm.city || !newHotelForm.country || creatingHotel}
                                 onClick={() => handleCreateHotel(day.dayNumber)}>
                                 {creatingHotel ? "Guardando…" : "Guardar hotel"}
@@ -1010,7 +1010,7 @@ export default function ItineraryWizard() {
                       {/* Inline activity picker panel */}
                       {isActOpen && (
                         <div className="border-t border-border p-3 space-y-2" style={{ background: "#F8F6FC" }}>
-                          <div className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: "#3D2F6B" }}>
+                          <div className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: "var(--indigo)" }}>
                             Añadir actividad
                           </div>
                           <Input
@@ -1029,14 +1029,14 @@ export default function ItineraryWizard() {
                               .slice(0, 12);
                             if (catalogue.length === 0) {
                               return (
-                                <div className="text-[12px] py-2 text-center rounded-[8px]" style={{ background: "#EDE9F8", color: "#3D2F6B" }}>
+                                <div className="text-[12px] py-2 text-center rounded-[8px]" style={{ background: "#EDE9F8", color: "var(--indigo)" }}>
                                   Tu catálogo está vacío — crea una nueva actividad abajo
                                 </div>
                               );
                             }
                             if (filtered.length === 0) {
                               return (
-                                <div className="text-[11px] py-2 text-center" style={{ color: "#9C7A58" }}>
+                                <div className="text-[11px] py-2 text-center" style={{ color: "var(--text-ter)" }}>
                                   {activitySearchQ ? `Sin coincidencias para "${activitySearchQ}"` : "Todas las actividades ya están añadidas"}
                                 </div>
                               );
@@ -1046,11 +1046,11 @@ export default function ItineraryWizard() {
                                 {filtered.map(a => (
                                   <button key={a.id}
                                     className="w-full text-left px-2 py-1.5 rounded-[6px] hover:bg-[#EDE9F8] text-[12px] transition-colors"
-                                    style={{ color: "#2D1F0E" }}
+                                    style={{ color: "var(--noche)" }}
                                     onClick={() => {
                                       set({ dayActivities: { ...data.dayActivities, [day.dayNumber]: [...alreadyAdded, { activityId: a.id, included: true }] } });
                                     }}>
-                                    {a.name}{a.city ? <span style={{ color: "#9C7A58" }}> · {a.city}</span> : null}
+                                    {a.name}{a.city ? <span style={{ color: "var(--text-ter)" }}> · {a.city}</span> : null}
                                   </button>
                                 ))}
                               </div>
@@ -1059,13 +1059,13 @@ export default function ItineraryWizard() {
                           {!newActivityMode ? (
                             <button
                               className="w-full text-[11px] font-medium py-1 rounded-[6px] flex items-center justify-center gap-1 transition-colors"
-                              style={{ color: "#3D2F6B", background: "#EDE9F8" }}
+                              style={{ color: "var(--indigo)", background: "#EDE9F8" }}
                               onClick={() => setNewActivityMode(true)}>
                               <Plus className="w-3 h-3" /> Nueva actividad
                             </button>
                           ) : (
                             <div className="space-y-2 pt-2 border-t border-border">
-                              <div className="text-[11px] font-medium" style={{ color: "#9C7A58" }}>Nueva actividad</div>
+                              <div className="text-[11px] font-medium" style={{ color: "var(--text-ter)" }}>Nueva actividad</div>
                               <Input placeholder="Nombre *" value={newActivityForm.name}
                                 onChange={e => setNewActivityForm(f => ({ ...f, name: e.target.value }))} className="h-7 text-[12px]" />
                               <div className="grid grid-cols-2 gap-2">
@@ -1093,7 +1093,7 @@ export default function ItineraryWizard() {
                                   Cancelar
                                 </Button>
                                 <Button type="button" size="sm" className="h-6 text-[11px]"
-                                  style={{ background: "#3D2F6B", color: "white" }}
+                                  style={{ background: "var(--indigo)", color: "white" }}
                                   disabled={!newActivityForm.name || creatingActivity}
                                   onClick={() => handleCreateActivity(day.dayNumber)}>
                                   {creatingActivity ? "…" : "Crear"}
@@ -1116,22 +1116,22 @@ export default function ItineraryWizard() {
         return (
           <div className="space-y-4">
             <div>
-              <h2 className="text-[17px] font-medium mb-1" style={{ color: "#2D1F0E" }}>Listo para crear</h2>
+              <h2 className="text-[17px] font-medium mb-1" style={{ color: "var(--noche)" }}>Listo para crear</h2>
               <p className="text-[13px] text-muted-foreground">Revisa el resumen y confirma la creación del itinerario.</p>
             </div>
-            <div className="p-5 rounded-[14px] border border-border space-y-2" style={{ background: "#FAF2EB" }}>
-              <div className="text-[11px] font-medium uppercase tracking-wide mb-3" style={{ color: "#9C7A58" }}>Resumen del itinerario</div>
+            <div className="p-5 rounded-[14px] border border-border space-y-2" style={{ background: "var(--arena)" }}>
+              <div className="text-[11px] font-medium uppercase tracking-wide mb-3" style={{ color: "var(--text-ter)" }}>Resumen del itinerario</div>
               <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[13px]">
                 <span className="text-muted-foreground">Nombre</span>
-                <span className="font-medium" style={{ color: "#2D1F0E" }}>{data.name || "—"}</span>
+                <span className="font-medium" style={{ color: "var(--noche)" }}>{data.name || "—"}</span>
                 <span className="text-muted-foreground">Días</span>
-                <span style={{ color: "#2D1F0E" }}>{data.numDays || "—"}</span>
+                <span style={{ color: "var(--noche)" }}>{data.numDays || "—"}</span>
                 <span className="text-muted-foreground">Países</span>
-                <span style={{ color: "#2D1F0E" }}>{data.countries || "—"}</span>
+                <span style={{ color: "var(--noche)" }}>{data.countries || "—"}</span>
                 {data.difficulty && data.difficulty !== "none" && (
                   <>
                     <span className="text-muted-foreground">Dificultad</span>
-                    <span style={{ color: "#2D1F0E" }}>
+                    <span style={{ color: "var(--noche)" }}>
                       {{ easy: "Fácil", moderate: "Moderado", demanding: "Exigente" }[data.difficulty] ?? data.difficulty}
                     </span>
                   </>
@@ -1139,17 +1139,17 @@ export default function ItineraryWizard() {
                 {data.description && (
                   <>
                     <span className="text-muted-foreground">Descripción</span>
-                    <span className="text-[12px]" style={{ color: "#2D1F0E" }}>{data.description.slice(0, 80)}{data.description.length > 80 ? "…" : ""}</span>
+                    <span className="text-[12px]" style={{ color: "var(--noche)" }}>{data.description.slice(0, 80)}{data.description.length > 80 ? "…" : ""}</span>
                   </>
                 )}
                 <span className="text-muted-foreground">Origen</span>
-                <span style={{ color: "#2D1F0E" }}>{data.mode === "pdf" ? "Desde archivo PDF" : "Desde cero"}</span>
+                <span style={{ color: "var(--noche)" }}>{data.mode === "pdf" ? "Desde archivo PDF" : "Desde cero"}</span>
               </div>
 
               {/* Days with hotels/activities assigned */}
               {days.length > 0 && (Object.keys(data.dayHotels).length > 0 || Object.keys(data.dayActivities).length > 0) && (
-                <div className="pt-3 mt-1 border-t border-[#E5D4BF]">
-                  <div className="text-[11px] font-medium mb-1.5" style={{ color: "#9C7A58" }}>Días configurados</div>
+                <div className="pt-3 mt-1 border-t border-[var(--lg-border)]">
+                  <div className="text-[11px] font-medium mb-1.5" style={{ color: "var(--text-ter)" }}>Días configurados</div>
                   <div className="space-y-0.5">
                     {days.map(day => {
                       const hotelId = data.dayHotels[day.dayNumber];
@@ -1158,8 +1158,8 @@ export default function ItineraryWizard() {
                       if (!hotel && !actIds.length) return null;
                       return (
                         <div key={day.dayNumber} className="flex items-baseline gap-2 text-[12px]">
-                          <span className="w-12 shrink-0 font-medium" style={{ color: "#C4793A" }}>Día {day.dayNumber}</span>
-                          <span style={{ color: "#2D1F0E" }}>
+                          <span className="w-12 shrink-0 font-medium" style={{ color: "var(--terra)" }}>Día {day.dayNumber}</span>
+                          <span style={{ color: "var(--noche)" }}>
                             {hotel ? `🏨 ${hotel.name}` : ""}
                             {hotel && actIds.length ? " · " : ""}
                             {actIds.length ? `⚡ ${actIds.length} actividad${actIds.length > 1 ? "es" : ""}` : ""}
@@ -1185,7 +1185,7 @@ export default function ItineraryWizard() {
         </button>
       </div>
 
-      <h1 className="text-xl font-medium mb-1" style={{ color: "#2D1F0E" }}>Nuevo itinerario</h1>
+      <h1 className="text-xl font-medium mb-1" style={{ color: "var(--noche)" }}>Nuevo itinerario</h1>
       <p className="text-sm text-muted-foreground mb-6">Sigue los pasos para crear la plantilla de ruta.</p>
 
       <div className="bg-card border border-border rounded-[14px] shadow-sm p-6">
@@ -1200,7 +1200,7 @@ export default function ItineraryWizard() {
             onClick={prevStep}
             disabled={step === 1}
             className="px-4 py-2 rounded-[8px] text-[13px] font-medium border transition-colors disabled:opacity-30"
-            style={{ borderColor: "#E5D4BF", color: "#7A5C3A" }}>
+            style={{ borderColor: "var(--lg-border)", color: "var(--text-sec)" }}>
             ← Anterior
           </button>
           <div className="flex items-center gap-2">
@@ -1209,9 +1209,9 @@ export default function ItineraryWizard() {
                 onClick={nextStep}
                 disabled={!canProceed()}
                 className="px-5 py-2 rounded-[8px] text-[13px] font-medium transition-colors disabled:opacity-40 flex items-center gap-1.5"
-                style={{ background: "#C4793A", color: "#FAF2EB" }}
-                onMouseOver={e => { if (canProceed()) (e.currentTarget as HTMLButtonElement).style.background = "#8B4420"; }}
-                onMouseOut={e => (e.currentTarget as HTMLButtonElement).style.background = "#C4793A"}>
+                style={{ background: "var(--terra)", color: "var(--arena)" }}
+                onMouseOver={e => { if (canProceed()) (e.currentTarget as HTMLButtonElement).style.background = "var(--ocre)"; }}
+                onMouseOut={e => (e.currentTarget as HTMLButtonElement).style.background = "var(--terra)"}>
                 Siguiente <ChevronRight className="w-4 h-4" />
               </button>
             )}
@@ -1220,7 +1220,7 @@ export default function ItineraryWizard() {
                 onClick={handleCreate}
                 disabled={isCreating || !data.name || !data.numDays}
                 className="px-5 py-2 rounded-[8px] text-[13px] font-medium transition-colors disabled:opacity-40 flex items-center gap-1.5"
-                style={{ background: "#C4793A", color: "#FAF2EB" }}>
+                style={{ background: "var(--terra)", color: "var(--arena)" }}>
                 {isCreating ? (
                   <><Loader2 className="w-4 h-4 animate-spin" />Creando itinerario…</>
                 ) : (

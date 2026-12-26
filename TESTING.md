@@ -6,6 +6,21 @@ Marca cada ítem a medida que lo pruebes. Actualiza este archivo cuando una feat
 
 ## Sprint actual
 
+### #182 — Rediseño visual, fase 1: base común y pantallas del viajero (2026-12-25)
+> Rama `feat/rediseno-web-viajero`, sin fusionar a `main`. Solo frontend: no cambia API, esquema ni OpenAPI. Lo marcado como visto en navegador se comprobó con una API simulada de solo lectura, no con datos reales.
+- [x] `pnpm run typecheck` limpio en todo el monorepo y build del frontend correcto
+- [x] Visto con datos de prueba (escritorio y/o móvil): Viajes, ficha de viaje (en curso, próximo, sin días, compartido, cancelado), Documentos, Preparar, Viajeros, Explorar, detalle de itinerario, perfil de agencia, Consultas, Perfil, asistente con código, login y registro
+- [x] Back office con la base nueva: Dashboard, Itinerarios, Hoteles, Nuevo viaje y Configuración cargan bien, pero vistos casi sin contenido
+- [ ] Viajero con datos reales: el viaje en curso sale primero y abre en el día de hoy; "Siguiente" y "Esta noche" son correctos
+- [ ] Viajero: añadir, editar y borrar una actividad propia; añadir y quitar hotel; marcar noche en transporte
+- [ ] Viajero: subir, ver, descargar, compartir y borrar un documento; marcar tareas de Preparar y equipaje
+- [ ] Viajero: invitar, compartir con código, salir de un viaje compartido y quitar uno cancelado (menú ⋯)
+- [ ] Mapa con ciudades reales y Viaja Seguro de un país con ficha
+- [ ] Fotos de portada reales: el título se lee bien encima
+- [ ] Login, registro, contraseña olvidada, verificación de email y cuenta pendiente, con cuentas reales
+- [ ] Back office (admin, manager y agent): ficha de viaje, editor de itinerario, listados con datos, equipo y agencias se leen y funcionan con los colores y controles nuevos
+- [ ] Teclado (foco visible) y móvil real (iPhone y Android)
+
 ### Bug — "Viaja Seguro" mostraba un bloque de texto sin formato, sin ninguna información útil, antes de la ficha del Ministerio (2026-09-10)
 > Reportado por Quique con captura de la pestaña "Viaja Seguro" de un viaje. Investigación: `trip_days.city_from_country`/`city_to_country` puede contener un código ISO de 2 letras (cuando se edita a mano desde el `<select>` de País origen/destino) o el nombre completo en español (cuando lo rellena la IA) — la misma inconsistencia ya conocida del bug del mapa de Senegal (2026-09-08), pero sin corregir en `travel-advisory-refresh.ts`. Al construir la lista de "países del viaje" para pedir la ficha del Ministerio, un código como "SN" se trataba como un país distinto de "Senegal": generaba su propia consulta a `exteriores.gob.es?trc=SN`, que el sitio no reconoce como país válido y no tiene el acordeón de contenido esperado — el scraper caía en un último fallback que raspaba **todo el `<body>` de la página** (menú de idiomas, navegación del Ministerio, etc.) y lo guardaba como si fuera contenido real. Verificado contra la base de datos: 3 filas de `country_advisories` (`SN`, `ES`, `LK`) contenían exactamente ese menú de navegación genérico, sin nada específico del país.
 - [x] `travel-advisory-refresh.ts`: nueva `normalizeCountryName()` (mismo patrón que `geocoding.ts`) — convierte un código ISO de 2 letras al nombre completo en español antes de añadirlo al set de países del viaje, en `getTripCountries()` y `getCountriesNeedingRefresh()`. De paso corrige que un día con `city_to_country="ES"` no se filtraba como España (el filtro comparaba contra la cadena `"España"` literal) y podía generar una ficha de seguridad falsa para España en un viaje internacional

@@ -30,9 +30,9 @@ const SEGMENTS: { value: NonNullable<SegmentValue>; label: string }[] = [
 ];
 
 const segmentColors: Record<NonNullable<SegmentValue>, { bg: string; color: string }> = {
-  basic:    { bg: "#ECD5B8", color: "#7A5C3A" },
-  standard: { bg: "#FAEEE4", color: "#8B4420" },
-  premium:  { bg: "#EAE6F5", color: "#3D2F6B" },
+  basic:    { bg: "var(--duna)", color: "var(--text-sec)" },
+  standard: { bg: "var(--terra-light)", color: "var(--ocre)" },
+  premium:  { bg: "var(--indigo-light)", color: "var(--indigo)" },
 };
 
 export type GenericDay = {
@@ -49,8 +49,8 @@ export type GenericDay = {
 export function TransitNightBadge({ className = "" }: { className?: string }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 text-[11px] px-1.5 py-0.5 rounded-full font-medium ${className}`}
-      style={{ background: "#EAE6F5", color: "#3D2F6B" }}
+      className={`inline-flex items-center gap-1 text-[14px] px-1.5 py-0.5 rounded-full font-medium ${className}`}
+      style={{ background: "var(--indigo-light)", color: "var(--indigo)" }}
     >
       <Plane className="w-3 h-3" />
       Noche en transporte
@@ -84,8 +84,8 @@ export function getNightLabel(dayIndex: number, allDays: GenericDay[]): string |
 export function NightLabelBadge({ label }: { label: string }) {
   return (
     <span
-      className="inline-flex items-center text-[10px] font-semibold px-1.5 py-0.5 rounded-full uppercase tracking-wide"
-      style={{ background: "#FAEEE4", color: "#C4793A" }}
+      className="inline-flex items-center text-[13px] font-semibold px-1.5 py-0.5 rounded-full"
+      style={{ background: "var(--terra-light)", color: "var(--terra)" }}
     >
       {label}
     </span>
@@ -438,19 +438,19 @@ export function DayHotelPanel({
 
   return (
     <div className={compact ? "space-y-2" : "mt-3 pt-3 border-t border-border/60"}>
-      <div className="flex items-center justify-between mb-2">
-        <div className="text-[11px] font-medium uppercase tracking-wide" style={{ color: "#9C7A58" }}>
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <div className="text-[14px] font-medium" style={{ color: "var(--text-ter)" }}>
           Hoteles del día
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex flex-wrap items-center gap-1.5">
           {!readOnly && !transitReadOnly && (
             <button
               onClick={() => setTransitNight(!isTransitNight)}
               disabled={togglingTransit}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[6px] text-[11px] font-medium disabled:opacity-60 transition-colors"
+              className="inline-flex items-center gap-1 px-3.5 min-h-10 rounded-full text-[14px] font-medium disabled:opacity-60 transition-colors"
               style={isTransitNight
-                ? { background: "#3D2F6B", color: "#FAF2EB" }
-                : { background: "#F0EEF7", color: "#3D2F6B" }}
+                ? { background: "var(--indigo)", color: "var(--arena)" }
+                : { background: "#F0EEF7", color: "var(--indigo)" }}
               title="Marcar este día como noche en transporte">
               {togglingTransit ? <Loader2 className="w-3 h-3 animate-spin" /> : <Plane className="w-3 h-3" />}
               Noche en transporte
@@ -459,14 +459,14 @@ export function DayHotelPanel({
           {mode === "idle" && !readOnly && !isTransitNight && (
             <button
               onClick={() => { setMode("add"); setSearchQ(""); }}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[6px] text-[11px] font-medium"
-              style={{ background: "#FAEEE4", color: "#C4793A" }}>
+              className="inline-flex items-center gap-1 px-3.5 min-h-10 rounded-full text-[14px] font-medium"
+              style={{ background: "var(--terra-light)", color: "var(--terra)" }}>
               <Plus className="w-3 h-3" /> Añadir hotel
             </button>
           )}
         </div>
         {mode !== "idle" && mode !== "apply-more" && (
-          <button onClick={resetMode} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[6px] text-[11px] text-muted-foreground hover:text-foreground">
+          <button onClick={resetMode} className="inline-flex items-center gap-1 px-3.5 min-h-10 rounded-full text-[14px] text-muted-foreground hover:text-foreground">
             <X className="w-3 h-3" /> Cancelar
           </button>
         )}
@@ -475,13 +475,13 @@ export function DayHotelPanel({
       {isTransitNight && (
         <div className="rounded-[8px] border border-border/60 px-3 py-2.5 flex items-center gap-2" style={{ background: "#F4F2FB" }}>
           <TransitNightBadge />
-          <span className="text-[11px] text-muted-foreground">Sin hotel asignado para este día.</span>
+          <span className="text-[14px] text-muted-foreground">Sin hotel asignado para este día.</span>
         </div>
       )}
 
       {/* Existing hotel assignments */}
       {!isTransitNight && currentHotels.length === 0 && mode === "idle" && (
-        <div className="text-[11px] text-muted-foreground italic py-1">
+        <div className="text-[14px] text-muted-foreground italic py-1">
           Sin hoteles asignados.
         </div>
       )}
@@ -493,13 +493,13 @@ export function DayHotelPanel({
             return (
               <div key={h.id} className="px-2.5 py-2 rounded-[8px] border border-border/60 bg-card">
                 <div className="flex items-center gap-2">
-                  <Hotel className="w-3.5 h-3.5 shrink-0" style={{ color: "#9C7A58" }} />
-                  <span className="text-[12px] font-medium flex-1 truncate" style={{ color: "#2D1F0E" }}>
+                  <Hotel className="w-3.5 h-3.5 shrink-0" style={{ color: "var(--text-ter)" }} />
+                  <span className="text-[15px] font-medium flex-1 truncate" style={{ color: "var(--noche)" }}>
                     {h.hotelName}
                     {h.hotelCity && <span className="text-muted-foreground font-normal"> · {h.hotelCity}</span>}
                   </span>
                   {seg && (
-                    <span className="text-[10px] px-2 py-0.5 rounded-full font-medium shrink-0"
+                    <span className="text-[13px] px-2 py-0.5 rounded-full font-medium shrink-0"
                       style={{ background: segStyle.bg, color: segStyle.color }}>
                       {SEGMENTS.find(s => s.value === seg)?.label ?? seg}
                     </span>
@@ -517,15 +517,15 @@ export function DayHotelPanel({
                 {(h.hotelAddress || h.hotelPhone || h.hotelWebsite) && (
                   <div className="mt-1.5 ml-5 space-y-0.5">
                     {h.hotelAddress && (
-                      <p className="text-[10px] text-muted-foreground truncate">{h.hotelAddress}</p>
+                      <p className="text-[13px] text-muted-foreground truncate">{h.hotelAddress}</p>
                     )}
                     {(h.hotelPhone || h.hotelWebsite) && (
                       <div className="flex items-center gap-3 flex-wrap">
                         {h.hotelPhone && (
-                          <a href={`tel:${h.hotelPhone}`} className="text-[10px] hover:underline" style={{ color: "#3D2F6B" }}>{h.hotelPhone}</a>
+                          <a href={`tel:${h.hotelPhone}`} className="text-[13px] hover:underline" style={{ color: "var(--indigo)" }}>{h.hotelPhone}</a>
                         )}
                         {h.hotelWebsite && (
-                          <a href={h.hotelWebsite} target="_blank" rel="noreferrer" className="text-[10px] hover:underline truncate max-w-[160px]" style={{ color: "#3D2F6B" }}>
+                          <a href={h.hotelWebsite} target="_blank" rel="noreferrer" className="text-[13px] hover:underline truncate max-w-[160px]" style={{ color: "var(--indigo)" }}>
                             {h.hotelWebsite.replace(/^https?:\/\//, "")}
                           </a>
                         )}
@@ -550,36 +550,36 @@ export function DayHotelPanel({
                 placeholder="Buscar hotel por nombre o ciudad…"
                 value={searchQ}
                 onChange={e => setSearchQ(e.target.value)}
-                className="w-full h-8 pl-7 pr-2.5 text-[12px] rounded-[6px] border border-border bg-white outline-none focus:ring-1 focus:ring-[#C4793A]/40"
+                className="w-full h-10 pl-7 pr-2.5 text-[15px] rounded-[12px] border border-border bg-white outline-none focus:ring-1 focus:ring-[var(--terra)]/40"
               />
             </div>
           </div>
           {filteredCatalog.length > 0 && (
-            <div className="rounded-[6px] border border-border bg-card overflow-hidden divide-y divide-border/50 max-h-48 overflow-y-auto">
+            <div className="rounded-[12px] border border-border bg-card overflow-hidden divide-y divide-border/50 max-h-48 overflow-y-auto">
               {filteredCatalog.map(hotel => (
                 <button
                   key={hotel.id}
                   onClick={() => quickAdd(hotel.id)}
                   disabled={isPending}
                   className="w-full text-left px-3 py-2 hover:bg-muted/50 transition-colors disabled:opacity-60">
-                  <p className="text-[12px] font-medium truncate" style={{ color: "#2D1F0E" }}>{hotel.name}</p>
+                  <p className="text-[15px] font-medium truncate" style={{ color: "var(--noche)" }}>{hotel.name}</p>
                   {hotel.city && (
-                    <p className="text-[11px] text-muted-foreground">{hotel.city}{hotel.country ? ` · ${hotel.country}` : ""}</p>
+                    <p className="text-[14px] text-muted-foreground">{hotel.city}{hotel.country ? ` · ${hotel.country}` : ""}</p>
                   )}
                 </button>
               ))}
             </div>
           )}
           {searchQ.trim() && filteredCatalog.length === 0 && (
-            <p className="text-[11px] text-muted-foreground">Sin resultados en el catálogo.</p>
+            <p className="text-[14px] text-muted-foreground">Sin resultados en el catálogo.</p>
           )}
           {!searchQ.trim() && (
-            <p className="text-[11px] text-muted-foreground">Escribe para buscar en el catálogo de hoteles.</p>
+            <p className="text-[14px] text-muted-foreground">Escribe para buscar en el catálogo de hoteles.</p>
           )}
           <button
             onClick={() => { setMode("create"); setSearchQ(""); setForm(f => ({ ...f, city: day.cityTo ?? day.cityFrom ?? "", country: day.cityToCountry ?? day.cityFromCountry ?? "" })); }}
-            className="text-[11px] font-medium hover:underline"
-            style={{ color: "#C4793A" }}>
+            className="text-[14px] font-medium hover:underline"
+            style={{ color: "var(--terra)" }}>
             + Crear hotel nuevo
           </button>
         </div>
@@ -588,61 +588,61 @@ export function DayHotelPanel({
       {/* Create new hotel with web lookup */}
       {mode === "create" && (
         <div className="rounded-[8px] border border-border/60 p-3 space-y-2.5" style={{ background: "#FAF8F5" }}>
-          <p className="text-[11px] font-medium uppercase tracking-wide" style={{ color: "#C4793A" }}>Buscar o crear hotel</p>
+          <p className="text-[14px] font-medium" style={{ color: "var(--terra)" }}>Buscar o crear hotel</p>
 
           <div>
-            <label className="text-[11px] text-muted-foreground block mb-1">Buscar en la web</label>
+            <label className="text-[14px] text-muted-foreground block mb-1">Buscar en la web</label>
             <div className="flex gap-1.5">
               <Input
                 placeholder="Hotel Arts Barcelona…"
                 value={searchQ}
                 onChange={e => setSearchQ(e.target.value)}
                 onKeyDown={e => e.key === "Enter" && handleLookup()}
-                className="h-8 text-[12px] flex-1"
+                className="h-10 text-[15px] flex-1"
               />
               <button
                 onClick={handleLookup}
                 disabled={!searchQ.trim() || lookupLoading}
-                className="h-8 px-3 rounded-[6px] text-[11px] font-medium disabled:opacity-40 inline-flex items-center gap-1"
-                style={{ background: "#C4793A", color: "#FAF2EB" }}>
+                className="h-10 px-3 rounded-[12px] text-[14px] font-medium disabled:opacity-40 inline-flex items-center gap-1"
+                style={{ background: "var(--terra)", color: "var(--arena)" }}>
                 {lookupLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Search className="w-3.5 h-3.5" />}
               </button>
             </div>
             {lookupResults.length > 0 && (
-              <div className="mt-1.5 rounded-[6px] border border-border bg-card overflow-hidden divide-y divide-border/60">
+              <div className="mt-1.5 rounded-[12px] border border-border bg-card overflow-hidden divide-y divide-border/60">
                 {lookupResults.map((r, i) => (
                   <button key={i} onClick={() => applyLookup(r)}
                     className="w-full text-left px-3 py-2 hover:bg-muted/50 transition-colors">
-                    <p className="text-[12px] font-medium truncate" style={{ color: "#2D1F0E" }}>{r.name}</p>
+                    <p className="text-[15px] font-medium truncate" style={{ color: "var(--noche)" }}>{r.name}</p>
                     {(r.city || r.country) && (
-                      <p className="text-[11px] text-muted-foreground truncate">{[r.city, r.country].filter(Boolean).join(", ")}</p>
+                      <p className="text-[14px] text-muted-foreground truncate">{[r.city, r.country].filter(Boolean).join(", ")}</p>
                     )}
                   </button>
                 ))}
               </div>
             )}
             {lookupDone && lookupResults.length === 0 && (
-              <p className="text-[11px] text-muted-foreground mt-1">Sin resultados. Rellena el nombre manualmente.</p>
+              <p className="text-[14px] text-muted-foreground mt-1">Sin resultados. Rellena el nombre manualmente.</p>
             )}
           </div>
 
           <div className="space-y-2 pt-1 border-t border-border/60">
-            <label className="text-[11px] text-muted-foreground block">Datos del hotel</label>
-            <Input placeholder="Nombre *" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} className="h-8 text-[12px]" />
+            <label className="text-[14px] text-muted-foreground block">Datos del hotel</label>
+            <Input placeholder="Nombre *" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} className="h-10 text-[15px]" />
             <div className="grid grid-cols-2 gap-2">
-              <Input placeholder="Ciudad *" value={form.city} onChange={e => setForm(f => ({ ...f, city: e.target.value }))} className="h-8 text-[12px]" />
+              <Input placeholder="Ciudad *" value={form.city} onChange={e => setForm(f => ({ ...f, city: e.target.value }))} className="h-10 text-[15px]" />
               <CountrySelectSmall value={form.country} onChange={v => setForm(f => ({ ...f, country: v }))} placeholder="País *" />
             </div>
-            <Input placeholder="Dirección" value={form.address} onChange={e => setForm(f => ({ ...f, address: e.target.value }))} className="h-8 text-[12px]" />
+            <Input placeholder="Dirección" value={form.address} onChange={e => setForm(f => ({ ...f, address: e.target.value }))} className="h-10 text-[15px]" />
             <div className="grid grid-cols-2 gap-2">
-              <Input placeholder="Teléfono" value={form.phone} onChange={e => setForm(f => ({ ...f, phone: e.target.value }))} className="h-8 text-[12px]" />
-              <Input placeholder="Web" value={form.website} onChange={e => setForm(f => ({ ...f, website: e.target.value }))} className="h-8 text-[12px]" />
+              <Input placeholder="Teléfono" value={form.phone} onChange={e => setForm(f => ({ ...f, phone: e.target.value }))} className="h-10 text-[15px]" />
+              <Input placeholder="Web" value={form.website} onChange={e => setForm(f => ({ ...f, website: e.target.value }))} className="h-10 text-[15px]" />
             </div>
             <button
               onClick={handleCreate}
               disabled={!form.name || !form.city || !form.country || saving}
-              className="h-8 px-4 rounded-[6px] text-[12px] font-medium disabled:opacity-40"
-              style={{ background: "#C4793A", color: "#FAF2EB" }}>
+              className="h-10 px-4 rounded-[12px] text-[15px] font-medium disabled:opacity-40"
+              style={{ background: "var(--terra)", color: "var(--arena)" }}>
               {saving ? "Guardando…" : "Crear y añadir"}
             </button>
           </div>
@@ -652,7 +652,7 @@ export function DayHotelPanel({
       {/* Apply to more days panel */}
       {mode === "apply-more" && (
         <div className="rounded-[8px] border border-border/60 p-3 space-y-2.5" style={{ background: "#F4F2FB" }}>
-          <p className="text-[11px] font-medium uppercase tracking-wide" style={{ color: "#3D2F6B" }}>
+          <p className="text-[14px] font-medium" style={{ color: "var(--indigo)" }}>
             ¿Aplicar a más días en {day.cityTo}?
           </p>
           <div className="space-y-1.5">
@@ -662,24 +662,24 @@ export function DayHotelPanel({
                 <button
                   key={candidate.id}
                   onClick={() => toggleDaySelection(candidate.id)}
-                  className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[6px] border transition-colors text-left"
+                  className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-[12px] border transition-colors text-left"
                   style={{
-                    borderColor: checked ? "#3D2F6B" : "var(--border)",
-                    background: checked ? "#EAE6F5" : "white",
+                    borderColor: checked ? "var(--indigo)" : "var(--border)",
+                    background: checked ? "var(--indigo-light)" : "white",
                   }}>
                   <div
                     className="w-4 h-4 rounded-[4px] border flex items-center justify-center shrink-0 transition-colors"
                     style={{
-                      borderColor: checked ? "#3D2F6B" : "#C0B8D8",
-                      background: checked ? "#3D2F6B" : "white",
+                      borderColor: checked ? "var(--indigo)" : "#C0B8D8",
+                      background: checked ? "var(--indigo)" : "white",
                     }}>
                     {checked && <Check className="w-2.5 h-2.5" style={{ color: "white" }} />}
                   </div>
-                  <span className="text-[12px] font-medium" style={{ color: "#2D1F0E" }}>
+                  <span className="text-[15px] font-medium" style={{ color: "var(--noche)" }}>
                     Día {candidate.dayNumber}
                   </span>
                   {candidate.cityTo && (
-                    <span className="text-[11px] text-muted-foreground">· {candidate.cityTo}</span>
+                    <span className="text-[14px] text-muted-foreground">· {candidate.cityTo}</span>
                   )}
                 </button>
               );
@@ -689,15 +689,15 @@ export function DayHotelPanel({
             <button
               onClick={handleApplyMore}
               disabled={applyingMore || selectedDayIds.size === 0}
-              className="h-8 px-4 rounded-[6px] text-[12px] font-medium disabled:opacity-40 inline-flex items-center gap-1.5"
-              style={{ background: "#3D2F6B", color: "white" }}>
+              className="h-10 px-4 rounded-[12px] text-[15px] font-medium disabled:opacity-40 inline-flex items-center gap-1.5"
+              style={{ background: "var(--indigo)", color: "white" }}>
               {applyingMore ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
               Aplicar a seleccionados
             </button>
             <button
               onClick={() => setMode("idle")}
               disabled={applyingMore}
-              className="h-8 px-3 rounded-[6px] text-[12px] text-muted-foreground hover:text-foreground border border-border disabled:opacity-40">
+              className="h-10 px-3 rounded-[12px] text-[15px] text-muted-foreground hover:text-foreground border border-border disabled:opacity-40">
               Solo este día
             </button>
           </div>

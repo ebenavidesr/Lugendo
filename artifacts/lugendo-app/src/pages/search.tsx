@@ -1,11 +1,13 @@
 import { useState } from "react";
-import { Link, useLocation } from "wouter";
+import { useLocation } from "wouter";
 import { useSearchItineraries, TripType } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
-import { TravelerHeader } from "@/components/layout/traveler-header";
+import { TravelerLayout } from "@/components/layout/traveler-layout";
+import { ItineraryCard } from "@/components/itinerary-card";
 import { ItineraryFilterBar } from "@/components/itinerary-filter-bar";
+import { Button } from "@/components/ui/button";
 import { ContactAgencyDialog } from "@/components/contact-agency-dialog";
-import { MapPin, Search as SearchIcon } from "lucide-react";
+import { LugendoCompass } from "@/components/logo";
 
 export default function SearchPage() {
   const [, navigate] = useLocation();
@@ -20,22 +22,18 @@ export default function SearchPage() {
     setContactTarget(target);
   };
 
-  const { data: results, isLoading } = useSearchItineraries({
+  const { data: results, isLoading, isError, refetch } = useSearchItineraries({
     ...(destination.trim() ? { destination: destination.trim() } : {}),
     ...(tripTypes.length ? { tripTypes } : {}),
     ...(maxBudget ? { maxBudget: parseInt(maxBudget) } : {}),
   });
 
   return (
-    <div className="min-h-screen bg-background text-foreground font-sans">
-      <TravelerHeader />
-
-      <main className="max-w-3xl w-full mx-auto px-4 py-8 font-sans">
-        <div className="mb-6">
-          <h1 className="text-2xl font-medium" style={{ color: "#2D1F0E" }}>Explora viajes</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">
-            Descubre itinerarios publicados por agencias de viajes en Lugendo. Sin necesidad de cuenta.
-          </p>
+    <TravelerLayout>
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-[34px] leading-[41px] font-medium tracking-[-0.02em]">Explorar</h1>
+          <p className="text-[17px] leading-6 mt-1" style={{ color: "var(--text-sec)" }}>Viajes publicados por agencias en Lugendo.</p>
         </div>
 
         <ItineraryFilterBar
@@ -48,46 +46,33 @@ export default function SearchPage() {
         />
 
         {isLoading ? (
-          <div className="text-center text-sm text-muted-foreground py-12">Buscando itinerarios…</div>
+          <div role="status" aria-label="Buscando viajes" className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {[0, 1, 2].map(i => <div key={i} className="h-72 rounded-[22px] bg-card animate-pulse" />)}
+          </div>
+        ) : isError ? (
+          <div className="rounded-[22px] bg-card p-8 text-center space-y-4">
+            <p className="text-[17px]">No hemos podido cargar los viajes. Comprueba tu conexión.</p>
+            <Button className="min-h-11 text-[16px]" onClick={() => void refetch()}>Volver a intentarlo</Button>
+          </div>
         ) : !results?.length ? (
-          <div className="text-center py-16">
-            <SearchIcon className="w-8 h-8 mx-auto mb-3 opacity-40" style={{ color: "#9C7A58" }} />
-            <p className="text-sm text-muted-foreground">No hay itinerarios que coincidan con tu búsqueda.</p>
+          <div className="rounded-[22px] bg-card px-6 py-12 flex flex-col items-center text-center gap-3">
+            <LugendoCompass size={56} variant="light" />
+            <h2 className="text-[20px] leading-[25px] font-medium">Ningún viaje coincide</h2>
+            <p className="text-[16px]" style={{ color: "var(--text-sec)" }}>Prueba con otro destino, sube el presupuesto o quita algún tipo de viaje.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {results.map(it => (
-              <div key={it.id} className="bg-card border border-border rounded-[14px] shadow-sm overflow-hidden flex flex-col">
-                <Link href={`/itinerarios/${it.id}`}>
-                  <div className="h-36 bg-muted" style={it.coverPhotoUrl ? { backgroundImage: `url(${it.coverPhotoUrl})`, backgroundSize: "cover", backgroundPosition: "center" } : { background: "#ECD5B8" }} />
-                </Link>
-                <div className="p-4 flex flex-col gap-1.5 flex-1">
-                  <Link href={`/itinerarios/${it.id}`} className="font-medium text-[14px] hover:underline" style={{ color: "#2D1F0E" }}>
-                    {it.name}
-                  </Link>
-                  <p className="text-[12px] text-muted-foreground flex items-center gap-1">
-                    <MapPin className="w-3 h-3" /> {it.countries.join(", ") || it.region || "—"} · {it.numDays}d
-                  </p>
-                  <Link href={`/${it.agency.slug}`} className="text-[12px] font-medium mt-1" style={{ color: "#C4793A" }}>
-                    {it.agency.name}
-                  </Link>
-                  <p className="text-[12px]" style={it.priceFrom != null ? { color: "#2D1F0E" } : { color: "#9C7A58" }}>
-                    {it.priceFrom != null
-                      ? <>Desde <span className="font-medium">{it.priceFrom}€</span>/persona</>
-                      : "Precio a consultar"}
-                  </p>
-                  <button
-                    onClick={() => openContact({ agencyId: it.agency.id, agencyName: it.agency.name, itineraryId: it.id, itineraryName: it.name })}
-                    className="text-[12px] font-medium mt-auto pt-2 text-left"
-                    style={{ color: "#C4793A" }}>
-                    Consultar sobre este viaje →
-                  </button>
-                </div>
-              </div>
+              <ItineraryCard
+                key={it.id}
+                itinerary={it}
+                agency={it.agency}
+                onContact={() => openContact({ agencyId: it.agency.id, agencyName: it.agency.name, itineraryId: it.id, itineraryName: it.name })}
+              />
             ))}
           </div>
         )}
-      </main>
+      </div>
 
       {contactTarget && (
         <ContactAgencyDialog
@@ -98,6 +83,6 @@ export default function SearchPage() {
           onClose={() => setContactTarget(null)}
         />
       )}
-    </div>
+    </TravelerLayout>
   );
 }
