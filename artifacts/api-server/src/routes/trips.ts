@@ -174,10 +174,11 @@ async function requireStaffTrip(req: Request, res: Response, next: NextFunction)
 }
 
 // Cambiar los hoteles de un viaje: el personal de su agencia, el dueño de un viaje personal o
-// quien lo tiene compartido con permiso completo. Con permiso de solo lectura, no.
+// quien lo tiene compartido con permiso completo. En un viaje de agencia, un viajero solo mira:
+// las invitaciones de agencia llevan permiso "full", pero el viaje es de la agencia.
 function canEditTripDays(access: TripDayAccessResult, session: { userId?: number; role?: string; agencyId?: number | null }): boolean {
   if (!access.trip) return false;
-  return managesAgency(session, access.trip.agencyId) || access.trip.ownerId === session.userId || access.permission === "full";
+  return managesAgency(session, access.trip.agencyId) || access.trip.ownerId === session.userId || (access.trip.agencyId == null && access.permission === "full");
 }
 
 function isAgencyStaffRole(role: string | undefined): boolean {

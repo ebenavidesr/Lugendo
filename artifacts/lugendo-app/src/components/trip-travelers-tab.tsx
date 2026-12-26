@@ -377,7 +377,7 @@ export function TripTravelersTab({ tripId, isOwner, canEdit, ownerLabel }: TripT
 
 // ─── Photo shares: frozen "photo" links for an external contact without an
 // account ("Invitada", task #141) ─────────────────────────────────────────────
-function TripPhotoSharesSection({ tripId }: { tripId: number }) {
+export function TripPhotoSharesSection({ tripId }: { tripId: number }) {
   const { toast } = useToast();
   const qc = useQueryClient();
   const { data: photoShares, isLoading } = useListTripPhotoShares(tripId);

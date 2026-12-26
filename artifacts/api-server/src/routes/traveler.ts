@@ -1508,8 +1508,18 @@ router.get("/me/trips/:tripId/countries", requireRoles("traveler"), async (req, 
   res.json(countries);
 });
 
-// ─── Helper: verify the requesting user is the trip owner OR has full permission ─
+// ─── Helper: dueño del viaje, o viaje PERSONAL compartido con permiso completo ─
+// En un viaje de agencia, quién viaja lo decide la agencia: un invitado no ve ni cambia la lista.
 async function canManageShares(tripId: number, userId: number): Promise<boolean> {
+  const [trip] = await db.select({ agencyId: tripsTable.agencyId, ownerId: tripsTable.ownerId })
+    .from(tripsTable).where(eq(tripsTable.id, tripId));
+  if (!trip) return false;
+  if (trip.ownerId === userId) return true;
+  return trip.agencyId == null && hasFullAccess(tripId, userId);
+}
+
+// ─── Helper: dueño del viaje, o acceso con permiso completo (también invitados de agencia) ─
+async function hasFullAccess(tripId: number, userId: number): Promise<boolean> {
   const [owned] = await db.select({ id: tripsTable.id }).from(tripsTable)
     .where(and(eq(tripsTable.id, tripId), eq(tripsTable.ownerId, userId)));
   if (owned) return true;
@@ -1660,7 +1670,8 @@ router.delete("/me/trips/:tripId/shares/:shareId", requireRoles("traveler"), asy
 
 /**
  * Returns the itineraryId for a trip if the user has edit access
- * (owner OR accepted share with permission='full').
+ * (owner OR accepted share with permission='full' on a personal trip). Agency
+ * invitations also carry permission='full', but only the agency edits its trips.
  * Returns false if the user has no edit access.
  */
 async function getTripEditAccess(tripId: number, userId: number): Promise<number | null | false> {
@@ -1703,10 +1714,11 @@ async function getTripEditAccess(tripId: number, userId: number): Promise<number
 
   // Fetch the trip's itineraryId (shared user can't auto-create itinerary)
   const [sharedTrip] = await db
-    .select({ itineraryId: tripsTable.itineraryId })
+    .select({ itineraryId: tripsTable.itineraryId, agencyId: tripsTable.agencyId })
     .from(tripsTable)
     .where(eq(tripsTable.id, tripId));
-  return sharedTrip ? (sharedTrip.itineraryId ?? null) : false;
+  if (!sharedTrip || sharedTrip.agencyId != null) return false;
+  return sharedTrip.itineraryId ?? null;
 }
 
 router.post("/me/trips/:tripId/days", requireRoles("traveler"), validate(PersonalTripDayInputSchema), async (req, res): Promise<void> => {
@@ -1995,7 +2007,7 @@ router.post("/me/trips/:tripId/photo-shares", requireRoles("traveler"), async (r
   const userId = req.session.userId!;
   const tripId = parseInt(Array.isArray(req.params.tripId) ? req.params.tripId[0] : req.params.tripId, 10);
 
-  if (!(await canManageShares(tripId, userId))) { res.status(403).json({ error: "Not your trip" }); return; }
+  if (!(await hasFullAccess(tripId, userId))) { res.status(403).json({ error: "Not your trip" }); return; }
 
   const snapshot = await buildTripPhotoSnapshot(tripId, userId);
   if (!snapshot) { res.status(404).json({ error: "Trip not found" }); return; }
@@ -2007,16 +2019,23 @@ router.post("/me/trips/:tripId/photo-shares", requireRoles("traveler"), async (r
 });
 
 // ─── List / revoke photo shares for a trip I own/manage ──────────────────────
+// El enlace es una copia y no cambia el viaje, así que un invitado de agencia puede crear los
+// suyos. Los de los demás solo los ve y los borra quien gestiona el viaje.
+async function visiblePhotoShares(tripId: number, userId: number) {
+  const inTrip = eq(tripPhotoSharesTable.tripId, tripId);
+  return (await canManageShares(tripId, userId)) ? inTrip : and(inTrip, eq(tripPhotoSharesTable.ownerId, userId));
+}
+
 router.get("/me/trips/:tripId/photo-shares", requireRoles("traveler"), async (req, res): Promise<void> => {
   const userId = req.session.userId!;
   const tripId = parseInt(Array.isArray(req.params.tripId) ? req.params.tripId[0] : req.params.tripId, 10);
 
-  if (!(await canManageShares(tripId, userId))) { res.status(403).json({ error: "Not your trip" }); return; }
+  if (!(await hasFullAccess(tripId, userId))) { res.status(403).json({ error: "Not your trip" }); return; }
 
   const shares = await db
     .select({ id: tripPhotoSharesTable.id, shareCode: tripPhotoSharesTable.shareCode, createdAt: tripPhotoSharesTable.createdAt })
     .from(tripPhotoSharesTable)
-    .where(eq(tripPhotoSharesTable.tripId, tripId));
+    .where(await visiblePhotoShares(tripId, userId));
   res.json(shares.map(s => ({ ...s, createdAt: s.createdAt.toISOString() })));
 });
 
@@ -2025,9 +2044,9 @@ router.delete("/me/trips/:tripId/photo-shares/:photoShareId", requireRoles("trav
   const tripId = parseInt(Array.isArray(req.params.tripId) ? req.params.tripId[0] : req.params.tripId, 10);
   const photoShareId = parseInt(Array.isArray(req.params.photoShareId) ? req.params.photoShareId[0] : req.params.photoShareId, 10);
 
-  if (!(await canManageShares(tripId, userId))) { res.status(403).json({ error: "Not your trip" }); return; }
+  if (!(await hasFullAccess(tripId, userId))) { res.status(403).json({ error: "Not your trip" }); return; }
 
-  await db.delete(tripPhotoSharesTable).where(and(eq(tripPhotoSharesTable.id, photoShareId), eq(tripPhotoSharesTable.tripId, tripId)));
+  await db.delete(tripPhotoSharesTable).where(and(eq(tripPhotoSharesTable.id, photoShareId), await visiblePhotoShares(tripId, userId)));
   res.sendStatus(204);
 });
 

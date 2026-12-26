@@ -15,6 +15,14 @@ Marca cada ítem a medida que lo pruebes. Actualiza este archivo cuando una feat
 - [x] **Mejora añadida a petición de Quique:** cuando el scraper no consigue el contenido de un país (`refreshCountryAdvisory`), se envía un email de alerta a `ebenavidesr@gmail.com` (`sendTravelAdvisoryFailureEmail`, `email.ts`) con el país y el mensaje de error. Deduplicado contra el `lastError` ya guardado — solo avisa quando el fallo es nuevo o el mensaje cambia, para no reenviar el mismo aviso en cada comprobación horaria de un país que sigue roto. El envío va en su propio try/catch: si Resend falla (dominio `lugendo.io` aún no verificado, ver nota de `CLAUDE.md` sobre sandbox), solo se loguea, nunca rompe el refresco del país
 - [ ] Verificación visual en navegador de que "Viaja Seguro" ya no muestra el bloque de navegación, y de que llega el email de alerta ante un fallo real — pendiente por falta de credenciales de viajero funcionales en local; recomendado revisar en producción los viajes afectados (trip_id 2 Sri Lanka, 44 Ruanda/Uganda, 46 Senegal, que tienen días con código de país). El email de alerta en sí puede no llegar a la bandeja real todavía si el dominio de Resend sigue sin verificar (mismo bloqueo ya documentado para el resto de emails transaccionales)
 
+### Bug — Un viajero invitado a un viaje de agencia solo lo consulta (2026-12-26)
+- [x] Probado con las rutas reales sobre una base inventada en memoria: 601 de 601 comprobaciones correctas. `typecheck` de servidor y web limpio
+- [ ] Viajero invitado por la agencia: ve el viaje completo, pero no el botón para añadir o quitar hoteles
+- [ ] Viajero invitado por la agencia: en la pestaña de viajeros ve a sus compañeros y sus propios enlaces para compartir, sin invitar ni quitar a nadie
+- [ ] Viajero invitado por la agencia: sigue pudiendo crear actividades por libre, notas, documentos, checklist y equipaje
+- [ ] Viajero con un viaje personal compartido en «Edición completa»: sigue editando días, hoteles, vuelos y accesos
+- [ ] Admin, manager, agente, asesor: editan el viaje y sus invitaciones igual que antes
+
 ### Bug — Permisos por agencia y por propietario en el resto de rutas (2026-12-26)
 - [x] Probado con las rutas reales sobre una base inventada en memoria, con todos los roles y dos agencias: 494 de 494 comprobaciones correctas. `pnpm --filter @workspace/api-server run typecheck` limpio
 - [ ] Admin: sigue pudiendo ver y editar viajes, itinerarios, hoteles, actividades y agencias de cualquier agencia

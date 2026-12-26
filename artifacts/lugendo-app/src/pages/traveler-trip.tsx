@@ -9,7 +9,7 @@ import type { TravelerTripDetailStatus, TransportMode, TravelerTripClassificatio
 import { useAuth } from "@/hooks/use-auth";
 import { TripDetailHeader, type Tab as ActiveTab } from "@/components/trip-detail-header";
 import { TripDayCard, type DayEditData } from "@/components/trip-day-card";
-import { TripTravelersTab } from "@/components/trip-travelers-tab";
+import { TripTravelersTab, TripPhotoSharesSection } from "@/components/trip-travelers-tab";
 import { TripCompanionsList } from "@/components/trip-companions-list";
 import { TripSafetyTab } from "@/components/trip-safety-tab";
 import { TripDocumentsTab } from "@/components/trip-documents-tab";
@@ -89,7 +89,9 @@ export default function TravelerTrip() {
   const [editMode, setEditMode] = useState(false);
 
   const isOwner = !!(trip && user && trip.ownerId === user.id);
-  const canEdit = isOwner || trip?.myPermission === "full";
+  // Un viaje de agencia solo lo edita la agencia, aunque la invitación lleve permiso completo.
+  const hasFullPermission = trip?.myPermission === "full";
+  const canEdit = isOwner || (hasFullPermission && !!trip?.isPersonal);
   const canEditPersonal = canEdit && !!trip?.isPersonal;
 
   const [expandedDays, setExpandedDays] = useState<Set<number>>(new Set<number>());
@@ -454,7 +456,9 @@ export default function TravelerTrip() {
       {activeTab === "travelers" && (
         <div className="space-y-4">
           <TripCompanionsList tripId={tripId} />
-          <TripTravelersTab tripId={tripId} isOwner={isOwner} canEdit={canEdit} />
+          {isOwner || trip.isPersonal
+            ? <TripTravelersTab tripId={tripId} isOwner={isOwner} canEdit={canEdit} />
+            : hasFullPermission && <TripPhotoSharesSection tripId={tripId} />}
         </div>
       )}
 
