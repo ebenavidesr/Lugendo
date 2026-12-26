@@ -118,7 +118,8 @@ export async function copyItineraryDaysToTrip(tripId: number, itineraryId: numbe
   const itinActivities = await db
     .select()
     .from(itineraryDayActivitiesTable)
-    .where(inArray(itineraryDayActivitiesTable.dayId, itinDays.map(d => d.id)));
+    .where(inArray(itineraryDayActivitiesTable.dayId, itinDays.map(d => d.id)))
+    .orderBy(itineraryDayActivitiesTable.sortOrder, itineraryDayActivitiesTable.id);
 
   if (itinActivities.length > 0) {
     await db.insert(tripDayActivitiesTable).values(
@@ -227,7 +228,8 @@ async function getTripDayActivityMap(dayIds: number[], currentUserId: number, tr
       CASE WHEN tda.start_time IS NULL THEN 1 ELSE 0 END,
       tda.start_time ASC,
       tda.sort_order ASC,
-      tda.created_at ASC
+      tda.created_at ASC,
+      tda.id ASC
   `);
   } catch (err: unknown) {
     const cause = (err as { cause?: { message?: string } })?.cause;

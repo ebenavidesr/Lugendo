@@ -290,7 +290,7 @@ router.get("/itineraries/:itineraryId/days/:dayId/activities", requireAuth, requ
     FROM itinerary_day_activities ida
     JOIN activities a ON a.id = ida.activity_id
     WHERE ida.day_id = ${dayId}
-    ORDER BY ida.sort_order, ida.created_at
+    ORDER BY ida.sort_order, ida.created_at, ida.id
   `);
   res.json((rows.rows as Array<Record<string, unknown>>).map(r => ({
     id: r.id,

@@ -54,6 +54,22 @@ export function norm(value: string | null | undefined): string {
   return (value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
 }
 
+const FILLER = new Set(["a", "al", "de", "del", "el", "la", "los", "las", "un", "una", "en", "por", "con", "y", "o", "e", "hacia", "desde", "hasta", "para"]);
+const keywords = (name: string) => [...new Set(norm(name).split(/[^a-z0-9]+/).filter(w => w && !FILLER.has(w)))];
+
+// Parecido entre dos nombres de actividad (0 si no son la misma). La IA puede escribir de otra
+// forma algo que ya estaba: "Visita del Lago Rosa en todo terreno" / "…en vehículo todo terreno".
+function sameActivityScore(a: string, b: string): number {
+  const x = keywords(a), y = keywords(b);
+  const shared = x.filter(w => y.includes(w));
+  const identical = shared.length === x.length && shared.length === y.length;
+  if (shared.length === 0 || (!identical && shared.length < 3)) return 0;
+  // En un trayecto el orden importa: del hotel al aeropuerto no es del aeropuerto al hotel.
+  if (/^(traslado|vuelo|ruta|salida|regreso|viaje|tren|trayecto|travesia)$/.test(x[0]) && shared.join() !== y.filter(w => x.includes(w)).join()) return 0;
+  const score = shared.length / Math.min(x.length, y.length);
+  return score >= 0.75 ? score + shared.length / 100 : 0;
+}
+
 function text(value: unknown, max = 300): string | null {
   if (typeof value !== "string") return null;
   return value.trim().slice(0, max) || null;
@@ -258,7 +274,27 @@ export function diffDocument(current: CurrentProgram, doc: ParsedDocument): { ch
       }
     }
 
+    // Las que siguen sin pareja a los dos lados y se parecen mucho: solo cambian de nombre.
+    const renamed = new Map<string, CurrentDay["activities"][number]>();
+    const unmatched = now.activities.filter(c => c.name && !activities.some(a => norm(a.name) === norm(c.name)) && !wantedIn.has(norm(c.name)));
+    const pairs = activities
+      .filter(a => !placedIn.has(norm(a.name)))
+      .flatMap(a => unmatched.map(c => ({ a, c, score: sameActivityScore(c.name, a.name) })))
+      .filter(p => p.score > 0)
+      .sort((p, q) => q.score - p.score);
+    for (const { a, c } of pairs) if (!renamed.has(a.name) && ![...renamed.values()].includes(c)) renamed.set(a.name, c);
+    // Con el nombre anterior al lado, por si ese cambio se deja sin marcar.
+    const order = activities.flatMap(a => [a.name, ...(renamed.has(a.name) ? [renamed.get(a.name)!.name] : [])]);
+
     activities.forEach((a, i) => {
+      const old = renamed.get(a.name);
+      if (old) {
+        const startTime = a.startTime && a.startTime !== old.startTime?.slice(0, 5) ? a.startTime : null;
+        const notes = a.notes && !old.notes && !old.hasDescription ? a.notes : null;
+        push(`activity-${i}`, "Nombre de la actividad", withTime(old), [withTime({ name: a.name, startTime: startTime ?? old.startTime }), notes].filter(Boolean).join("\n"), true,
+          { type: "updateActivity", dayNumber: n, name: old.name, newName: a.name, ...(startTime ? { startTime } : {}), ...(notes ? { notes } : {}) });
+        return;
+      }
       const same = now.activities.find(c => norm(c.name) === norm(a.name));
       if (same) {
         const startTime = a.startTime && a.startTime !== same.startTime?.slice(0, 5) ? a.startTime : null;
@@ -272,13 +308,13 @@ export function diffDocument(current: CurrentProgram, doc: ParsedDocument): { ch
       const from = movesFrom(a.name, n);
       if (from != null) {
         push(`activity-${i}`, "Actividad que cambia de día", `Día ${from} · ${a.name}`, `Día ${n} · ${withTime(a)}`, true,
-          { type: "moveActivity", dayNumber: n, fromDay: from, name: a.name, ...(a.startTime ? { startTime: a.startTime } : {}) });
+          { type: "moveActivity", dayNumber: n, fromDay: from, name: a.name, ...(a.startTime ? { startTime: a.startTime } : {}), order });
         return;
       }
-      push(`activity-${i}`, "Actividad nueva", null, [withTime(a), a.notes].filter(Boolean).join("\n"), true, { type: "addActivity", dayNumber: n, ...a });
+      push(`activity-${i}`, "Actividad nueva", null, [withTime(a), a.notes].filter(Boolean).join("\n"), true, { type: "addActivity", dayNumber: n, ...a, order });
     });
     now.activities.forEach((a, i) => {
-      if (activities.some(d => norm(d.name) === norm(a.name))) return;
+      if (activities.some(d => norm(d.name) === norm(a.name)) || [...renamed.values()].includes(a)) return;
       const wanted = wantedIn.get(norm(a.name)) ?? [];
       if (wanted.length === 1 && movesFrom(a.name, wanted[0]) === n) return;
       push(`remove-${i}`, "Actividad que ya no aparece", withTime(a), null, false, { type: "removeActivity", dayNumber: n, name: a.name });
@@ -291,12 +327,14 @@ export function diffDocument(current: CurrentProgram, doc: ParsedDocument): { ch
 export interface UpdateTarget { kind: "trip" | "itinerary"; id: number; agencyId: number | null; userId: number }
 
 type HotelOp = Omit<Extract<DocumentUpdateOp, { type: "hotel" }>, "type" | "dayNumber" | "replaces">;
-type ActivityOp = Omit<Extract<DocumentUpdateOp, { type: "addActivity" }>, "type" | "dayNumber">;
+type ActivityOp = Omit<Extract<DocumentUpdateOp, { type: "addActivity" }>, "type" | "dayNumber" | "order">;
 
 export async function applyDocumentChanges(target: UpdateTarget, ops: DocumentUpdateOp[]): Promise<number> {
   const isTrip = target.kind === "trip";
   return db.transaction(async tx => {
     let applied = 0;
+    // Lo añadido a días que ya existían, para colocarlo al final donde lo pone el documento.
+    const toPlace = new Map<number, { order: string[]; names: string[] }>();
     const days = new Map<number, number>();
     const rows = isTrip
       ? await tx.select({ id: tripDaysTable.id, n: tripDaysTable.dayNumber }).from(tripDaysTable).where(eq(tripDaysTable.tripId, target.id)).orderBy(tripDaysTable.id)
@@ -361,6 +399,7 @@ export async function applyDocumentChanges(target: UpdateTarget, ops: DocumentUp
         case "hotel": await setHotel(tx, target, dayId, op, op.replaces); break;
         case "addActivity":
           if (!await addActivity(tx, target, dayId, op)) continue;
+          if (op.order) toPlace.set(dayId, { order: op.order, names: [...(toPlace.get(dayId)?.names ?? []), op.name] });
           break;
         case "updateActivity":
         case "moveActivity":
@@ -373,18 +412,25 @@ export async function applyDocumentChanges(target: UpdateTarget, ops: DocumentUp
             else await tx.delete(itineraryDayActivitiesTable).where(eq(itineraryDayActivitiesTable.id, link.id));
             break;
           }
+          const newName = op.type === "updateActivity" ? op.newName : undefined;
+          if (newName && (await dayActivities(tx, target, dayId)).some(a => a.id !== link.id && norm(a.name) === norm(newName))) continue;
           const patch = {
+            // En un viaje basta con el título propio: conserva la ficha, las notas y los participantes.
+            ...(newName ? (isTrip ? { activityTitle: newName } : { activityId: await findOrCreateActivity(tx, target, { name: newName }) }) : {}),
             ...(op.type === "moveActivity" ? { dayId } : op.notes ? { notes: op.notes } : {}),
             ...(op.startTime ? { startTime: op.startTime } : {}),
           };
           if (Object.keys(patch).length === 0) continue;
           if (isTrip) await tx.update(tripDayActivitiesTable).set(patch).where(eq(tripDayActivitiesTable.id, link.id));
           else await tx.update(itineraryDayActivitiesTable).set(patch).where(eq(itineraryDayActivitiesTable.id, link.id));
+          if (op.type === "moveActivity" && op.order) toPlace.set(dayId, { order: op.order, names: [...(toPlace.get(dayId)?.names ?? []), op.name] });
           break;
         }
       }
       applied++;
     }
+
+    for (const [dayId, { order, names }] of toPlace) await placeActivities(tx, target, dayId, order, names);
 
     if (!isTrip && days.size > 0) {
       const last = Math.max(...days.keys());
@@ -410,10 +456,48 @@ async function dayActivities(tx: Tx, target: UpdateTarget, dayId: number): Promi
     .where(eq(itineraryDayActivitiesTable.dayId, dayId));
 }
 
+// Coloca las actividades recién llegadas junto a su vecina en el documento. Las demás, también
+// las que alguien añadió por su cuenta, conservan su orden entre ellas.
+async function placeActivities(tx: Tx, target: UpdateTarget, dayId: number, order: string[], added: string[]): Promise<void> {
+  const isTrip = target.kind === "trip";
+  const included = new Map((await dayActivities(tx, target, dayId)).map(a => [a.id, norm(a.name)]));
+  const all = isTrip
+    ? await tx.select({ id: tripDayActivitiesTable.id, sortOrder: tripDayActivitiesTable.sortOrder }).from(tripDayActivitiesTable).where(eq(tripDayActivitiesTable.dayId, dayId)).orderBy(tripDayActivitiesTable.sortOrder, tripDayActivitiesTable.id)
+    : await tx.select({ id: itineraryDayActivitiesTable.id, sortOrder: itineraryDayActivitiesTable.sortOrder }).from(itineraryDayActivitiesTable).where(eq(itineraryDayActivitiesTable.dayId, dayId)).orderBy(itineraryDayActivitiesTable.sortOrder, itineraryDayActivitiesTable.id);
+  const wanted = order.map(norm);
+  const pending = new Set(added.map(norm));
+  const isNew = (id: number) => pending.has(included.get(id) ?? "");
+  const list = all.filter(a => !isNew(a.id));
+  const incoming = all.filter(a => isNew(a.id)).sort((a, b) => wanted.indexOf(included.get(a.id)!) - wanted.indexOf(included.get(b.id)!));
+  for (const item of incoming) {
+    const at = wanted.indexOf(included.get(item.id)!);
+    const positionOf = (name: string) => list.findIndex(a => included.get(a.id) === name);
+    const before = wanted.slice(0, Math.max(at, 0)).reverse().map(positionOf).find(i => i >= 0);
+    const after = wanted.slice(at + 1).map(positionOf).find(i => i >= 0);
+    list.splice(before !== undefined ? before + 1 : after ?? list.length, 0, item);
+  }
+  for (const [sortOrder, item] of list.entries()) {
+    if (item.sortOrder === sortOrder) continue;
+    if (isTrip) await tx.update(tripDayActivitiesTable).set({ sortOrder }).where(eq(tripDayActivitiesTable.id, item.id));
+    else await tx.update(itineraryDayActivitiesTable).set({ sortOrder }).where(eq(itineraryDayActivitiesTable.id, item.id));
+  }
+}
+
 async function addActivity(tx: Tx, target: UpdateTarget, dayId: number, op: ActivityOp): Promise<boolean> {
   const existing = await dayActivities(tx, target, dayId);
   if (existing.some(a => norm(a.name) === norm(op.name))) return false;
 
+  const activityId = await findOrCreateActivity(tx, target, op);
+  const link = {
+    dayId, activityId, sortOrder: Math.max(-1, ...existing.map(a => a.sortOrder)) + 1,
+    startTime: op.startTime ?? null, notes: op.notes ?? null,
+  };
+  if (target.kind === "trip") await tx.insert(tripDayActivitiesTable).values({ ...link, createdByUserId: target.userId });
+  else await tx.insert(itineraryDayActivitiesTable).values(link);
+  return true;
+}
+
+async function findOrCreateActivity(tx: Tx, target: UpdateTarget, op: { name: string; activityType?: string | null }): Promise<number> {
   const catalogue = await tx
     .select({ id: activitiesTable.id, agencyId: activitiesTable.agencyId })
     .from(activitiesTable)
@@ -426,13 +510,7 @@ async function addActivity(tx: Tx, target: UpdateTarget, dayId: number, op: Acti
     const category = op.activityType ? ACTIVITY_CATEGORY[op.activityType] ?? "other" : null;
     [{ id: activityId }] = await tx.insert(activitiesTable).values({ agencyId: target.agencyId, name: op.name, category }).returning({ id: activitiesTable.id });
   }
-  const link = {
-    dayId, activityId, sortOrder: Math.max(-1, ...existing.map(a => a.sortOrder)) + 1,
-    startTime: op.startTime ?? null, notes: op.notes ?? null,
-  };
-  if (target.kind === "trip") await tx.insert(tripDayActivitiesTable).values({ ...link, createdByUserId: target.userId });
-  else await tx.insert(itineraryDayActivitiesTable).values(link);
-  return true;
+  return activityId;
 }
 
 async function setHotel(

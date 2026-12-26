@@ -626,6 +626,9 @@ const docHotel = {
 };
 const docActivity = { name: docName, startTime: docTime, notes: docText, activityType: docShort };
 
+// Actividades del día en el orden del documento, para colocar las que se añaden.
+const docOrder = z.array(docName).max(150).optional();
+
 export const DocumentUpdateOpSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("dates"), startDate: docIsoDate, endDate: docIsoDate }),
   z.object({ type: z.literal("flights"), direction: z.enum(["outbound", "return"]), legs: z.array(FlightLegSchema).min(1).max(20) }),
@@ -639,9 +642,9 @@ export const DocumentUpdateOpSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("description"), dayNumber: docDay, value: z.string().min(1).max(10000) }),
   z.object({ type: z.literal("meals"), dayNumber: docDay, value: z.string().min(1).max(300) }),
   z.object({ type: z.literal("hotel"), dayNumber: docDay, ...docHotel, replaces: z.array(z.string().max(300)).max(10) }),
-  z.object({ type: z.literal("addActivity"), dayNumber: docDay, ...docActivity }),
-  z.object({ type: z.literal("updateActivity"), dayNumber: docDay, name: docName, startTime: docTime, notes: docText }),
-  z.object({ type: z.literal("moveActivity"), dayNumber: docDay, fromDay: docDay, name: docName, startTime: docTime }),
+  z.object({ type: z.literal("addActivity"), dayNumber: docDay, ...docActivity, order: docOrder }),
+  z.object({ type: z.literal("updateActivity"), dayNumber: docDay, name: docName, newName: docName.optional(), startTime: docTime, notes: docText }),
+  z.object({ type: z.literal("moveActivity"), dayNumber: docDay, fromDay: docDay, name: docName, startTime: docTime, order: docOrder }),
   z.object({ type: z.literal("removeActivity"), dayNumber: docDay, name: docName }),
 ]);
 

@@ -150,7 +150,7 @@ router.get("/search/itineraries/:itineraryId", async (req, res): Promise<void> =
       .from(itineraryDayActivitiesTable)
       .innerJoin(activitiesTable, eq(itineraryDayActivitiesTable.activityId, activitiesTable.id))
       .where(inArray(itineraryDayActivitiesTable.dayId, dayIds))
-      .orderBy(asc(itineraryDayActivitiesTable.sortOrder)),
+      .orderBy(asc(itineraryDayActivitiesTable.sortOrder), asc(itineraryDayActivitiesTable.id)),
   ]);
 
   const hotelsByDay = new Map<number, typeof hotelRows>();

@@ -16,7 +16,10 @@ Marca cada ítem a medida que lo pruebes. Actualiza este archivo cuando una feat
 - [x] Pantallas en móvil y escritorio: subir, pegar texto, revisar, error y sin cambios
 - [x] Si falla la lectura, el mensaje distingue la causa (clave o saldo de la IA, saturación, conexión, documento largo) con un código
 - [x] Una fecha de vuelta anterior a la salida (errata del documento) no impide actualizar las fechas
-- [ ] Con un documento real, viajero: menú "…" del viaje → "Actualizar con un documento"
+- [x] Con un documento real, viajero (Senegal, 2026-12-26): lee el PDF y guarda; de ahí salen los dos arreglos siguientes
+- [x] Una actividad que solo cambia de nombre se propone como cambio de nombre, sin duplicarla; un trayecto inverso cuenta como otro
+- [x] Las actividades nuevas se colocan donde las pone el documento y el orden de cada día es estable
+- [ ] Volver a comparar el PDF de Senegal: no repite actividades
 - [ ] Con un documento real, agencia: en la ficha de un viaje y en la de un itinerario con días
 - [ ] Los viajeros de un viaje de agencia reciben un solo email al guardar
 - [ ] El alta con documento ("Nuevo viaje" y "Rellenar desde archivo") sigue funcionando

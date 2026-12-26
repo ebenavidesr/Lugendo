@@ -43,7 +43,7 @@ async function loadItineraryDays(itineraryId: number): Promise<CurrentDay[]> {
     .from(itineraryDayActivitiesTable)
     .innerJoin(activitiesTable, eq(itineraryDayActivitiesTable.activityId, activitiesTable.id))
     .where(inArray(itineraryDayActivitiesTable.dayId, ids))
-    .orderBy(itineraryDayActivitiesTable.sortOrder);
+    .orderBy(itineraryDayActivitiesTable.sortOrder, itineraryDayActivitiesTable.id);
   return days.map(d => ({
     dayNumber: d.dayNumber, cityFrom: d.cityFrom, cityTo: d.cityTo, transport: d.transport, description: d.description, meals: d.meals,
     hotels: (hotels[d.id] ?? []).map(h => ({ name: h.hotelName, address: h.hotelAddress, phone: h.hotelPhone })),
@@ -67,7 +67,7 @@ async function loadTrip(tripId: number): Promise<CurrentProgram> {
       .from(tripDayActivitiesTable)
       .leftJoin(activitiesTable, eq(tripDayActivitiesTable.activityId, activitiesTable.id))
       .where(and(inArray(tripDayActivitiesTable.dayId, ids), eq(tripDayActivitiesTable.included, true)))
-      .orderBy(tripDayActivitiesTable.sortOrder);
+      .orderBy(tripDayActivitiesTable.sortOrder, tripDayActivitiesTable.id);
     const activities: Record<number, typeof links> = {};
     for (const link of links) (activities[link.dayId] ??= []).push(link);
     // Se compara con lo mismo que ve la persona, que incluye lo que se toma del itinerario.

@@ -545,6 +545,7 @@ router.post("/trips", requireRoles("admin", "manager", "agent", "advisor"), vali
             .select()
             .from(itineraryDayActivitiesTable)
             .where(inArray(itineraryDayActivitiesTable.dayId, itinDayIds))
+            .orderBy(itineraryDayActivitiesTable.sortOrder, itineraryDayActivitiesTable.id)
         : [];
 
       if (itinActivities.length > 0) {
@@ -807,7 +808,8 @@ router.get("/trips/:tripId/days/:dayId/activities", requireAuth, async (req, res
       CASE WHEN tda.start_time IS NULL THEN 1 ELSE 0 END,
       tda.start_time ASC,
       tda.sort_order ASC,
-      tda.created_at ASC
+      tda.created_at ASC,
+      tda.id ASC
   `);
 
   const session = { userId: currentUserId, role: req.session.role, agencyId: req.session.agencyId };
