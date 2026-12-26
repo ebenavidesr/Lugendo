@@ -185,7 +185,7 @@ router.patch("/trips/:tripId/invitations/:invitationId", requireRoles("admin", "
   const [updated] = await db
     .update(tripSharesTable)
     .set({ segment: segment ?? null })
-    .where(and(eq(tripSharesTable.id, invitationId), eq(tripSharesTable.origin, "agency")))
+    .where(and(eq(tripSharesTable.id, invitationId), eq(tripSharesTable.tripId, tripId), eq(tripSharesTable.origin, "agency")))
     .returning();
   if (!updated) { res.status(404).json({ error: "Not found" }); return; }
 
@@ -203,7 +203,7 @@ router.delete("/trips/:tripId/invitations/:invitationId", requireRoles("admin", 
     res.status(403).json({ error: "No autorizado para eliminar invitaciones de este viaje" });
     return;
   }
-  await db.delete(tripSharesTable).where(and(eq(tripSharesTable.id, invitationId), eq(tripSharesTable.origin, "agency")));
+  await db.delete(tripSharesTable).where(and(eq(tripSharesTable.id, invitationId), eq(tripSharesTable.tripId, tripId), eq(tripSharesTable.origin, "agency")));
   res.sendStatus(204);
 });
 

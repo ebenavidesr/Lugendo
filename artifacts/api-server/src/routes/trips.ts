@@ -1,4 +1,4 @@
-import { Router, type IRouter } from "express";
+import { Router, type IRouter, type Request, type Response, type NextFunction } from "express";
 import { eq, and, sql, inArray, or } from "drizzle-orm";
 import { db } from "@workspace/db";
 import {
@@ -9,6 +9,7 @@ import {
   tripNotesTable, tripLinksTable,
 } from "@workspace/db";
 import { requireAuth, requireRoles } from "../middlewares/auth";
+import { canAccessItinerary, managesAgency, paramId } from "../lib/access";
 import { validate } from "../middlewares/validate";
 import {
   TripInputSchema, TripUpdateSchema, TripDayUpdateSchema,
@@ -91,6 +92,8 @@ export interface TripDayAccessResult {
   // memberType, for the rare check that needs to tell the two trip_shares origins apart
   // (e.g. "use as template" only makes sense for a personal share, task #161).
   origin?: "agency" | "traveler" | null;
+  // Permission of that same trip_shares row; undefined for owner/staff access.
+  permission?: "full" | "read";
 }
 
 /**
@@ -126,14 +129,14 @@ export async function verifyTripAccessCore(
     if (trip.ownerId === userId) return { authorized: true, reason: "", trip: tripInfo, memberType: null };
 
     const [share] = await db
-      .select({ id: tripSharesTable.id, memberType: tripSharesTable.memberType, origin: tripSharesTable.origin })
+      .select({ id: tripSharesTable.id, memberType: tripSharesTable.memberType, origin: tripSharesTable.origin, permission: tripSharesTable.permission })
       .from(tripSharesTable)
       .where(and(
         eq(tripSharesTable.tripId, tripId),
         eq(tripSharesTable.sharedWithUserId, userId),
         eq(tripSharesTable.status, "accepted"),
       ));
-    if (share) return { authorized: true, reason: "", trip: tripInfo, memberType: share.memberType, origin: share.origin };
+    if (share) return { authorized: true, reason: "", trip: tripInfo, memberType: share.memberType, origin: share.origin, permission: share.permission };
   }
 
   return { authorized: false, reason: "Not authorized for this trip" };
@@ -159,6 +162,22 @@ async function verifyTripDayAccess(
   if (!day) return { authorized: false, reason: "Day not found in this trip" };
 
   return verifyTripAccessCore(tripId, userId, agencyId, role);
+}
+
+// Back office: el viaje tiene que ser de la agencia de quien lo pide (admin, cualquiera).
+async function requireStaffTrip(req: Request, res: Response, next: NextFunction): Promise<void> {
+  const id = paramId(req, "tripId");
+  const [trip] = Number.isNaN(id) ? [] : await db.select({ agencyId: tripsTable.agencyId }).from(tripsTable).where(eq(tripsTable.id, id));
+  if (!trip) { res.status(404).json({ error: "Not found" }); return; }
+  if (!managesAgency(req.session, trip.agencyId)) { res.status(403).json({ error: "Forbidden" }); return; }
+  next();
+}
+
+// Cambiar los hoteles de un viaje: el personal de su agencia, el dueño de un viaje personal o
+// quien lo tiene compartido con permiso completo. Con permiso de solo lectura, no.
+function canEditTripDays(access: TripDayAccessResult, session: { userId?: number; role?: string; agencyId?: number | null }): boolean {
+  if (!access.trip) return false;
+  return managesAgency(session, access.trip.agencyId) || access.trip.ownerId === session.userId || access.permission === "full";
 }
 
 function isAgencyStaffRole(role: string | undefined): boolean {
@@ -452,6 +471,13 @@ router.post("/trips", requireRoles("admin", "manager", "agent", "advisor"), vali
   const { name, description, itineraryId, startDate, endDate, maxCapacity, airline, flightNumber, flightTime, reservationCode, flightNotes, returnAirline, returnFlightNumber, returnFlightTime, returnReservationCode, outboundFlights, returnFlights } = req.body;
   const agencyId = req.session.agencyId;
   if (!agencyId) { res.status(400).json({ error: "No agency associated" }); return; }
+  if (itineraryId) {
+    const [source] = await db
+      .select({ agencyId: itinerariesTable.agencyId, createdBy: itinerariesTable.createdBy })
+      .from(itinerariesTable)
+      .where(eq(itinerariesTable.id, itineraryId));
+    if (!source || !canAccessItinerary(req.session, source)) { res.status(403).json({ error: "No tienes acceso a este itinerario" }); return; }
+  }
 
   const [trip] = await db
     .insert(tripsTable)
@@ -542,7 +568,7 @@ router.post("/trips", requireRoles("admin", "manager", "agent", "advisor"), vali
   res.status(201).json(serializeTrip({ ...trip, itineraryName: null, invitedCount: 0, acceptedCount: 0 }));
 });
 
-router.get("/trips/:tripId", requireAuth, async (req, res): Promise<void> => {
+router.get("/trips/:tripId", requireRoles("admin", "manager", "agent", "advisor"), requireStaffTrip, async (req, res): Promise<void> => {
   const id = parseInt(Array.isArray(req.params.tripId) ? req.params.tripId[0] : req.params.tripId, 10);
   const [row] = await db
     .select({ t: tripsTable, itineraryName: itinerariesTable.name })
@@ -587,7 +613,7 @@ router.get("/trips/:tripId", requireAuth, async (req, res): Promise<void> => {
 });
 
 // ─── TRIP DAY CREATE (back-office) ───────────────────────────────────────────
-router.post("/trips/:tripId/days", requireRoles("admin", "manager", "agent", "advisor"), validate(PersonalTripDayInputSchema), async (req, res): Promise<void> => {
+router.post("/trips/:tripId/days", requireRoles("admin", "manager", "agent", "advisor"), requireStaffTrip, validate(PersonalTripDayInputSchema), async (req, res): Promise<void> => {
   const tripId = parseInt(Array.isArray(req.params.tripId) ? req.params.tripId[0] : req.params.tripId, 10);
   const { dayNumber, cityFrom, cityTo, cityFromCountry, cityToCountry, transport, description, isTransitNight } = req.body;
 
@@ -614,7 +640,7 @@ router.post("/trips/:tripId/days", requireRoles("admin", "manager", "agent", "ad
 });
 
 // ─── TRIP DAY DELETE (back-office) ───────────────────────────────────────────
-router.delete("/trips/:tripId/days/:dayId", requireRoles("admin", "manager", "agent", "advisor"), async (req, res): Promise<void> => {
+router.delete("/trips/:tripId/days/:dayId", requireRoles("admin", "manager", "agent", "advisor"), requireStaffTrip, async (req, res): Promise<void> => {
   const tripId = parseInt(Array.isArray(req.params.tripId) ? req.params.tripId[0] : req.params.tripId, 10);
   const dayId = parseInt(Array.isArray(req.params.dayId) ? req.params.dayId[0] : req.params.dayId, 10);
 
@@ -636,7 +662,7 @@ router.delete("/trips/:tripId/days/:dayId", requireRoles("admin", "manager", "ag
 });
 
 // ─── TRIP DAY UPDATE (back-office) ───────────────────────────────────────────
-router.patch("/trips/:tripId/days/:dayId", requireAuth, validate(TripDayUpdateSchema), async (req, res): Promise<void> => {
+router.patch("/trips/:tripId/days/:dayId", requireRoles("admin", "manager", "agent", "advisor"), requireStaffTrip, validate(TripDayUpdateSchema), async (req, res): Promise<void> => {
   const tripId = parseInt(Array.isArray(req.params.tripId) ? req.params.tripId[0] : req.params.tripId, 10);
   const dayId = parseInt(Array.isArray(req.params.dayId) ? req.params.dayId[0] : req.params.dayId, 10);
   const { dayNumber, cityFrom, cityTo, cityFromCountry, cityToCountry, transport, description, isTransitNight, photoUrl } = req.body;
@@ -684,6 +710,8 @@ router.patch("/trips/:tripId/days/:dayId", requireAuth, validate(TripDayUpdateSc
 // ─── TRIP DAY HOTELS ─────────────────────────────────────────────────────────
 router.get("/trips/:tripId/days/:dayId/hotels", requireAuth, async (req, res): Promise<void> => {
   const dayId = parseInt(Array.isArray(req.params.dayId) ? req.params.dayId[0] : req.params.dayId, 10);
+  const access = await verifyTripDayAccess(paramId(req, "tripId"), dayId, req.session.userId!, req.session.agencyId, req.session.role);
+  if (!access.authorized) { res.status(403).json({ error: access.reason }); return; }
   const hotelMap = await getTripDayHotelMap([dayId]);
   res.json(hotelMap[dayId] ?? []);
 });
@@ -695,6 +723,7 @@ router.post("/trips/:tripId/days/:dayId/hotels", requireAuth, validate(DayHotelI
 
   const access = await verifyTripDayAccess(tripId, dayId, currentUserId, req.session.agencyId, req.session.role);
   if (!access.authorized) { res.status(403).json({ error: access.reason }); return; }
+  if (!canEditTripDays(access, req.session)) { res.status(403).json({ error: "No tienes permisos para editar este viaje" }); return; }
 
   const { hotelId, segment } = req.body as { hotelId: number; segment: "basic" | "standard" | "premium" };
   if (!hotelId) { res.status(400).json({ error: "hotelId is required" }); return; }
@@ -727,6 +756,7 @@ router.delete("/trips/:tripId/days/:dayId/hotels/:assignmentId", requireAuth, as
 
   const access = await verifyTripDayAccess(tripId, dayId, currentUserId, req.session.agencyId, req.session.role);
   if (!access.authorized) { res.status(403).json({ error: access.reason }); return; }
+  if (!canEditTripDays(access, req.session)) { res.status(403).json({ error: "No tienes permisos para editar este viaje" }); return; }
 
   await db.delete(tripDayHotelsTable).where(and(eq(tripDayHotelsTable.id, assignmentId), eq(tripDayHotelsTable.tripDayId, dayId)));
   res.sendStatus(204);
@@ -989,6 +1019,13 @@ router.patch("/trips/:tripId/days/:dayId/activities/:linkId", requireAuth, valid
   // created that specific activity (replaces the old "any trip participant can edit" rule).
   if (!canManageActivity(trip, { included: existing.included, createdByUserId: existing.createdByUserId }, session)) {
     res.status(403).json({ error: "No tienes permiso para editar esta actividad" });
+    return;
+  }
+
+  // Marcarla como incluida la convierte en parte del programa oficial, y eso es del creador del
+  // viaje: la misma regla que al crearla.
+  if (req.body.included === true && !existing.included && !isTripCreator(trip, session)) {
+    res.status(403).json({ error: "Solo el creador del viaje puede añadir actividades incluidas" });
     return;
   }
 
@@ -1297,7 +1334,7 @@ router.get("/trips/:tripId/members", requireAuth, async (req, res): Promise<void
   res.json({ members: await listTripMembers(tripId) });
 });
 
-router.get("/trips/:tripId/usage", requireAuth, async (req, res): Promise<void> => {
+router.get("/trips/:tripId/usage", requireRoles("admin", "manager", "agent", "advisor"), requireStaffTrip, async (req, res): Promise<void> => {
   const id = parseInt(Array.isArray(req.params.tripId) ? req.params.tripId[0] : req.params.tripId, 10);
   const shares = await db
     .select({ id: tripSharesTable.id, email: tripSharesTable.sharedWithEmail, origin: tripSharesTable.origin })
@@ -1307,7 +1344,7 @@ router.get("/trips/:tripId/usage", requireAuth, async (req, res): Promise<void> 
   res.json({ travelers });
 });
 
-router.patch("/trips/:tripId", requireRoles("admin", "manager", "agent", "advisor"), validate(TripUpdateSchema), async (req, res): Promise<void> => {
+router.patch("/trips/:tripId", requireRoles("admin", "manager", "agent", "advisor"), requireStaffTrip, validate(TripUpdateSchema), async (req, res): Promise<void> => {
   const id = parseInt(Array.isArray(req.params.tripId) ? req.params.tripId[0] : req.params.tripId, 10);
   const fields = req.body;
   const [before] = await db.select({ startDate: tripsTable.startDate, endDate: tripsTable.endDate }).from(tripsTable).where(eq(tripsTable.id, id));
@@ -1763,15 +1800,17 @@ router.delete("/trips/:tripId", requireAuth, async (req, res): Promise<void> => 
   const id = parseInt(Array.isArray(req.params.tripId) ? req.params.tripId[0] : req.params.tripId, 10);
   const { role, userId } = req.session;
 
-  // Admins/managers/advisors can delete any trip; travelers can only delete their own
+  // Admins can delete any trip, managers/advisors their agency's, travelers only their own
   if (role === "traveler") {
     const [owned] = await db
       .select({ id: tripsTable.id })
       .from(tripsTable)
       .where(and(eq(tripsTable.id, id), eq(tripsTable.ownerId, userId!)));
     if (!owned) { res.status(403).json({ error: "No tienes permisos para eliminar este viaje" }); return; }
-  } else if (role !== "admin" && role !== "manager" && role !== "advisor") {
-    res.status(403).json({ error: "Forbidden" }); return;
+  } else {
+    const [trip] = await db.select({ agencyId: tripsTable.agencyId }).from(tripsTable).where(eq(tripsTable.id, id));
+    if (!trip) { res.status(404).json({ error: "Not found" }); return; }
+    if (role === "agent" || !managesAgency(req.session, trip.agencyId)) { res.status(403).json({ error: "Forbidden" }); return; }
   }
 
   // Count accepted travelers (agency invites + personal shares)

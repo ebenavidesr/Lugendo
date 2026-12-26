@@ -1,12 +1,24 @@
-import { Router, type IRouter } from "express";
+import { Router, type IRouter, type Request, type Response } from "express";
 import { eq, isNull, or, sql } from "drizzle-orm";
 import { db } from "@workspace/db";
 import { activitiesTable } from "@workspace/db";
 import { requireAuth, requireRoles } from "../middlewares/auth";
+import { canSeeCatalogItem, isActivityOnlyUsedBy, managesAgency, paramId } from "../lib/access";
 import { validate } from "../middlewares/validate";
 import { ActivityInputSchema, ActivityUpdateSchema } from "../lib/schemas";
 
 const router: IRouter = Router();
+
+// Carga la actividad y comprueba que se pueda gestionar. Responde y devuelve false si no.
+async function checkManagesActivity(req: Request, res: Response): Promise<boolean> {
+  const id = paramId(req, "activityId");
+  const [activity] = await db.select({ agencyId: activitiesTable.agencyId }).from(activitiesTable).where(eq(activitiesTable.id, id));
+  if (!activity) { res.status(404).json({ error: "Not found" }); return false; }
+  const allowed = managesAgency(req.session, activity.agencyId)
+    || (req.session.role === "traveler" && activity.agencyId == null && await isActivityOnlyUsedBy(id, req.session.userId!));
+  if (!allowed) { res.status(403).json({ error: "Forbidden" }); return false; }
+  return true;
+}
 
 function serialize(a: typeof activitiesTable.$inferSelect) {
   return {
@@ -146,7 +158,8 @@ router.post("/activities", requireAuth, validate(ActivityInputSchema), async (re
   }
 });
 
-router.get("/activities/:activityId/usage", requireAuth, async (req, res): Promise<void> => {
+router.get("/activities/:activityId/usage", requireRoles("admin", "manager", "agent", "advisor"), async (req, res): Promise<void> => {
+  if (!await checkManagesActivity(req, res)) return;
   const id = parseInt(Array.isArray(req.params.activityId) ? req.params.activityId[0] : req.params.activityId, 10);
   const result = await db.execute(sql`
     SELECT DISTINCT i.id, i.name
@@ -162,10 +175,12 @@ router.get("/activities/:activityId", requireAuth, async (req, res): Promise<voi
   const id = parseInt(Array.isArray(req.params.activityId) ? req.params.activityId[0] : req.params.activityId, 10);
   const [activity] = await db.select().from(activitiesTable).where(eq(activitiesTable.id, id));
   if (!activity) { res.status(404).json({ error: "Not found" }); return; }
+  if (!canSeeCatalogItem(req.session, activity.agencyId)) { res.status(403).json({ error: "Forbidden" }); return; }
   res.json(serialize(activity));
 });
 
 router.patch("/activities/:activityId", requireAuth, validate(ActivityUpdateSchema), async (req, res): Promise<void> => {
+  if (!await checkManagesActivity(req, res)) return;
   const id = parseInt(Array.isArray(req.params.activityId) ? req.params.activityId[0] : req.params.activityId, 10);
   const fields = req.body;
   const [activity] = await db.update(activitiesTable).set(fields).where(eq(activitiesTable.id, id)).returning();
@@ -174,6 +189,7 @@ router.patch("/activities/:activityId", requireAuth, validate(ActivityUpdateSche
 });
 
 router.delete("/activities/:activityId", requireRoles("admin", "manager", "advisor"), async (req, res): Promise<void> => {
+  if (!await checkManagesActivity(req, res)) return;
   const id = parseInt(Array.isArray(req.params.activityId) ? req.params.activityId[0] : req.params.activityId, 10);
   await db.delete(activitiesTable).where(eq(activitiesTable.id, id));
   res.status(204).send();

@@ -1,4 +1,4 @@
-import { Router, type IRouter } from "express";
+import { Router, type IRouter, type Request, type Response } from "express";
 import { eq } from "drizzle-orm";
 import { db } from "@workspace/db";
 import {
@@ -6,10 +6,19 @@ import {
   tripsTable, tripDaysTable, tripDayHotelsTable,
 } from "@workspace/db";
 import { requireAuth, requireRoles } from "../middlewares/auth";
+import { canSeeCatalogItem, managesAgency, paramId } from "../lib/access";
 import { validate } from "../middlewares/validate";
 import { HotelInputSchema, HotelUpdateSchema, DayHotelInputSchema } from "../lib/schemas";
 
 const router: IRouter = Router();
+
+// Carga el hotel y comprueba que se pueda gestionar. Responde y devuelve false si no.
+async function checkManagesHotel(req: Request, res: Response): Promise<boolean> {
+  const [hotel] = await db.select({ agencyId: hotelsTable.agencyId }).from(hotelsTable).where(eq(hotelsTable.id, paramId(req, "hotelId")));
+  if (!hotel) { res.status(404).json({ error: "Not found" }); return false; }
+  if (!managesAgency(req.session, hotel.agencyId)) { res.status(403).json({ error: "Forbidden" }); return false; }
+  return true;
+}
 
 function serialize(h: typeof hotelsTable.$inferSelect) {
   return { ...h, createdAt: h.createdAt.toISOString() };
@@ -137,10 +146,14 @@ router.get("/hotels/:hotelId", requireAuth, async (req, res): Promise<void> => {
   const id = parseInt(Array.isArray(req.params.hotelId) ? req.params.hotelId[0] : req.params.hotelId, 10);
   const [hotel] = await db.select().from(hotelsTable).where(eq(hotelsTable.id, id));
   if (!hotel) { res.status(404).json({ error: "Not found" }); return; }
+  // Un viajero elige entre los hoteles activos de todas las agencias (GET /hotels), igual que aquí.
+  const visible = canSeeCatalogItem(req.session, hotel.agencyId) || (req.session.role === "traveler" && hotel.active);
+  if (!visible) { res.status(403).json({ error: "Forbidden" }); return; }
   res.json(serialize(hotel));
 });
 
-router.get("/hotels/:hotelId/usage", requireAuth, async (req, res): Promise<void> => {
+router.get("/hotels/:hotelId/usage", requireRoles("admin", "manager", "agent", "advisor"), async (req, res): Promise<void> => {
+  if (!await checkManagesHotel(req, res)) return;
   const id = parseInt(Array.isArray(req.params.hotelId) ? req.params.hotelId[0] : req.params.hotelId, 10);
   const itineraries = await db
     .selectDistinct({ id: itinerariesTable.id, name: itinerariesTable.name })
@@ -157,7 +170,8 @@ router.get("/hotels/:hotelId/usage", requireAuth, async (req, res): Promise<void
   res.json({ itineraries, trips });
 });
 
-router.patch("/hotels/:hotelId", requireAuth, validate(HotelUpdateSchema), async (req, res): Promise<void> => {
+router.patch("/hotels/:hotelId", requireRoles("admin", "manager", "agent", "advisor"), validate(HotelUpdateSchema), async (req, res): Promise<void> => {
+  if (!await checkManagesHotel(req, res)) return;
   const id = parseInt(Array.isArray(req.params.hotelId) ? req.params.hotelId[0] : req.params.hotelId, 10);
   const fields = req.body;
   const [hotel] = await db.update(hotelsTable).set(fields).where(eq(hotelsTable.id, id)).returning();
@@ -166,6 +180,7 @@ router.patch("/hotels/:hotelId", requireAuth, validate(HotelUpdateSchema), async
 });
 
 router.delete("/hotels/:hotelId", requireRoles("admin", "advisor"), async (req, res): Promise<void> => {
+  if (!await checkManagesHotel(req, res)) return;
   const id = parseInt(Array.isArray(req.params.hotelId) ? req.params.hotelId[0] : req.params.hotelId, 10);
   await db.delete(hotelsTable).where(eq(hotelsTable.id, id));
   res.sendStatus(204);

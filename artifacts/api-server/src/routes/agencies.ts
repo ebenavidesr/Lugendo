@@ -6,6 +6,7 @@ import { agenciesTable, itinerariesTable, tripsTable, usersTable, hotelsTable, a
 import { requireAuth, requireRoles } from "../middlewares/auth";
 import { validate } from "../middlewares/validate";
 import { AgencyInputSchema, AgencyUpdateSchema } from "../lib/schemas";
+import { requireOwnAgency } from "../lib/access";
 import { ObjectStorageService } from "../lib/objectStorage";
 import { sanitizeSvg, sanitizeNoteHtml } from "../lib/sanitize";
 
@@ -78,14 +79,14 @@ router.get("/agencies/me", requireAuth, async (req, res): Promise<void> => {
   res.json({ ...agency, createdAt: agency.createdAt.toISOString() });
 });
 
-router.get("/agencies/:agencyId", requireAuth, async (req, res): Promise<void> => {
+router.get("/agencies/:agencyId", requireAuth, requireOwnAgency, async (req, res): Promise<void> => {
   const id = parseInt(Array.isArray(req.params.agencyId) ? req.params.agencyId[0] : req.params.agencyId, 10);
   const [agency] = await db.select().from(agenciesTable).where(eq(agenciesTable.id, id));
   if (!agency) { res.status(404).json({ error: "Not found" }); return; }
   res.json({ ...agency, createdAt: agency.createdAt.toISOString() });
 });
 
-router.patch("/agencies/:agencyId", requireRoles("admin", "manager", "advisor"), validate(AgencyUpdateSchema), async (req, res): Promise<void> => {
+router.patch("/agencies/:agencyId", requireRoles("admin", "manager", "advisor"), requireOwnAgency, validate(AgencyUpdateSchema), async (req, res): Promise<void> => {
   const id = parseInt(Array.isArray(req.params.agencyId) ? req.params.agencyId[0] : req.params.agencyId, 10);
   const { name, logoUrl, primaryColor, writingTone, active, description, publicProfileEnabled, agencyType } = req.body;
   // La descripción pública es gestionable por Admin, Manager y Asesor de Viajes (decisión de
@@ -156,7 +157,7 @@ router.delete("/agencies/:agencyId", requireRoles("admin"), async (req, res): Pr
   res.sendStatus(204);
 });
 
-router.post("/agencies/:agencyId/logo", requireRoles("admin", "manager", "advisor"), (req, res, next) => {
+router.post("/agencies/:agencyId/logo", requireRoles("admin", "manager", "advisor"), requireOwnAgency, (req, res, next) => {
   logoUpload.single("logo")(req, res, (err: unknown) => {
     if (!err) { next(); return; }
     if (err instanceof multer.MulterError && err.code === "LIMIT_FILE_SIZE") {
@@ -189,14 +190,14 @@ router.post("/agencies/:agencyId/logo", requireRoles("admin", "manager", "adviso
   res.json({ ...agency, createdAt: agency.createdAt.toISOString() });
 });
 
-router.delete("/agencies/:agencyId/logo", requireRoles("admin", "manager", "advisor"), async (req, res): Promise<void> => {
+router.delete("/agencies/:agencyId/logo", requireRoles("admin", "manager", "advisor"), requireOwnAgency, async (req, res): Promise<void> => {
   const id = parseInt(Array.isArray(req.params.agencyId) ? req.params.agencyId[0] : req.params.agencyId, 10);
   const [agency] = await db.update(agenciesTable).set({ logoFileUrl: null }).where(eq(agenciesTable.id, id)).returning();
   if (!agency) { res.status(404).json({ error: "Not found" }); return; }
   res.json({ ...agency, createdAt: agency.createdAt.toISOString() });
 });
 
-router.post("/agencies/:agencyId/photos", requireRoles("admin", "manager", "advisor"), (req, res, next) => {
+router.post("/agencies/:agencyId/photos", requireRoles("admin", "manager", "advisor"), requireOwnAgency, (req, res, next) => {
   photoUpload.single("photo")(req, res, (err: unknown) => {
     if (!err) { next(); return; }
     if (err instanceof multer.MulterError && err.code === "LIMIT_FILE_SIZE") {
@@ -226,7 +227,7 @@ router.post("/agencies/:agencyId/photos", requireRoles("admin", "manager", "advi
   res.json({ ...agency, createdAt: agency.createdAt.toISOString() });
 });
 
-router.delete("/agencies/:agencyId/photos/:index", requireRoles("admin", "manager", "advisor"), async (req, res): Promise<void> => {
+router.delete("/agencies/:agencyId/photos/:index", requireRoles("admin", "manager", "advisor"), requireOwnAgency, async (req, res): Promise<void> => {
   const id = parseInt(Array.isArray(req.params.agencyId) ? req.params.agencyId[0] : req.params.agencyId, 10);
   const index = parseInt(Array.isArray(req.params.index) ? req.params.index[0] : req.params.index, 10);
 

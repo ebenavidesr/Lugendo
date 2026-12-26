@@ -16,6 +16,7 @@ import {
 import type { TripPhotoSnapshot, TripPhotoSnapshotDay } from "@workspace/db";
 import { COUNTRY_NAME_BY_CODE, COUNTRY_CODE_BY_NAME } from "@workspace/db/countries";
 import { requireRoles } from "../middlewares/auth";
+import { canAccessItinerary } from "../lib/access";
 import { validate } from "../middlewares/validate";
 import {
   PersonalTripInputSchema, PersonalTripUpdateSchema,
@@ -565,6 +566,22 @@ router.post("/me/trips", requireRoles("traveler"), validate(PersonalTripInputSch
     returnAirline, returnFlightNumber, returnFlightTime, returnReservationCode,
     outboundFlights, returnFlights,
   } = req.body;
+
+  // Solo desde un itinerario propio o uno del catálogo público: copiar sus días los enseña enteros.
+  if (itineraryId) {
+    const [source] = await db
+      .select({
+        agencyId: itinerariesTable.agencyId, createdBy: itinerariesTable.createdBy,
+        published: itinerariesTable.publishedInSearch, active: itinerariesTable.active, agencyActive: agenciesTable.active,
+      })
+      .from(itinerariesTable)
+      .leftJoin(agenciesTable, eq(agenciesTable.id, itinerariesTable.agencyId))
+      .where(eq(itinerariesTable.id, itineraryId));
+    const isPublic = !!source?.published && source.active && !!source.agencyActive;
+    if (!source || !(isPublic || canAccessItinerary(req.session, source))) {
+      res.status(403).json({ error: "No tienes acceso a este itinerario" }); return;
+    }
+  }
 
   const [trip] = await db
     .insert(tripsTable)

@@ -15,6 +15,17 @@ Marca cada ítem a medida que lo pruebes. Actualiza este archivo cuando una feat
 - [x] **Mejora añadida a petición de Quique:** cuando el scraper no consigue el contenido de un país (`refreshCountryAdvisory`), se envía un email de alerta a `ebenavidesr@gmail.com` (`sendTravelAdvisoryFailureEmail`, `email.ts`) con el país y el mensaje de error. Deduplicado contra el `lastError` ya guardado — solo avisa quando el fallo es nuevo o el mensaje cambia, para no reenviar el mismo aviso en cada comprobación horaria de un país que sigue roto. El envío va en su propio try/catch: si Resend falla (dominio `lugendo.io` aún no verificado, ver nota de `CLAUDE.md` sobre sandbox), solo se loguea, nunca rompe el refresco del país
 - [ ] Verificación visual en navegador de que "Viaja Seguro" ya no muestra el bloque de navegación, y de que llega el email de alerta ante un fallo real — pendiente por falta de credenciales de viajero funcionales en local; recomendado revisar en producción los viajes afectados (trip_id 2 Sri Lanka, 44 Ruanda/Uganda, 46 Senegal, que tienen días con código de país). El email de alerta en sí puede no llegar a la bandeja real todavía si el dominio de Resend sigue sin verificar (mismo bloqueo ya documentado para el resto de emails transaccionales)
 
+### Bug — Permisos por agencia y por propietario en el resto de rutas (2026-12-26)
+- [x] Probado con las rutas reales sobre una base inventada en memoria, con todos los roles y dos agencias: 494 de 494 comprobaciones correctas. `pnpm --filter @workspace/api-server run typecheck` limpio
+- [ ] Admin: sigue pudiendo ver y editar viajes, itinerarios, hoteles, actividades y agencias de cualquier agencia
+- [ ] Manager, agente, asesor: crear, editar y borrar días, hoteles y actividades en viajes e itinerarios de su agencia funciona igual que antes
+- [ ] Manager, asesor: Configuración (nombre, logo, fotos, perfil público) guarda los cambios de su agencia
+- [ ] Manager, asesor: el asistente «Nuevo viaje» funciona desde un itinerario existente, desde PDF y desde cero
+- [ ] Los hoteles y actividades compartidos (sin agencia) solo los edita el admin; el resto los ve pero al guardar recibe un error
+- [ ] Viajero: crear un viaje con el asistente (PDF y manual) guarda días, hoteles y actividades
+- [ ] Viajero: en un viaje propio o compartido con permiso completo puede añadir y quitar hoteles; con solo lectura, no
+- [ ] Viajero dado de alta por una agencia: ve sus viajes con normalidad y no recibe listas de la agencia
+
 ### Bug — Permisos por agencia en usuarios y en el resumen del panel (2026-12-26)
 - [x] Probado con las rutas reales sobre una base inventada en memoria (admin, manager, agente, asesor y viajero): 48 de 48 comprobaciones correctas. `pnpm --filter @workspace/api-server run typecheck` limpio
 - [ ] Admin: en Equipo sigue pudiendo crear usuarios de cualquier rol y editar nombre, email, rol, agencia, contraseña y aprobación

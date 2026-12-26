@@ -1,5 +1,12 @@
 import { Request, Response, NextFunction } from "express";
 
+// Un viajero dado de alta por una agencia tiene agencyId en su ficha, pero eso solo dice quién
+// lo creó: no le da acceso a los datos de la agencia. Las rutas filtran por session.agencyId,
+// así que se anula aquí, también para las sesiones que ya estaban abiertas.
+function dropTravelerAgency(req: Request): void {
+  if (req.session.role === "traveler" && req.session.agencyId != null) req.session.agencyId = null;
+}
+
 export function requireAuth(req: Request, res: Response, next: NextFunction): void {
   if (!req.session?.userId) {
     res.status(401).json({ error: "Unauthorized" });
@@ -17,6 +24,7 @@ export function requireAuth(req: Request, res: Response, next: NextFunction): vo
     res.status(403).json({ error: "EmailNotVerified" });
     return;
   }
+  dropTravelerAgency(req);
   next();
 }
 
@@ -48,6 +56,7 @@ export function requireRoles(...roles: string[]) {
       res.status(403).json({ error: "Forbidden" });
       return;
     }
+    dropTravelerAgency(req);
     next();
   };
 }

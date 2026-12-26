@@ -6,6 +6,7 @@ import {
   hotelsTable, tripsTable, activitiesTable, usersTable, agenciesTable,
 } from "@workspace/db";
 import { requireAuth, requireRoles } from "../middlewares/auth";
+import { requireItineraryAccess } from "../lib/access";
 import { validate } from "../middlewares/validate";
 import { closeDayGap, repositionDay } from "../lib/day-renumbering";
 import { getTripStatsForItineraries, summarizeTripStats, revenueModeForRole } from "../lib/itinerary-stats";
@@ -385,7 +386,7 @@ router.post("/itineraries", requireAuth, validate(ItineraryInputSchema), async (
   res.status(201).json(serializeItinerary(itinerary));
 });
 
-router.get("/itineraries/:itineraryId", requireAuth, async (req, res): Promise<void> => {
+router.get("/itineraries/:itineraryId", requireAuth, requireItineraryAccess, async (req, res): Promise<void> => {
   const id = parseInt(Array.isArray(req.params.itineraryId) ? req.params.itineraryId[0] : req.params.itineraryId, 10);
   const [itinerary] = await db.select().from(itinerariesTable).where(eq(itinerariesTable.id, id));
   if (!itinerary) { res.status(404).json({ error: "Not found" }); return; }
@@ -407,7 +408,7 @@ router.get("/itineraries/:itineraryId", requireAuth, async (req, res): Promise<v
   });
 });
 
-router.patch("/itineraries/:itineraryId", requireRoles("admin", "manager", "agent", "advisor"), validate(ItineraryUpdateSchema), async (req, res): Promise<void> => {
+router.patch("/itineraries/:itineraryId", requireRoles("admin", "manager", "agent", "advisor"), requireItineraryAccess, validate(ItineraryUpdateSchema), async (req, res): Promise<void> => {
   const id = parseInt(Array.isArray(req.params.itineraryId) ? req.params.itineraryId[0] : req.params.itineraryId, 10);
   const fields = req.body;
   const [itinerary] = await db.update(itinerariesTable).set(fields).where(eq(itinerariesTable.id, id)).returning();
@@ -415,7 +416,7 @@ router.patch("/itineraries/:itineraryId", requireRoles("admin", "manager", "agen
   res.json(serializeItinerary(itinerary));
 });
 
-router.get("/itineraries/:itineraryId/usage", requireAuth, async (req, res): Promise<void> => {
+router.get("/itineraries/:itineraryId/usage", requireAuth, requireItineraryAccess, async (req, res): Promise<void> => {
   const id = parseInt(Array.isArray(req.params.itineraryId) ? req.params.itineraryId[0] : req.params.itineraryId, 10);
   const trips = await db
     .select({ id: tripsTable.id, name: tripsTable.name })
@@ -424,7 +425,7 @@ router.get("/itineraries/:itineraryId/usage", requireAuth, async (req, res): Pro
   res.json({ trips });
 });
 
-router.get("/itineraries/:itineraryId/stats", requireRoles("admin", "manager", "agent", "advisor"), async (req, res): Promise<void> => {
+router.get("/itineraries/:itineraryId/stats", requireRoles("admin", "manager", "agent", "advisor"), requireItineraryAccess, async (req, res): Promise<void> => {
   const id = parseInt(Array.isArray(req.params.itineraryId) ? req.params.itineraryId[0] : req.params.itineraryId, 10);
   const trips = await getTripStatsForItineraries([id], revenueModeForRole(req.session.role ?? ""));
   const summary = summarizeTripStats(trips);
@@ -434,7 +435,7 @@ router.get("/itineraries/:itineraryId/stats", requireRoles("admin", "manager", "
   });
 });
 
-router.delete("/itineraries/:itineraryId", requireRoles("admin", "manager", "agent", "advisor"), async (req, res): Promise<void> => {
+router.delete("/itineraries/:itineraryId", requireRoles("admin", "manager", "agent", "advisor"), requireItineraryAccess, async (req, res): Promise<void> => {
   const id = parseInt(Array.isArray(req.params.itineraryId) ? req.params.itineraryId[0] : req.params.itineraryId, 10);
   const [{ count: linkedTrips }] = await db
     .select({ count: sql<number>`count(*)::int` })
@@ -448,7 +449,7 @@ router.delete("/itineraries/:itineraryId", requireRoles("admin", "manager", "age
   res.sendStatus(204);
 });
 
-router.get("/itineraries/:itineraryId/days", requireAuth, async (req, res): Promise<void> => {
+router.get("/itineraries/:itineraryId/days", requireAuth, requireItineraryAccess, async (req, res): Promise<void> => {
   const itineraryId = parseInt(Array.isArray(req.params.itineraryId) ? req.params.itineraryId[0] : req.params.itineraryId, 10);
   const days = await db
     .select()
@@ -460,7 +461,7 @@ router.get("/itineraries/:itineraryId/days", requireAuth, async (req, res): Prom
   res.json(days.map(d => ({ ...d, createdAt: d.createdAt.toISOString(), hotels: hotelMap[d.id] ?? [] })));
 });
 
-router.post("/itineraries/:itineraryId/days", requireAuth, validate(ItineraryDayInputSchema), async (req, res): Promise<void> => {
+router.post("/itineraries/:itineraryId/days", requireAuth, requireItineraryAccess, validate(ItineraryDayInputSchema), async (req, res): Promise<void> => {
   const itineraryId = parseInt(Array.isArray(req.params.itineraryId) ? req.params.itineraryId[0] : req.params.itineraryId, 10);
   const { dayNumber, cityFrom, cityTo, cityFromCountry, cityToCountry, transport, description, meals, isTransitNight } = req.body;
   const [day] = await db
@@ -470,7 +471,7 @@ router.post("/itineraries/:itineraryId/days", requireAuth, validate(ItineraryDay
   res.status(201).json({ ...day, createdAt: day.createdAt.toISOString(), hotels: [] });
 });
 
-router.patch("/itineraries/:itineraryId/days/:dayId", requireAuth, validate(ItineraryDayUpdateSchema), async (req, res): Promise<void> => {
+router.patch("/itineraries/:itineraryId/days/:dayId", requireAuth, requireItineraryAccess, validate(ItineraryDayUpdateSchema), async (req, res): Promise<void> => {
   const itineraryId = parseInt(Array.isArray(req.params.itineraryId) ? req.params.itineraryId[0] : req.params.itineraryId, 10);
   const dayId = parseInt(Array.isArray(req.params.dayId) ? req.params.dayId[0] : req.params.dayId, 10);
   const { dayNumber, cityFrom, cityTo, cityFromCountry, cityToCountry, transport, description, meals, isTransitNight, photoUrl } = req.body;
@@ -503,7 +504,7 @@ router.patch("/itineraries/:itineraryId/days/:dayId", requireAuth, validate(Itin
   res.json({ ...day, createdAt: day.createdAt.toISOString(), hotels: hotelMap[day.id] ?? [] });
 });
 
-router.delete("/itineraries/:itineraryId/days/:dayId", requireRoles("admin", "manager", "agent", "advisor"), async (req, res): Promise<void> => {
+router.delete("/itineraries/:itineraryId/days/:dayId", requireRoles("admin", "manager", "agent", "advisor"), requireItineraryAccess, async (req, res): Promise<void> => {
   const itineraryId = parseInt(Array.isArray(req.params.itineraryId) ? req.params.itineraryId[0] : req.params.itineraryId, 10);
   const dayId = parseInt(Array.isArray(req.params.dayId) ? req.params.dayId[0] : req.params.dayId, 10);
 
@@ -518,13 +519,13 @@ router.delete("/itineraries/:itineraryId/days/:dayId", requireRoles("admin", "ma
 });
 
 // ─── DAY HOTELS ───────────────────────────────────────────────────────────────
-router.get("/itineraries/:itineraryId/days/:dayId/hotels", requireAuth, async (req, res): Promise<void> => {
+router.get("/itineraries/:itineraryId/days/:dayId/hotels", requireAuth, requireItineraryAccess, async (req, res): Promise<void> => {
   const dayId = parseInt(Array.isArray(req.params.dayId) ? req.params.dayId[0] : req.params.dayId, 10);
   const hotelMap = await getDayHotelMap([dayId]);
   res.json(hotelMap[dayId] ?? []);
 });
 
-router.post("/itineraries/:itineraryId/days/:dayId/hotels", requireRoles("admin", "manager", "agent", "advisor", "traveler"), validate(DayHotelInputSchema), async (req, res): Promise<void> => {
+router.post("/itineraries/:itineraryId/days/:dayId/hotels", requireRoles("admin", "manager", "agent", "advisor", "traveler"), requireItineraryAccess, validate(DayHotelInputSchema), async (req, res): Promise<void> => {
   const dayId = parseInt(Array.isArray(req.params.dayId) ? req.params.dayId[0] : req.params.dayId, 10);
   const { hotelId, segment, guaranteed, alternatives, reviewManually } = req.body as { hotelId: number; segment: "basic" | "standard" | "premium"; guaranteed?: boolean; alternatives?: string[]; reviewManually?: boolean };
   if (!hotelId) { res.status(400).json({ error: "hotelId is required" }); return; }
@@ -540,14 +541,14 @@ router.post("/itineraries/:itineraryId/days/:dayId/hotels", requireRoles("admin"
   res.status(201).json(serializeDayHotel({ id: assignment.id, hotelId: assignment.hotelId, hotelName: hotel.name, hotelCity: hotel.city ?? null, hotelAddress: hotel.address ?? null, hotelPhone: hotel.phone ?? null, hotelWebsite: hotel.website ?? null, segment: assignment.segment, guaranteed: assignment.guaranteed, alternatives: assignment.alternatives, reviewManually: assignment.reviewManually, createdAt: assignment.createdAt }));
 });
 
-router.delete("/itineraries/:itineraryId/days/:dayId/hotels/:assignmentId", requireRoles("admin", "manager", "agent", "advisor", "traveler"), async (req, res): Promise<void> => {
+router.delete("/itineraries/:itineraryId/days/:dayId/hotels/:assignmentId", requireRoles("admin", "manager", "agent", "advisor", "traveler"), requireItineraryAccess, async (req, res): Promise<void> => {
   const assignmentId = parseInt(Array.isArray(req.params.assignmentId) ? req.params.assignmentId[0] : req.params.assignmentId, 10);
   await db.delete(itineraryDayHotelsTable).where(eq(itineraryDayHotelsTable.id, assignmentId));
   res.sendStatus(204);
 });
 
 // ─── DAY ACTIVITIES ──────────────────────────────────────────────────────────
-router.get("/itineraries/:itineraryId/days/:dayId/activities", requireAuth, async (req, res): Promise<void> => {
+router.get("/itineraries/:itineraryId/days/:dayId/activities", requireAuth, requireItineraryAccess, async (req, res): Promise<void> => {
   const dayId = parseInt(Array.isArray(req.params.dayId) ? req.params.dayId[0] : req.params.dayId, 10);
   const rows = await db.execute(sql`
     SELECT ida.id, ida.day_id, ida.activity_id, a.name as activity_name, a.category as activity_category,
@@ -574,7 +575,7 @@ router.get("/itineraries/:itineraryId/days/:dayId/activities", requireAuth, asyn
   })));
 });
 
-router.post("/itineraries/:itineraryId/days/:dayId/activities", requireAuth, validate(ItineraryDayActivityInputSchema), async (req, res): Promise<void> => {
+router.post("/itineraries/:itineraryId/days/:dayId/activities", requireAuth, requireItineraryAccess, validate(ItineraryDayActivityInputSchema), async (req, res): Promise<void> => {
   const dayId = parseInt(Array.isArray(req.params.dayId) ? req.params.dayId[0] : req.params.dayId, 10);
   const { activityId, sortOrder = 0, notes, startTime, timeOfDay } = req.body;
 
@@ -599,7 +600,7 @@ router.post("/itineraries/:itineraryId/days/:dayId/activities", requireAuth, val
   });
 });
 
-router.patch("/itineraries/:itineraryId/days/:dayId/activities/:linkId", requireRoles("admin", "manager", "agent", "advisor"), validate(ItineraryDayActivityUpdateSchema), async (req, res): Promise<void> => {
+router.patch("/itineraries/:itineraryId/days/:dayId/activities/:linkId", requireRoles("admin", "manager", "agent", "advisor"), requireItineraryAccess, validate(ItineraryDayActivityUpdateSchema), async (req, res): Promise<void> => {
   const itineraryId = parseInt(Array.isArray(req.params.itineraryId) ? req.params.itineraryId[0] : req.params.itineraryId, 10);
   const linkId = parseInt(Array.isArray(req.params.linkId) ? req.params.linkId[0] : req.params.linkId, 10);
   const body = req.body as { dayId?: number; startTime?: string | null; notes?: string | null };
@@ -645,7 +646,7 @@ router.patch("/itineraries/:itineraryId/days/:dayId/activities/:linkId", require
   });
 });
 
-router.delete("/itineraries/:itineraryId/days/:dayId/activities/:linkId", requireRoles("admin", "manager", "agent", "advisor"), async (req, res): Promise<void> => {
+router.delete("/itineraries/:itineraryId/days/:dayId/activities/:linkId", requireRoles("admin", "manager", "agent", "advisor"), requireItineraryAccess, async (req, res): Promise<void> => {
   const linkId = parseInt(Array.isArray(req.params.linkId) ? req.params.linkId[0] : req.params.linkId, 10);
   await db.execute(sql`DELETE FROM itinerary_day_activities WHERE id = ${linkId}`);
   res.sendStatus(204);
