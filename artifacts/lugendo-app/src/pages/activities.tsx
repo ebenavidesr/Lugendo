@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Plus, Clock, Users, Euro, Pencil, Globe, Search, Trash2, Loader2 } from "lucide-react";
+import { Plus, Power, Pencil, Globe, Search, Ticket, Trash2, Loader2 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -11,6 +11,7 @@ import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
@@ -18,28 +19,12 @@ import { useAutoDescription } from "@/hooks/use-auto-description";
 import { DeleteConfirmDialog } from "@/components/delete-confirm-dialog";
 import { CountrySelect } from "@/components/country-select";
 import { EstadoBadge } from "@/components/estado-badge";
+import { BoEmpty, BoError, BoHeader, BoLoading, BoPage, BoRowMenu, BoRowTitle, BoSearch, BoTable } from "@/components/back-office";
 
-const categoryMeta: Record<string, { label: string; bg: string; color: string; emoji: string }> = {
-  cultural:    { label: "Cultural",     bg: "var(--indigo-light)", color: "var(--indigo)", emoji: "🏛️" },
-  gastronomic: { label: "Gastronómica", bg: "var(--amber-light)", color: "var(--amber)", emoji: "🍽️" },
-  adventure:   { label: "Aventura",     bg: "var(--red-light)", color: "var(--red)", emoji: "🧗" },
-  nature:      { label: "Naturaleza",   bg: "var(--green-light)", color: "var(--green)", emoji: "🌿" },
-  beach:       { label: "Playa",        bg: "var(--duna)", color: "var(--text-sec)", emoji: "🏖️" },
-  city:        { label: "Ciudad",       bg: "var(--duna)", color: "var(--text-sec)", emoji: "🏙️" },
-  excursion:   { label: "Excursión",    bg: "var(--terra-light)", color: "var(--ocre)", emoji: "🚌" },
-  other:       { label: "Otros",        bg: "var(--lg-border)", color: "var(--text-ter)", emoji: "⭐" },
+const CATEGORY_LABELS: Record<string, string> = {
+  cultural: "Cultural", gastronomic: "Gastronómica", adventure: "Aventura", nature: "Naturaleza",
+  beach: "Playa", city: "Ciudad", excursion: "Excursión", other: "Otros",
 };
-
-function CategoryBadge({ category }: { category: string | null | undefined }) {
-  if (!category) return null;
-  const m = categoryMeta[category] ?? categoryMeta.other;
-  return (
-    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium"
-      style={{ background: m.bg, color: m.color }}>
-      {m.emoji} {m.label}
-    </span>
-  );
-}
 
 const schema = z.object({
   name: z.string().min(2, "Nombre requerido"),
@@ -144,9 +129,9 @@ function ActivityForm({
 
             {/* ── Web search (creation only) ─────────────────────────────── */}
             {isNew && (
-              <div className="rounded-[10px] border border-border p-3 space-y-2" style={{ background: "#F8F6FC" }}>
-                <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide" style={{ color: "var(--indigo)" }}>
-                  <Globe className="w-3.5 h-3.5" /> Buscar en internet
+              <div className="rounded-[16px] p-3.5 space-y-2.5" style={{ background: "var(--indigo-light)" }}>
+                <div className="flex items-center gap-1.5 text-[15px] font-medium" style={{ color: "var(--indigo)" }}>
+                  <Globe className="w-4 h-4" /> Buscar en internet
                 </div>
                 <div className="flex gap-2">
                   <Input
@@ -154,25 +139,25 @@ function ActivityForm({
                     value={lookupQ}
                     onChange={e => setLookupQ(e.target.value)}
                     onKeyDown={e => e.key === "Enter" && (e.preventDefault(), handleLookup())}
-                    className="h-8 text-[13px]"
+                    className="bg-card"
+                    aria-label="Buscar en internet"
                   />
                   <Button
                     type="button"
-                    size="sm"
-                    className="h-8 gap-1.5 shrink-0"
+                    className="shrink-0"
                     style={{ background: "var(--indigo)", color: "white" }}
                     disabled={lookupLoading || !lookupQ.trim()}
                     onClick={handleLookup}
                   >
-                    <Search className="w-3.5 h-3.5" />
+                    <Search />
                     {lookupLoading ? "Buscando…" : "Buscar"}
                   </Button>
                 </div>
 
                 {lookupResults.length > 0 && (
-                  <div className="space-y-0.5 border border-border rounded-[8px] overflow-hidden" style={{ background: "white" }}>
-                    <p className="text-[10px] text-muted-foreground px-2 pt-1.5 pb-0.5">
-                      Haz clic en un resultado para rellenar el formulario
+                  <div className="space-y-0.5 rounded-[18px] overflow-hidden bg-card">
+                    <p className="text-[15px] text-muted-foreground px-3 pt-2 pb-1">
+                      Elige un resultado para rellenar el formulario
                     </p>
                     {lookupResults.map((r, i) => (
                       <button
@@ -182,17 +167,17 @@ function ActivityForm({
                         className="w-full text-left px-3 py-2 hover:bg-[var(--arena)] transition-colors flex items-start justify-between gap-3 border-t border-border/40 first:border-t-0"
                       >
                         <div>
-                          <p className="text-[13px] font-medium" style={{ color: "var(--noche)" }}>{r.name}</p>
-                          {r.description && <p className="text-[11px] text-muted-foreground line-clamp-1 max-w-[280px]">{r.description}</p>}
+                          <p className="text-[15px] font-medium">{r.name}</p>
+                          {r.description && <p className="text-[14px] text-muted-foreground line-clamp-1 max-w-[280px]">{r.description}</p>}
                         </div>
-                        <span className="text-[11px] text-muted-foreground shrink-0 mt-0.5">{r.city}{r.country ? `, ${r.country}` : ""}</span>
+                        <span className="text-[14px] text-muted-foreground shrink-0 mt-0.5">{r.city}{r.country ? `, ${r.country}` : ""}</span>
                       </button>
                     ))}
                   </div>
                 )}
 
                 {lookupDone && lookupResults.length === 0 && (
-                  <p className="text-[12px] text-muted-foreground text-center py-1">
+                  <p className="text-[14px] text-muted-foreground text-center py-1">
                     Sin resultados — rellena el formulario manualmente
                   </p>
                 )}
@@ -202,7 +187,7 @@ function ActivityForm({
             {isNew && (
               <div className="flex items-center gap-2">
                 <div className="flex-1 h-px bg-border" />
-                <span className="text-[11px] text-muted-foreground">o introduce los datos manualmente</span>
+                <span className="text-[14px] text-muted-foreground">o introduce los datos manualmente</span>
                 <div className="flex-1 h-px bg-border" />
               </div>
             )}
@@ -225,8 +210,8 @@ function ActivityForm({
                   </FormControl>
                   <SelectContent>
                     <SelectItem value="none">Sin categoría</SelectItem>
-                    {Object.entries(categoryMeta).map(([key, m]) => (
-                      <SelectItem key={key} value={key}>{m.emoji} {m.label}</SelectItem>
+                    {Object.entries(CATEGORY_LABELS).map(([key, label]) => (
+                      <SelectItem key={key} value={key}>{label}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -239,8 +224,8 @@ function ActivityForm({
                 <div className="flex items-center justify-between">
                   <FormLabel>Descripción (opcional)</FormLabel>
                   {descLoading && (
-                    <span className="flex items-center gap-1 text-[11px]" style={{ color: "var(--indigo)" }}>
-                      <Loader2 className="w-3 h-3 animate-spin" /> Generando…
+                    <span className="flex items-center gap-1 text-[14px]" style={{ color: "var(--indigo)" }}>
+                      <Loader2 className="w-4 h-4 animate-spin" /> Generando…
                     </span>
                   )}
                 </div>
@@ -308,31 +293,17 @@ function ActivityForm({
               <FormField control={form.control} name="active" render={({ field }) => (
                 <FormItem>
                   <FormLabel>Estado</FormLabel>
-                  <div className="flex items-center gap-3 pt-1">
-                    <button
-                      type="button"
-                      onClick={() => field.onChange(!field.value)}
-                      className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[12px] font-medium transition-colors border"
-                      style={{
-                        background: field.value ? "var(--green-light)" : "var(--duna)",
-                        color: field.value ? "var(--green)" : "var(--text-sec)",
-                        borderColor: field.value ? "#2E7D5A40" : "#7A5C3A40",
-                      }}>
-                      <span className="w-2 h-2 rounded-full" style={{ background: field.value ? "var(--green)" : "var(--text-sec)" }} />
-                      {field.value ? "Activa" : "Inactiva"}
-                    </button>
-                    <span className="text-[11px] text-muted-foreground">
-                      Haz clic para cambiar el estado
-                    </span>
+                  <div className="flex items-center gap-3 min-h-10">
+                    <FormControl><Switch checked={!!field.value} onCheckedChange={field.onChange} /></FormControl>
+                    <span className="text-[14px] text-muted-foreground">Inactiva no aparece al añadir actividades, pero sigue en los viajes que ya la usan</span>
                   </div>
                 </FormItem>
               )} />
             )}
 
             <DialogFooter className="pt-2">
-              <Button type="button" variant="outline" onClick={onCancel}>Cancelar</Button>
-              <Button type="submit" disabled={isPending}
-                style={{ background: "var(--terra)", color: "var(--arena)" }}>
+              <Button type="button" variant="secondary" onClick={onCancel}>Cancelar</Button>
+              <Button type="submit" disabled={isPending}>
                 {isPending ? "Guardando…" : "Guardar actividad"}
               </Button>
             </DialogFooter>
@@ -344,10 +315,12 @@ function ActivityForm({
 }
 
 export default function Activities() {
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("");
   const [createOpen, setCreateOpen] = useState(false);
   const [editActivity, setEditActivity] = useState<Activity | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<{ id: number; name: string } | null>(null);
-  const { data: activities, isLoading } = useListActivities();
+  const { data: activities, isLoading, isError, refetch } = useListActivities();
   const create = useCreateActivity();
   const update = useUpdateActivity();
   const remove = useDeleteActivity();
@@ -355,13 +328,6 @@ export default function Activities() {
   const { toast } = useToast();
   const { user } = useAuth();
   const canDelete = user?.role === "admin";
-
-  const grouped = (activities ?? []).reduce<Record<string, Activity[]>>((acc, a) => {
-    const key = a.category ?? "other";
-    if (!acc[key]) acc[key] = [];
-    acc[key].push(a);
-    return acc;
-  }, {});
 
   const handleCreate = (values: FormValues) => {
     create.mutate({
@@ -436,133 +402,71 @@ export default function Activities() {
     });
   };
 
-  return (
-    <div className="p-6 max-w-6xl space-y-5">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-medium" style={{ color: "var(--noche)" }}>Actividades</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">Catálogo de actividades y experiencias de la agencia</p>
-        </div>
-        <button onClick={() => setCreateOpen(true)}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-[8px] text-[13px] font-medium transition-colors"
-          style={{ background: "var(--terra)", color: "var(--arena)" }}
-          onMouseOver={e => (e.currentTarget.style.background = "var(--ocre)")}
-          onMouseOut={e => (e.currentTarget.style.background = "var(--terra)")}>
-          <Plus className="w-4 h-4" /> Nueva actividad
-        </button>
-      </div>
+  const toggleActive = (a: Activity) => update.mutate(
+    { activityId: a.id, data: { active: !a.active } },
+    {
+      onSuccess: () => {
+        qc.invalidateQueries({ queryKey: ["/api/activities"] });
+        toast({ title: a.active ? "Actividad desactivada" : "Actividad activada" });
+      },
+      onError: () => toast({ variant: "destructive", title: "Error al cambiar estado" }),
+    }
+  );
 
-      {activities && activities.length > 0 && (
-        <div className="flex items-center gap-4 flex-wrap">
-          {Object.entries(categoryMeta).map(([key, m]) => {
-            const count = grouped[key]?.length ?? 0;
-            if (!count) return null;
-            return (
-              <span key={key} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] text-[12px] font-medium border border-border"
-                style={{ background: m.bg, color: m.color }}>
-                {m.emoji} {m.label} <span className="font-bold ml-0.5">{count}</span>
-              </span>
-            );
-          })}
+  const q = query.trim().toLowerCase();
+  const categoryOf = (a: Activity) => a.category && CATEGORY_LABELS[a.category] ? a.category : "other";
+  const usedCategories = Object.keys(CATEGORY_LABELS).filter(key => activities?.some(a => categoryOf(a) === key));
+  const visible = (activities ?? [])
+    .filter(a => !category || categoryOf(a) === category)
+    .filter(a => !q || [a.name, a.city, a.country].some(v => v?.toLowerCase().includes(q)));
+
+  return (
+    <BoPage>
+      <BoHeader title="Actividades" sub="Visitas y experiencias que podéis añadir a cada día"
+        actions={<Button onClick={() => setCreateOpen(true)}><Plus /> Añadir actividad</Button>} />
+
+      {!!activities?.length && (
+        <div className="flex flex-wrap items-center gap-2.5">
+          <BoSearch label="Buscar por actividad o lugar" value={query} onChange={setQuery} />
+          <Select value={category || "all"} onValueChange={v => setCategory(v === "all" ? "" : v)}>
+            <SelectTrigger aria-label="Filtrar por categoría" className="w-auto min-w-[190px] rounded-full bg-card px-4"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Todas las categorías</SelectItem>
+              {usedCategories.map(key => <SelectItem key={key} value={key}>{CATEGORY_LABELS[key]}</SelectItem>)}
+            </SelectContent>
+          </Select>
         </div>
       )}
 
-      <div className="bg-card border border-border rounded-[14px] shadow-sm overflow-hidden">
-        {isLoading ? (
-          <div className="p-8 text-center text-sm text-muted-foreground">Cargando actividades…</div>
-        ) : !activities?.length ? (
-          <div className="p-12 text-center">
-            <div className="text-4xl mb-3">🗺️</div>
-            <p className="text-sm text-muted-foreground mb-3">No hay actividades en el catálogo todavía</p>
-            <button onClick={() => setCreateOpen(true)} className="text-[13px] font-medium" style={{ color: "var(--terra)" }}>
-              Añade la primera actividad →
-            </button>
-          </div>
-        ) : (
-          <table className="w-full text-[13px]">
-            <thead>
-              <tr>
-                {["Actividad", "Categoría", "Lugar", "Duración", "Precio/pax", "Grupo", "Estado", ""].map(h => (
-                  <th key={h} className="text-left px-5 py-2.5 text-[11px] font-medium uppercase tracking-wider border-b border-border"
-                    style={{ color: "var(--text-ter)", background: "var(--arena)" }}>{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {activities.map((a: Activity) => (
-                <tr key={a.id} className="border-b border-border/60 hover:bg-[var(--duna)]/20 transition-colors group">
-                  <td className="px-5 py-3">
-                    <span className="font-medium" style={{ color: "var(--noche)" }}>{a.name}</span>
-                    {a.description && (
-                      <p className="text-[11px] text-muted-foreground mt-0.5 line-clamp-1 max-w-[200px]">
-                        {a.description}
-                      </p>
-                    )}
-                  </td>
-                  <td className="px-5 py-3">
-                    <CategoryBadge category={a.category} />
-                  </td>
-                  <td className="px-5 py-3 text-muted-foreground">
-                    {[a.city, a.country].filter(Boolean).join(", ") || "—"}
-                  </td>
-                  <td className="px-5 py-3 text-muted-foreground">
-                    {a.durationHours != null ? (
-                      <span className="inline-flex items-center gap-1">
-                        <Clock className="w-3 h-3" />
-                        {a.durationHours}h
-                      </span>
-                    ) : "—"}
-                  </td>
-                  <td className="px-5 py-3 text-muted-foreground">
-                    {a.pricePerPerson != null ? (
-                      <span className="inline-flex items-center gap-1">
-                        <Euro className="w-3 h-3" />
-                        {Number(a.pricePerPerson).toFixed(2)}
-                      </span>
-                    ) : "—"}
-                  </td>
-                  <td className="px-5 py-3 text-muted-foreground">
-                    {(a.minPax != null || a.maxPax != null) ? (
-                      <span className="inline-flex items-center gap-1">
-                        <Users className="w-3 h-3" />
-                        {a.minPax ?? 1}–{a.maxPax ?? "∞"}
-                      </span>
-                    ) : "—"}
-                  </td>
-                  <td className="px-5 py-3">
-                    <button
-                      onClick={() => update.mutate(
-                        { activityId: a.id, data: { active: !a.active } },
-                        { onSuccess: () => qc.invalidateQueries({ queryKey: ["/api/activities"] }),
-                          onError: () => toast({ variant: "destructive", title: "Error al cambiar estado" }) }
-                      )}
-                      title={a.active ? "Haz clic para desactivar" : "Haz clic para activar"}
-                      className="transition-opacity hover:opacity-75 cursor-pointer">
-                      <EstadoBadge tone={a.active ? "green" : "duna"} label={a.active ? "Activa" : "Inactiva"} />
-                    </button>
-                  </td>
-                  <td className="px-5 py-3">
-                    <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <button
-                        onClick={() => setEditActivity(a)}
-                        className="p-1 rounded-[6px] text-muted-foreground hover:text-foreground hover:bg-muted transition-colors">
-                        <Pencil className="w-3.5 h-3.5" />
-                      </button>
-                      {canDelete && (
-                        <button
-                          onClick={() => setDeleteTarget({ id: a.id, name: a.name })}
-                          className="p-1 rounded-[6px] text-muted-foreground hover:text-red-500 hover:bg-red-50 transition-colors">
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
+      {isLoading ? <BoLoading label="Cargando actividades" /> : isError ? <BoError onRetry={() => refetch()} /> : !activities?.length ? (
+        <BoEmpty icon={Ticket} title="Aún no hay actividades" action={<Button onClick={() => setCreateOpen(true)}>Añadir la primera</Button>}>
+          Las actividades que añadas aquí se podrán usar en cualquier itinerario o viaje.
+        </BoEmpty>
+      ) : !visible.length ? (
+        <BoEmpty title="Ninguna actividad coincide" action={<Button variant="secondary" onClick={() => { setQuery(""); setCategory(""); }}>Ver todas</Button>} />
+      ) : (
+        <BoTable label="Actividades del catálogo" minWidth={820} columns={["Actividad", "Categoría", "Duración", "Precio", "Grupo", "Estado", ""]}>
+          {visible.map((a: Activity) => (
+            <tr key={a.id}>
+              <th scope="row" className="min-w-[230px]">
+                <BoRowTitle title={a.name} onClick={() => setEditActivity(a)} sub={[a.city, a.country].filter(Boolean).join(", ") || undefined} />
+              </th>
+              <td>{a.category ? CATEGORY_LABELS[a.category] ?? "Otros" : "—"}</td>
+              <td className="whitespace-nowrap">{a.durationHours != null ? `${a.durationHours.toLocaleString("es-ES")} h` : "—"}</td>
+              <td className="whitespace-nowrap">{a.pricePerPerson != null ? new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR", minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(Number(a.pricePerPerson)) : "—"}</td>
+              <td className="whitespace-nowrap">{a.minPax != null && a.maxPax != null ? `${a.minPax} – ${a.maxPax}` : a.minPax != null ? `Desde ${a.minPax}` : a.maxPax != null ? `Hasta ${a.maxPax}` : "—"}</td>
+              <td><EstadoBadge tone={a.active ? "green" : "duna"} label={a.active ? "Activa" : "Inactiva"} /></td>
+              <td className="text-right">
+                <BoRowMenu name={a.name} items={[
+                  { label: "Editar", icon: Pencil, onSelect: () => setEditActivity(a) },
+                  { label: a.active ? "Desactivar" : "Activar", icon: Power, onSelect: () => toggleActive(a) },
+                  ...(canDelete ? [{ label: "Eliminar", icon: Trash2, destructive: true, onSelect: () => setDeleteTarget({ id: a.id, name: a.name }) }] : []),
+                ]} />
+              </td>
+            </tr>
+          ))}
+        </BoTable>
+      )}
 
       {createOpen && (
         <ActivityForm
@@ -608,6 +512,6 @@ export default function Activities() {
           isPendingDeactivate={update.isPending}
         />
       )}
-    </div>
+    </BoPage>
   );
 }

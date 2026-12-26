@@ -1,6 +1,5 @@
 import { useState, useRef } from "react";
-import { Link } from "wouter";
-import { Building2, Pencil, Plus, Globe, PowerOff, Power } from "lucide-react";
+import { Building2, Pencil, Plus, Globe, Power, Settings } from "lucide-react";
 import {
   useListAgencies, useUpdateAgency, useCreateAgency,
 } from "@workspace/api-client-react";
@@ -16,6 +15,7 @@ import { AgencyLogoField } from "@/components/agency-logo-field";
 import { validateLogoFile, uploadAgencyLogoFile } from "@/lib/agency-logo";
 import type { AgencyAgencyType } from "@workspace/api-client-react";
 import { EstadoBadge } from "@/components/estado-badge";
+import { BoEmpty, BoError, BoHeader, BoLoading, BoPage, BoRowMenu, BoRowTitle, BoSearch, BoTable } from "@/components/back-office";
 
 const AGENCY_TYPE_OPTIONS: { value: AgencyAgencyType; label: string; hint: string }[] = [
   { value: "agency", label: "Agencia", hint: "Agencia de viajes con equipo (Admin, Manager, Agente…)" },
@@ -41,16 +41,17 @@ function AgencyForm({
   return (
     <div className="space-y-4">
       <div>
-        <label className="text-[12px] font-medium text-muted-foreground mb-1 block">Nombre *</label>
+        <label className="text-[14px] font-medium text-muted-foreground mb-1 block">Nombre *</label>
         <Input value={form.name} onChange={e => set({ name: e.target.value })} placeholder="Ej. Mi Agencia" />
       </div>
       <div>
-        <label className="text-[12px] font-medium text-muted-foreground mb-1 block">Slug *</label>
-        <Input value={form.slug} onChange={e => set({ slug: e.target.value.toLowerCase().replace(/\s+/g, "-") })} placeholder="mi-agencia" className="font-mono text-[13px]" />
+        <label className="text-[14px] font-medium text-muted-foreground mb-1 block">Dirección pública *</label>
+        <Input value={form.slug} onChange={e => set({ slug: e.target.value.toLowerCase().replace(/\s+/g, "-") })} placeholder="mi-agencia" />
+        <p className="text-[14px] text-muted-foreground mt-1">lugendo.io/{form.slug || "mi-agencia"}</p>
       </div>
       {showType !== false && (
         <div>
-          <label className="text-[12px] font-medium text-muted-foreground mb-1 block">Tipo *</label>
+          <label className="text-[14px] font-medium text-muted-foreground mb-1 block">Tipo *</label>
           <Select value={form.agencyType} onValueChange={v => set({ agencyType: v as AgencyAgencyType })}>
             <SelectTrigger><SelectValue /></SelectTrigger>
             <SelectContent>
@@ -59,23 +60,22 @@ function AgencyForm({
               ))}
             </SelectContent>
           </Select>
-          <p className="text-[11px] text-muted-foreground mt-1">
+          <p className="text-[14px] text-muted-foreground mt-1">
             {AGENCY_TYPE_OPTIONS.find(o => o.value === form.agencyType)?.hint}
           </p>
         </div>
       )}
       <div>
-        <label className="text-[12px] font-medium text-muted-foreground mb-1 block">Color principal</label>
+        <label className="text-[14px] font-medium text-muted-foreground mb-1 block">Color principal</label>
         <div className="flex items-center gap-2">
           <input type="color" value={form.primaryColor || "#C4793A"} onChange={e => set({ primaryColor: e.target.value })}
-            className="h-9 w-14 cursor-pointer rounded-[6px] border border-border bg-transparent p-1" />
-          <Input value={form.primaryColor} onChange={e => set({ primaryColor: e.target.value })} placeholder="#C4793A" className="font-mono text-[13px]" />
+            className="h-9 w-14 cursor-pointer rounded-[12px] border border-border bg-transparent p-1" />
+          <Input value={form.primaryColor} onChange={e => set({ primaryColor: e.target.value })} placeholder="#C4793A" />
         </div>
       </div>
       <DialogFooter className="pt-2">
-        <Button variant="outline" onClick={onClose} disabled={isPending}>Cancelar</Button>
-        <Button onClick={() => onSubmit(form)} disabled={isPending || !form.name || !form.slug}
-          style={{ background: "var(--terra)", color: "var(--arena)" }}>
+        <Button variant="secondary" onClick={onClose} disabled={isPending}>Cancelar</Button>
+        <Button onClick={() => onSubmit(form)} disabled={isPending || !form.name || !form.slug}>
           {isPending ? "Guardando…" : "Guardar"}
         </Button>
       </DialogFooter>
@@ -95,7 +95,7 @@ function EditAgencyDialog({ agency, onClose }: { agency: Agency; onClose: () => 
           <DialogTitle>Editar agencia</DialogTitle>
         </DialogHeader>
         <div className="pb-1">
-          <label className="text-[12px] font-medium text-muted-foreground mb-1.5 block">Logo</label>
+          <label className="text-[14px] font-medium text-muted-foreground mb-1.5 block">Logo</label>
           <AgencyLogoField
             agencyId={agency.id}
             logoFileUrl={agency.logoFileUrl}
@@ -156,9 +156,9 @@ function CreateAgencyDialog({ onClose }: { onClose: () => void }) {
           <DialogTitle>Nueva agencia</DialogTitle>
         </DialogHeader>
         <div className="pb-1">
-          <label className="text-[12px] font-medium text-muted-foreground mb-1.5 block">Logo</label>
+          <label className="text-[14px] font-medium text-muted-foreground mb-1.5 block">Logo</label>
           <div className="flex items-center gap-3">
-            <div className="w-14 h-14 rounded-[10px] border border-border flex items-center justify-center overflow-hidden shrink-0" style={{ background: "var(--arena)" }}>
+            <div className="w-14 h-14 rounded-[12px] border border-border flex items-center justify-center overflow-hidden shrink-0" style={{ background: "var(--arena)" }}>
               {logoPreview ? (
                 <img src={logoPreview} alt="Logo" className="w-full h-full object-contain" />
               ) : (
@@ -169,12 +169,12 @@ function CreateAgencyDialog({ onClose }: { onClose: () => void }) {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[8px] text-[12px] font-medium border border-border hover:bg-muted/40 transition-colors w-fit"
+                className="inline-flex items-center min-h-10 px-4 rounded-full text-[15px] font-medium bg-secondary w-fit"
               >
                 {logoFile ? "Cambiar archivo" : "Subir logo"}
               </button>
               <input ref={fileInputRef} type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" className="hidden" onChange={handleFileChange} />
-              <span className="text-[11px] text-muted-foreground">PNG, JPG, SVG o WebP, máx. 2 MB. Se sube al guardar.</span>
+              <span className="text-[14px] text-muted-foreground">PNG, JPG, SVG o WebP, máx. 2 MB. Se sube al guardar.</span>
             </div>
           </div>
         </div>
@@ -211,136 +211,81 @@ function CreateAgencyDialog({ onClose }: { onClose: () => void }) {
   );
 }
 
-function ToggleActiveButton({ agency }: { agency: Agency }) {
-  const update = useUpdateAgency();
-  const qc = useQueryClient();
-  const { toast } = useToast();
-
-  const toggle = () => {
-    update.mutate(
-      { agencyId: agency.id, data: { active: !agency.active } },
-      {
-        onSuccess: () => {
-          qc.invalidateQueries({ queryKey: ["/api/agencies"] });
-          toast({ title: agency.active ? "Agencia desactivada" : "Agencia activada" });
-        },
-        onError: () => toast({ variant: "destructive", title: "Error al cambiar estado" }),
-      }
-    );
-  };
-
+/** Logo de la agencia o, si no tiene, su color con las iniciales ocultas a lectores de pantalla. */
+export function AgencyMark({ agency, size = 36 }: { agency: Pick<Agency, "name" | "logoFileUrl" | "logoUrl" | "primaryColor">; size?: number }) {
+  const logo = agency.logoFileUrl ?? agency.logoUrl;
+  if (logo) return <img src={logo} alt="" className="rounded-full object-cover shrink-0" style={{ width: size, height: size }} />;
   return (
-    <button
-      onClick={toggle}
-      disabled={update.isPending}
-      title={agency.active ? "Desactivar agencia" : "Activar agencia"}
-      className="p-1 rounded-[6px] transition-colors hover:bg-muted"
-      style={{ color: agency.active ? "var(--red)" : "var(--green)" }}
-    >
-      {agency.active ? <PowerOff className="w-3.5 h-3.5" /> : <Power className="w-3.5 h-3.5" />}
-    </button>
+    <span aria-hidden="true" className="rounded-full flex items-center justify-center shrink-0" style={{ width: size, height: size, background: agency.primaryColor ?? "var(--terra-marca)" }}>
+      <Building2 className="w-1/2 h-1/2 text-white" />
+    </span>
   );
 }
 
 export default function Agencies() {
   const { user } = useAuth();
-  const { data: agencies, isLoading } = useListAgencies();
+  const { data: agencies, isLoading, isError, refetch } = useListAgencies();
   const [editTarget, setEditTarget] = useState<Agency | null>(null);
   const [creating, setCreating] = useState(false);
+  const [query, setQuery] = useState("");
+  const update = useUpdateAgency();
+  const qc = useQueryClient();
+  const { toast } = useToast();
 
   if (user?.role !== "admin") {
     return <div className="p-8 text-center text-muted-foreground text-sm">Acceso restringido a administradores.</div>;
   }
 
-  return (
-    <div className="p-6 max-w-4xl space-y-5">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-medium" style={{ color: "var(--noche)" }}>Agencias</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">Gestiona todas las agencias de la plataforma</p>
-        </div>
-        <Button onClick={() => setCreating(true)}
-          className="inline-flex items-center gap-2 text-[13px] font-medium"
-          style={{ background: "var(--terra)", color: "var(--arena)", borderRadius: "8px" }}>
-          <Plus className="w-4 h-4" /> Nueva agencia
-        </Button>
-      </div>
+  const toggleActive = (agency: Agency) => update.mutate(
+    { agencyId: agency.id, data: { active: !agency.active } },
+    {
+      onSuccess: () => {
+        qc.invalidateQueries({ queryKey: ["/api/agencies"] });
+        toast({ title: agency.active ? "Agencia desactivada" : "Agencia activada" });
+      },
+      onError: () => toast({ variant: "destructive", title: "Error al cambiar estado" }),
+    }
+  );
 
-      <div className="bg-card border border-border rounded-[14px] shadow-sm overflow-hidden">
-        {isLoading ? (
-          <div className="p-8 text-center text-sm text-muted-foreground">Cargando agencias…</div>
-        ) : !agencies?.length ? (
-          <div className="p-12 text-center">
-            <Building2 className="w-10 h-10 mx-auto mb-3 text-muted-foreground opacity-30" />
-            <p className="text-sm text-muted-foreground">No hay agencias todavía</p>
-          </div>
-        ) : (
-          <table className="w-full text-[13px]">
-            <thead>
-              <tr>
-                {["Agencia", "Slug", "Tipo", "Color", "Estado", ""].map(h => (
-                  <th key={h} className="text-left px-5 py-2.5 text-[11px] font-medium uppercase tracking-wider border-b border-border"
-                    style={{ color: "var(--text-ter)", background: "var(--arena)" }}>{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {agencies.map(agency => (
-                <tr key={agency.id} className="border-b border-border/60 hover:bg-[var(--duna)]/20 transition-colors group">
-                  <td className="px-5 py-3">
-                    <Link href={`/agencies/${agency.id}`} className="flex items-center gap-3 hover:opacity-80 transition-opacity">
-                      {(agency.logoFileUrl ?? agency.logoUrl) ? (
-                        <img src={agency.logoFileUrl ?? agency.logoUrl ?? undefined} alt={agency.name} className="w-7 h-7 rounded-full object-cover shrink-0" />
-                      ) : (
-                        <div className="w-7 h-7 rounded-full flex items-center justify-center shrink-0"
-                          style={{ background: agency.primaryColor ?? "#C4793A" }}>
-                          <Building2 className="w-3.5 h-3.5 text-white" />
-                        </div>
-                      )}
-                      <span className="font-medium" style={{ color: "var(--noche)" }}>{agency.name}</span>
-                    </Link>
-                  </td>
-                  <td className="px-5 py-3">
-                    <span className="font-mono text-[12px] text-muted-foreground">{agency.slug}</span>
-                  </td>
-                  <td className="px-5 py-3">
-                    <EstadoBadge tone={agency.agencyType === "advisor" ? "terra" : "indigo"} label={agency.agencyType === "advisor" ? "Asesor" : "Agencia"} />
-                  </td>
-                  <td className="px-5 py-3">
-                    {agency.primaryColor ? (
-                      <div className="flex items-center gap-2">
-                        <div className="w-4 h-4 rounded-full border border-border" style={{ background: agency.primaryColor }} />
-                        <span className="font-mono text-[11px] text-muted-foreground">{agency.primaryColor}</span>
-                      </div>
-                    ) : <span className="text-muted-foreground">—</span>}
-                  </td>
-                  <td className="px-5 py-3">
-                    <EstadoBadge tone={agency.active ? "green" : "duna"} label={agency.active ? "Activa" : "Inactiva"} />
-                  </td>
-                  <td className="px-5 py-3">
-                    <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                      {agency.slug && (
-                        <a href={`/${agency.slug}`} target="_blank" rel="noopener noreferrer"
-                          className="p-1 rounded-[6px] text-muted-foreground hover:text-foreground hover:bg-muted transition-colors">
-                          <Globe className="w-3.5 h-3.5" />
-                        </a>
-                      )}
-                      <button onClick={() => setEditTarget(agency)}
-                        className="p-1 rounded-[6px] text-muted-foreground hover:text-foreground hover:bg-muted transition-colors">
-                        <Pencil className="w-3.5 h-3.5" />
-                      </button>
-                      <ToggleActiveButton agency={agency} />
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
+  const q = query.trim().toLowerCase();
+  const visible = (agencies ?? []).filter(a => !q || a.name.toLowerCase().includes(q) || a.slug.toLowerCase().includes(q));
+
+  return (
+    <BoPage>
+      <BoHeader title="Agencias" sub="Todas las agencias y asesores de la plataforma"
+        actions={<Button onClick={() => setCreating(true)}><Plus /> Nueva agencia</Button>} />
+
+      {!!agencies?.length && <div className="flex"><BoSearch label="Buscar agencia" value={query} onChange={setQuery} /></div>}
+
+      {isLoading ? <BoLoading label="Cargando agencias" /> : isError ? <BoError onRetry={() => refetch()} /> : !agencies?.length ? (
+        <BoEmpty icon={Building2} title="Aún no hay agencias" action={<Button onClick={() => setCreating(true)}>Crear la primera</Button>} />
+      ) : !visible.length ? (
+        <BoEmpty title="Ninguna agencia coincide" action={<Button variant="secondary" onClick={() => setQuery("")}>Ver todas</Button>} />
+      ) : (
+        <BoTable label="Agencias de la plataforma" minWidth={700} columns={["Agencia", "Tipo", "Perfil público", "Estado", ""]}>
+          {visible.map(agency => (
+            <tr key={agency.id}>
+              <th scope="row" className="min-w-[250px]">
+                <BoRowTitle href={`/agencies/${agency.id}`} title={agency.name} sub={`lugendo.io/${agency.slug}`} media={<AgencyMark agency={agency} />} />
+              </th>
+              <td>{agency.agencyType === "advisor" ? "Asesor de viajes" : "Agencia"}</td>
+              <td>{agency.publicProfileEnabled ? "Visible" : "Oculto"}</td>
+              <td><EstadoBadge tone={agency.active ? "green" : "duna"} label={agency.active ? "Activa" : "Inactiva"} /></td>
+              <td className="text-right">
+                <BoRowMenu name={agency.name} items={[
+                  { label: "Editar datos", icon: Pencil, onSelect: () => setEditTarget(agency) },
+                  { label: "Configuración", icon: Settings, href: `/agencies/${agency.id}/settings` },
+                  ...(agency.publicProfileEnabled ? [{ label: "Ver perfil público", icon: Globe, href: `/${agency.slug}`, external: true }] : []),
+                  { label: agency.active ? "Desactivar" : "Activar", icon: Power, destructive: agency.active, onSelect: () => toggleActive(agency) },
+                ]} />
+              </td>
+            </tr>
+          ))}
+        </BoTable>
+      )}
 
       {editTarget && <EditAgencyDialog agency={editTarget} onClose={() => setEditTarget(null)} />}
       {creating && <CreateAgencyDialog onClose={() => setCreating(false)} />}
-    </div>
+    </BoPage>
   );
 }

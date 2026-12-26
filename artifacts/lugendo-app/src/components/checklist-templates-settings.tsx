@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ListChecks, Plus, Pencil, Trash2, Check, X } from "lucide-react";
+import { Plus, Pencil, Trash2, Check, X } from "lucide-react";
 import {
   useListChecklistTemplates, useCreateChecklistTemplate,
   useUpdateChecklistTemplate, useDeleteChecklistTemplate,
@@ -9,6 +9,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { BoCard } from "@/components/back-office";
 import { Switch } from "@/components/ui/switch";
 
 export function ChecklistTemplatesSettings() {
@@ -75,30 +76,24 @@ export function ChecklistTemplatesSettings() {
   };
 
   return (
-    <div className="rounded-[14px] border border-border p-5 space-y-4" style={{ background: "white" }}>
-      <div className="flex items-center gap-2 mb-1">
-        <ListChecks className="w-4 h-4" style={{ color: "var(--terra)" }} />
-        <span className="text-[13px] font-semibold" style={{ color: "var(--noche)" }}>Plantillas de checklist</span>
-      </div>
-      <p className="text-[12px] text-muted-foreground -mt-1">
-        Estas tareas se ofrecerán como sugerencias de la agencia cuando un viajero cree el checklist de su viaje.
-      </p>
+    <BoCard title="Plantillas de checklist">
+      <p className="text-muted-foreground mt-1 mb-3">Tareas que se ofrecen al viajero cuando prepara la lista de su viaje.</p>
 
       {isLoading ? (
         <div className="space-y-2">
-          <div className="h-10 bg-muted/40 rounded-[10px] animate-pulse" />
-          <div className="h-10 bg-muted/40 rounded-[10px] animate-pulse" />
+          <div className="h-10 bg-muted/40 rounded-[12px] animate-pulse" />
+          <div className="h-10 bg-muted/40 rounded-[12px] animate-pulse" />
         </div>
       ) : templates && templates.length > 0 ? (
         <div className="space-y-2">
           {templates.map(t => (
-            <div key={t.id} className="flex items-center gap-2 p-2.5 rounded-[10px] border border-border">
+            <div key={t.id} className="flex items-center gap-1 min-h-12 border-t border-border">
               {editingId === t.id ? (
                 <>
                   <Input
                     value={editTitle}
                     onChange={e => setEditTitle(e.target.value)}
-                    className="h-8 text-[13px] flex-1"
+                    className="flex-1"
                     autoFocus
                   />
                   <button
@@ -106,9 +101,9 @@ export function ChecklistTemplatesSettings() {
                     aria-label="Cancelar"
                     title="Cancelar"
                     onClick={() => setEditingId(null)}
-                    className="p-1.5 rounded-[8px] text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+                    className="w-10 h-10 inline-flex items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
                   >
-                    <X className="w-3.5 h-3.5" />
+                    <X className="w-4 h-4" />
                   </button>
                   <button
                     type="button"
@@ -116,31 +111,31 @@ export function ChecklistTemplatesSettings() {
                     title="Guardar"
                     onClick={() => handleSaveEdit(t.id)}
                     disabled={!editTitle.trim()}
-                    className="p-1.5 rounded-[8px] transition-colors"
+                    className="w-10 h-10 inline-flex items-center justify-center rounded-full transition-colors"
                     style={{ color: "var(--terra)" }}
                   >
-                    <Check className="w-3.5 h-3.5" />
+                    <Check className="w-4 h-4" />
                   </button>
                 </>
               ) : (
                 <>
-                  <span className="flex-1 text-[13px]" style={{ color: t.active ? "var(--noche)" : "#9C9184" }}>
+                  <span className="flex-1 text-[15px]" style={{ color: t.active ? "var(--noche)" : "var(--text-sec)" }}>
                     {t.title}
                   </span>
-                  <Switch checked={t.active} onCheckedChange={() => handleToggleActive(t)} />
+                  <Switch aria-label={`Ofrecer ${t.title}`} checked={t.active} onCheckedChange={() => handleToggleActive(t)} />
                   <button
                     onClick={() => handleStartEdit(t)}
-                    className="p-1.5 rounded-[8px] text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
-                    title="Editar"
+                    className="w-10 h-10 inline-flex items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+                    aria-label={`Editar ${t.title}`}
                   >
-                    <Pencil className="w-3.5 h-3.5" />
+                    <Pencil className="w-4 h-4" />
                   </button>
                   <button
                     onClick={() => handleDelete(t)}
-                    className="p-1.5 rounded-[8px] text-muted-foreground hover:text-destructive hover:bg-accent transition-colors"
-                    title="Eliminar"
+                    className="w-10 h-10 inline-flex items-center justify-center rounded-full text-muted-foreground hover:text-destructive hover:bg-secondary transition-colors"
+                    aria-label={`Eliminar ${t.title}`}
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
+                    <Trash2 className="w-4 h-4" />
                   </button>
                 </>
               )}
@@ -148,28 +143,27 @@ export function ChecklistTemplatesSettings() {
           ))}
         </div>
       ) : (
-        <p className="text-[12px] text-muted-foreground py-2">No hay plantillas de checklist aún.</p>
+        <p className="text-[14px] text-muted-foreground py-2">No hay plantillas de checklist aún.</p>
       )}
 
       <div className="flex items-center gap-2 pt-1 border-t border-border">
         <Input
+          aria-label="Nueva plantilla"
           placeholder="Nueva plantilla (ej. Visado, Cambio de divisa)…"
           value={newTitle}
           onChange={e => setNewTitle(e.target.value)}
           onKeyDown={e => { if (e.key === "Enter") handleCreate(); }}
-          className="h-9 text-[13px] mt-3"
+          className="mt-3"
         />
         <Button
-          size="sm"
           onClick={handleCreate}
           disabled={!newTitle.trim() || createTemplate.isPending}
-          style={{ background: "var(--terra)", color: "#fff" }}
-          className="h-9 mt-3 gap-1.5 text-[12px] shrink-0"
+          className="mt-3 shrink-0"
         >
-          <Plus className="w-3.5 h-3.5" />
+          <Plus className="w-4 h-4" />
           Añadir
         </Button>
       </div>
-    </div>
+    </BoCard>
   );
 }

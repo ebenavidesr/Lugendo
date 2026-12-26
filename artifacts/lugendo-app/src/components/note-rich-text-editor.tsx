@@ -77,7 +77,7 @@ export function NoteRichTextEditor({
         onInput={() => onChange(ref.current?.innerHTML ?? "")}
         data-placeholder={placeholder}
         className={cn(
-          "px-3 py-2 text-[13px] leading-relaxed outline-none overflow-y-auto",
+          "px-3 py-2 text-[15px] leading-relaxed outline-none overflow-y-auto",
           "empty:before:content-[attr(data-placeholder)] empty:before:text-muted-foreground",
           "[&_ul]:list-disc [&_ul]:pl-5 [&_strong]:font-semibold [&_b]:font-semibold",
           className,

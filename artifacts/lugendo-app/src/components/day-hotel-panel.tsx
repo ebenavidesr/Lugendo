@@ -84,7 +84,7 @@ export function getNightLabel(dayIndex: number, allDays: GenericDay[]): string |
 export function NightLabelBadge({ label }: { label: string }) {
   return (
     <span
-      className="inline-flex items-center text-[13px] font-semibold px-1.5 py-0.5 rounded-full"
+      className="inline-flex items-center text-[14px] font-semibold px-1.5 py-0.5 rounded-full"
       style={{ background: "var(--terra-light)", color: "var(--terra)" }}
     >
       {label}
@@ -499,7 +499,7 @@ export function DayHotelPanel({
                     {h.hotelCity && <span className="text-muted-foreground font-normal"> · {h.hotelCity}</span>}
                   </span>
                   {seg && (
-                    <span className="text-[13px] px-2 py-0.5 rounded-full font-medium shrink-0"
+                    <span className="text-[14px] px-2 py-0.5 rounded-full font-medium shrink-0"
                       style={{ background: segStyle.bg, color: segStyle.color }}>
                       {SEGMENTS.find(s => s.value === seg)?.label ?? seg}
                     </span>
@@ -508,7 +508,7 @@ export function DayHotelPanel({
                     <button
                       onClick={() => handleRemove(h.id)}
                       disabled={isPending}
-                      className="p-0.5 text-muted-foreground hover:text-red-500 transition-colors shrink-0"
+                      className="p-0.5 text-muted-foreground hover:text-[var(--red)] transition-colors shrink-0"
                       title="Quitar hotel">
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -517,15 +517,15 @@ export function DayHotelPanel({
                 {(h.hotelAddress || h.hotelPhone || h.hotelWebsite) && (
                   <div className="mt-1.5 ml-5 space-y-0.5">
                     {h.hotelAddress && (
-                      <p className="text-[13px] text-muted-foreground truncate">{h.hotelAddress}</p>
+                      <p className="text-[14px] text-muted-foreground truncate">{h.hotelAddress}</p>
                     )}
                     {(h.hotelPhone || h.hotelWebsite) && (
                       <div className="flex items-center gap-3 flex-wrap">
                         {h.hotelPhone && (
-                          <a href={`tel:${h.hotelPhone}`} className="text-[13px] hover:underline" style={{ color: "var(--indigo)" }}>{h.hotelPhone}</a>
+                          <a href={`tel:${h.hotelPhone}`} className="text-[14px] hover:underline" style={{ color: "var(--indigo)" }}>{h.hotelPhone}</a>
                         )}
                         {h.hotelWebsite && (
-                          <a href={h.hotelWebsite} target="_blank" rel="noreferrer" className="text-[13px] hover:underline truncate max-w-[160px]" style={{ color: "var(--indigo)" }}>
+                          <a href={h.hotelWebsite} target="_blank" rel="noreferrer" className="text-[14px] hover:underline truncate max-w-[160px]" style={{ color: "var(--indigo)" }}>
                             {h.hotelWebsite.replace(/^https?:\/\//, "")}
                           </a>
                         )}

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link, useParams, useLocation } from "wouter";
+import { useParams, useLocation } from "wouter";
 import { useGetAgency, useUpdateAgency, useDeleteAgency, useListAgencies, getListAgenciesQueryKey, AuthUserRole } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
@@ -14,14 +14,15 @@ import { getApiErrorMessage } from "@/lib/utils";
 import { ChecklistTemplatesSettings } from "@/components/checklist-templates-settings";
 import { AgencyLogoField } from "@/components/agency-logo-field";
 import { AgencyPhotosField } from "@/components/agency-photos-field";
-import { Settings, Palette, Mic2, Save, Loader2, Globe, ArrowLeft, Trash2 } from "lucide-react";
+import { ExternalLink, Loader2, Trash2 } from "lucide-react";
+import { BoBack, BoCard, BoColumns, BoEmpty, BoHeader, BoLoading, BoPage } from "@/components/back-office";
 
-const TONE_LABELS: Record<string, { label: string; desc: string }> = {
-  friendly:      { label: "Cercano",        desc: "Cálido y entusiasta, como un amigo experto en viajes" },
-  informative:   { label: "Informativo",    desc: "Claro y práctico, con datos útiles y concretos" },
-  adventurous:   { label: "Aventurero",     desc: "Emocionante y dinámico, lleno de energía" },
-  luxury:        { label: "Lujo",           desc: "Elegante y sofisticado, con atención al detalle exclusivo" },
-  professional:  { label: "Profesional",    desc: "Preciso y formal, orientado al detalle" },
+const TONES: Record<string, { label: string; desc: string; example: string }> = {
+  friendly:     { label: "Cercano", desc: "cálido y entusiasta", example: "¡Hoy te lleva el corazón de Marrakech! Descubre los zocos y déjate llevar por la magia de la medina." },
+  informative:  { label: "Informativo", desc: "claro y práctico", example: "El día incluye visita a la plaza Jemaa el-Fna (3 h), degustación de cocina local y traslado al riad. Duración estimada: 6 h." },
+  adventurous:  { label: "Aventurero", desc: "dinámico y con energía", example: "¡Adrenalina al máximo! Te adentrarás en las callejuelas de Marrakech en una experiencia que no olvidarás." },
+  luxury:       { label: "Lujo", desc: "elegante y detallista", example: "Un día exclusivo de inmersión cultural en la histórica medina, con guía privado y degustación de alta gastronomía marroquí." },
+  professional: { label: "Profesional", desc: "preciso y formal", example: "Día 3: visita cultural a la medina de Marrakech. Incluye Jemaa el-Fna, palacio Bahía y almuerzo en restaurante local." },
 };
 
 export default function AgencySettings() {
@@ -97,221 +98,130 @@ export default function AgencySettings() {
     }
   };
 
-  if (managingOtherAgency && !isPlatformAdmin) {
-    return <div className="p-8 text-center text-muted-foreground text-sm">Acceso restringido a administradores.</div>;
-  }
-
-  if (isAgent) {
-    return <div className="p-8 text-center text-muted-foreground text-sm">Acceso restringido — habla con un administrador o manager de tu agencia.</div>;
-  }
-
-  if (isLoading) {
+  if ((managingOtherAgency && !isPlatformAdmin) || isAgent) {
     return (
-      <div className="flex items-center justify-center py-24">
-        <Loader2 className="w-6 h-6 animate-spin" style={{ color: "var(--terra)" }} />
-      </div>
+      <BoPage>
+        <BoEmpty title="No tienes acceso a esta página">
+          {isAgent ? "Pide a un administrador o manager de tu agencia que haga el cambio." : "Solo la administración de la plataforma puede configurar otras agencias."}
+        </BoEmpty>
+      </BoPage>
     );
   }
 
-  return (
-    <div className="p-6 max-w-2xl mx-auto space-y-6">
-      {managingOtherAgency && (
-        <Link href="/agencies" className="inline-flex items-center gap-1 text-[12px] text-muted-foreground hover:text-foreground -mb-2">
-          <ArrowLeft className="w-3.5 h-3.5" /> Todas las agencias
-        </Link>
-      )}
+  if (isLoading) return <BoPage><BoLoading label="Cargando la configuración" /></BoPage>;
 
-      {isPlatformAdmin && allAgencies && allAgencies.length > 0 && (
-        <div className="rounded-[14px] border border-border p-4" style={{ background: "var(--indigo-light)" }}>
-          <label className="text-[12px] font-medium block mb-1.5" style={{ color: "var(--indigo)" }}>
-            Editando la configuración de
-          </label>
-          <Select
-            value={String(targetAgencyId ?? "")}
-            onValueChange={v => navigate(`/agencies/${v}/settings`)}
-          >
-            <SelectTrigger className="bg-white">
-              <SelectValue />
-            </SelectTrigger>
+  const plainDescription = form.description.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+
+  const saveButton = (
+    <Button type="button" onClick={handleSave} disabled={updateAgency.isPending || !targetAgencyId}>
+      {updateAgency.isPending && <Loader2 className="animate-spin" />}{updateAgency.isPending ? "Guardando…" : "Guardar cambios"}
+    </Button>
+  );
+
+  return (
+    <BoPage>
+      {managingOtherAgency && <BoBack href="/agencies">Agencias</BoBack>}
+      <BoHeader title="Configuración" sub={agency?.name} actions={saveButton} />
+
+      {isPlatformAdmin && !!allAgencies?.length && (
+        <div className="flex flex-wrap items-center gap-3">
+          <span id="settings-agency">Agencia</span>
+          <Select value={String(targetAgencyId ?? "")} onValueChange={v => navigate(`/agencies/${v}/settings`)}>
+            <SelectTrigger aria-labelledby="settings-agency" className="h-10 w-auto min-w-[220px] rounded-full px-4 text-[15px]"><SelectValue placeholder="Elige una agencia" /></SelectTrigger>
             <SelectContent>
               {allAgencies.filter(a => a.active || a.id === targetAgencyId).map(a => (
-                <SelectItem key={a.id} value={String(a.id)}>
-                  {a.name} {a.agencyType === "advisor" ? "· Asesor" : ""}
-                </SelectItem>
+                <SelectItem key={a.id} value={String(a.id)}>{a.name}{a.agencyType === "advisor" ? " · Asesor" : ""}</SelectItem>
               ))}
             </SelectContent>
           </Select>
         </div>
       )}
 
-      {/* Header */}
-      <div className="flex items-center justify-between gap-3 mb-2">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-[10px] flex items-center justify-center shrink-0" style={{ background: "var(--indigo-light)" }}>
-            <Settings className="w-5 h-5" style={{ color: "var(--indigo)" }} />
-          </div>
-          <div>
-            <h1 className="text-[20px] font-semibold" style={{ color: "var(--noche)" }}>Configuración de agencia</h1>
-            <p className="text-[13px] text-muted-foreground">Personaliza el perfil y el tono de escritura IA de {agency?.name ?? "tu agencia"}</p>
-          </div>
-        </div>
-        {isPlatformAdmin && (
-          <button
-            onClick={() => setConfirmingDelete(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] text-[13px] font-medium border transition-colors shrink-0"
-            style={{ borderColor: "#F5C6C0", color: "var(--red)" }}>
-            <Trash2 className="w-3.5 h-3.5" /> Eliminar agencia
-          </button>
-        )}
-      </div>
-
-      {/* Identity card */}
-      <div className="rounded-[14px] border border-border p-5 space-y-4" style={{ background: "white" }}>
-        <div className="flex items-center gap-2 mb-3">
-          <Palette className="w-4 h-4" style={{ color: "var(--terra)" }} />
-          <span className="text-[13px] font-semibold" style={{ color: "var(--noche)" }}>Identidad</span>
-        </div>
-        <div>
-          <label className="text-[12px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>Nombre de la agencia</label>
-          <Input
-            value={form.name}
-            onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
-            placeholder="Lugendo Travel"
-          />
-        </div>
-        <div>
-          <label className="text-[12px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>Logo</label>
-          {targetAgencyId && (
-            <AgencyLogoField agencyId={targetAgencyId} logoFileUrl={agency?.logoFileUrl} logoUrl={agency?.logoUrl} />
-          )}
-        </div>
-        <div>
-          <label className="text-[12px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>Color principal</label>
-          <div className="flex items-center gap-2">
-            <input
-              type="color"
-              value={form.primaryColor || "#C4793A"}
-              onChange={e => setForm(f => ({ ...f, primaryColor: e.target.value }))}
-              className="w-10 h-9 rounded-[6px] border border-border cursor-pointer p-0.5"
-            />
-            <Input
-              value={form.primaryColor}
-              onChange={e => setForm(f => ({ ...f, primaryColor: e.target.value }))}
-              placeholder="#C4793A"
-              className="max-w-[120px]"
-            />
-            {form.primaryColor && (
-              <div className="w-6 h-6 rounded-full border border-border" style={{ background: form.primaryColor }} />
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Public profile card (tarea #162) */}
-      <div className="rounded-[14px] border border-border p-5 space-y-4" style={{ background: "white" }}>
-        <div className="flex items-center gap-2 mb-1">
-          <Globe className="w-4 h-4" style={{ color: "var(--green)" }} />
-          <span className="text-[13px] font-semibold" style={{ color: "var(--noche)" }}>Perfil público</span>
-        </div>
-        <p className="text-[12px] text-muted-foreground -mt-1">
-          Página visible para cualquier persona sin cuenta, con vuestra identidad y los itinerarios que hayáis publicado en el buscador.
-        </p>
-
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-[13px] font-medium" style={{ color: "var(--noche)" }}>Perfil visible públicamente</p>
-            {form.publicProfileEnabled && agency?.slug && (
-              <a href={`/${agency.slug}`} target="_blank" rel="noopener noreferrer"
-                className="text-[12px] font-mono" style={{ color: "var(--terra)" }}>
-                lugendo.io/{agency.slug} ↗
-              </a>
-            )}
-          </div>
-          <Switch checked={form.publicProfileEnabled} onCheckedChange={v => setForm(f => ({ ...f, publicProfileEnabled: v }))} />
-        </div>
-
-        <div>
-          <label className="text-[12px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>Fotos del perfil</label>
-          {targetAgencyId && (
-            <AgencyPhotosField agencyId={targetAgencyId} photoUrls={agency?.photoUrls ?? []} />
-          )}
-        </div>
-
-        <div>
-          <label className="text-[12px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>Descripción</label>
-          <NoteRichTextEditor
-            key={targetAgencyId}
-            initialHtml={agency?.description ?? ""}
-            onChange={html => setForm(f => ({ ...f, description: html }))}
-            placeholder="Contadle a un viajero quiénes sois y qué tipo de viajes hacéis mejor que nadie…"
-            className="min-h-[90px]"
-          />
-        </div>
-      </div>
-
-      {/* Writing tone card */}
-      <div className="rounded-[14px] border border-border p-5 space-y-4" style={{ background: "white" }}>
-        <div className="flex items-center gap-2 mb-1">
-          <Mic2 className="w-4 h-4" style={{ color: "var(--indigo)" }} />
-          <span className="text-[13px] font-semibold" style={{ color: "var(--noche)" }}>Tono de escritura IA</span>
-        </div>
-        <p className="text-[12px] text-muted-foreground -mt-1">
-          Este tono se usará cuando la IA genere descripciones de días en los itinerarios.
-        </p>
-        <Select value={form.writingTone} onValueChange={v => setForm(f => ({ ...f, writingTone: v }))}>
-          <SelectTrigger>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {Object.entries(TONE_LABELS).map(([value, { label }]) => (
-              <SelectItem key={value} value={value}>{label}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        {form.writingTone && TONE_LABELS[form.writingTone] && (
-          <div className="rounded-[10px] p-3" style={{ background: "#EDE9F8" }}>
-            <span className="text-[12px]" style={{ color: "var(--indigo)" }}>
-              <strong>{TONE_LABELS[form.writingTone].label}:</strong> {TONE_LABELS[form.writingTone].desc}
-            </span>
-          </div>
-        )}
-
-        {/* Tone preview examples */}
-        <div className="space-y-2 pt-2 border-t border-border">
-          <div className="text-[11px] font-medium uppercase tracking-wide" style={{ color: "var(--text-ter)" }}>
-            Ejemplos de cada tono
-          </div>
-          {Object.entries(TONE_LABELS).map(([value, { label }]) => (
-            <div
-              key={value}
-              className="rounded-[8px] p-2.5 cursor-pointer transition-colors"
-              style={{
-                background: form.writingTone === value ? "#EDE9F8" : "var(--arena)",
-                border: form.writingTone === value ? "1px solid #C5B8EA" : "1px solid transparent",
-              }}
-              onClick={() => setForm(f => ({ ...f, writingTone: value }))}>
-              <div className="text-[11px] font-semibold mb-0.5" style={{ color: form.writingTone === value ? "var(--indigo)" : "var(--text-ter)" }}>
-                {label}
+      {!targetAgencyId ? <BoEmpty title="Elige una agencia para configurarla" /> : (
+        <BoColumns aside={<>
+          <BoCard title="Así os ven">
+            <div className="mt-3 rounded-[16px] overflow-hidden border border-border">
+              <div aria-hidden="true" className="h-3" style={{ background: form.primaryColor || "var(--terra-marca)" }} />
+              <div className="p-4">
+                {(agency?.logoFileUrl || agency?.logoUrl) && <img src={agency.logoFileUrl ?? agency.logoUrl ?? ""} alt="" className="w-14 h-14 rounded-[14px] object-contain mb-3" />}
+                <p className="text-[20px] leading-7 font-medium break-words">{form.name || "Vuestra agencia"}</p>
+                {!!plainDescription && <p className="text-muted-foreground mt-1 line-clamp-5">{plainDescription}</p>}
               </div>
-              <div className="text-[11px]" style={{ color: "#6B5744" }}>{label === "Cercano" ? "\"¡Hoy te lleva el corazón de Marrakech! Descubre los zocos y déjate llevar por la magia de la medina.\"" : label === "Informativo" ? "\"El día incluye visita al zoco El Fna (3h), degustación de cocina local y traslado al riad. Duración estimada: 6h.\"" : label === "Aventurero" ? "\"¡Adrénaline al máximo! Te adentrarás en las callejuelas de Marrakech en una experiencia que no olvidarás.\"" : label === "Lujo" ? "\"Un día exclusivo de inmersión cultural en la histórica medina, con guía privado y degustación de alta gastronomía marroquí.\"" : "\"Día 3: Visita cultural a la medina de Marrakech. Incluye: zoco El Fna, palacio Bahía y almuerzo en restaurante local.\""}</div>
             </div>
-          ))}
-        </div>
-      </div>
+            {agency?.publicProfileEnabled && agency.slug
+              ? <a href={`/${agency.slug}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 min-h-10 mt-2 font-medium" style={{ color: "var(--terra)" }}>lugendo.io/{agency.slug} <ExternalLink className="w-4 h-4" /></a>
+              : <p className="text-[14px] leading-[19px] text-muted-foreground mt-3">El perfil no es público todavía.</p>}
+          </BoCard>
+          {isPlatformAdmin && (
+            <BoCard title="Eliminar agencia">
+              <p className="text-[14px] leading-[19px] text-muted-foreground mt-1 mb-3">Solo se puede si no tiene viajes, itinerarios, personas ni catálogo.</p>
+              <Button type="button" variant="secondary" className="text-[var(--red)]" onClick={() => setConfirmingDelete(true)}><Trash2 /> Eliminar agencia</Button>
+            </BoCard>
+          )}
+        </>}>
+          <BoCard title="Identidad">
+            <div className="mt-3 space-y-4">
+              <div>
+                <label htmlFor="agency-name" className="font-medium block mb-1.5">Nombre</label>
+                <Input id="agency-name" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="Lugendo Travel" />
+              </div>
+              <div>
+                <span className="font-medium block mb-1.5">Logo</span>
+                <AgencyLogoField agencyId={targetAgencyId} logoFileUrl={agency?.logoFileUrl} logoUrl={agency?.logoUrl} />
+              </div>
+              <div>
+                <label htmlFor="agency-color" className="font-medium block mb-1.5">Color principal</label>
+                <div className="flex items-center gap-2.5">
+                  <input type="color" aria-label="Elegir color" value={form.primaryColor || "#C4793A"} onChange={e => setForm(f => ({ ...f, primaryColor: e.target.value }))}
+                    className="w-11 h-11 rounded-[12px] border border-input bg-card cursor-pointer p-1" />
+                  <Input id="agency-color" value={form.primaryColor} onChange={e => setForm(f => ({ ...f, primaryColor: e.target.value }))} placeholder="#C4793A" className="max-w-[140px]" />
+                </div>
+              </div>
+            </div>
+          </BoCard>
 
-      {(user?.role === AuthUserRole.admin || user?.role === AuthUserRole.manager || user?.role === AuthUserRole.advisor) && <ChecklistTemplatesSettings />}
+          <BoCard title={<label htmlFor="public-profile">Perfil público</label>}
+            action={<Switch id="public-profile" checked={form.publicProfileEnabled} onCheckedChange={v => setForm(f => ({ ...f, publicProfileEnabled: v }))} />}>
+            <p className="text-muted-foreground mt-1">Una página visible sin cuenta, con vuestra identidad y los itinerarios publicados en Explorar.</p>
+            <div className="mt-4 space-y-4">
+              <div>
+                <span className="font-medium block mb-1.5">Descripción</span>
+                <NoteRichTextEditor
+                  key={targetAgencyId} initialHtml={agency?.description ?? ""}
+                  onChange={html => setForm(f => ({ ...f, description: html }))}
+                  placeholder="Contadle a un viajero quiénes sois y qué tipo de viajes hacéis mejor que nadie…"
+                  className="min-h-[110px]"
+                />
+              </div>
+              <div>
+                <span className="font-medium block mb-1.5">Fotos</span>
+                <AgencyPhotosField agencyId={targetAgencyId} photoUrls={agency?.photoUrls ?? []} />
+              </div>
+            </div>
+          </BoCard>
 
-      {/* Save button */}
-      <div className="flex justify-end">
-        <Button
-          onClick={handleSave}
-          disabled={updateAgency.isPending}
-          className="gap-2"
-          style={{ background: "var(--terra)", color: "var(--arena)" }}>
-          {updateAgency.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-          {updateAgency.isPending ? "Guardando…" : "Guardar cambios"}
-        </Button>
-      </div>
+          <BoCard title="Cómo escribe la IA">
+            <p className="text-muted-foreground mt-1">El tono con el que redacta las descripciones de los días.</p>
+            <div role="radiogroup" aria-label="Tono de escritura" className="mt-3 space-y-1.5">
+              {Object.entries(TONES).map(([value, { label, desc, example }]) => {
+                const checked = form.writingTone === value;
+                return (
+                  <label key={value} className="flex gap-3 p-3.5 rounded-[16px] cursor-pointer" style={{ background: checked ? "var(--indigo-light)" : undefined }}>
+                    <input type="radio" name="tone" value={value} checked={checked} onChange={() => setForm(f => ({ ...f, writingTone: value }))} className="mt-0.5 w-5 h-5 shrink-0 accent-[var(--indigo)]" />
+                    <span>
+                      <span className="font-medium">{label}</span> <span className="text-muted-foreground">· {desc}</span>
+                      {checked && <span className="block mt-1.5">«{example}»</span>}
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+          </BoCard>
+
+          <ChecklistTemplatesSettings />
+          <div className="flex justify-end">{saveButton}</div>
+        </BoColumns>
+      )}
 
       {confirmingDelete && agency && (
         <Dialog open onOpenChange={v => !v && setConfirmingDelete(false)}>
@@ -319,25 +229,25 @@ export default function AgencySettings() {
             <DialogHeader>
               <DialogTitle className="text-base">Eliminar agencia</DialogTitle>
             </DialogHeader>
-            <p className="text-[13px] text-muted-foreground">
+            <p className="text-[15px] text-muted-foreground">
               ¿Seguro que quieres eliminar{" "}
-              <strong className="font-medium" style={{ color: "var(--noche)" }}>"{agency.name}"</strong>?{" "}
+              <strong className="font-medium">"{agency.name}"</strong>?{" "}
               Solo se puede eliminar si no tiene itinerarios, viajes, usuarios, hoteles ni actividades vinculados. Esta acción no se puede deshacer.
             </p>
             <DialogFooter>
-              <Button type="button" variant="outline" size="sm" onClick={() => setConfirmingDelete(false)}
+              <Button type="button" variant="secondary" onClick={() => setConfirmingDelete(false)}
                 disabled={deleteAgency.isPending}>
                 Cancelar
               </Button>
-              <Button type="button" size="sm" disabled={deleteAgency.isPending}
-                onClick={handleDelete} className="gap-1.5" style={{ background: "var(--red)", color: "white" }}>
-                <Trash2 className="w-3.5 h-3.5" />
+              <Button type="button" disabled={deleteAgency.isPending}
+                onClick={handleDelete} style={{ background: "var(--red)", color: "white" }}>
+                <Trash2 className="w-4 h-4" />
                 {deleteAgency.isPending ? "Eliminando…" : "Eliminar agencia"}
               </Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
       )}
-    </div>
+    </BoPage>
   );
 }

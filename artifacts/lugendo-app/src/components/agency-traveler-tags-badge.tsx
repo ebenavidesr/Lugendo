@@ -6,12 +6,12 @@ import { useGetAgencyTravelerTags } from "@workspace/api-client-react";
 export function AgencyTravelerTagsBadge({ travelerId }: { travelerId: number }) {
   const { data, isLoading } = useGetAgencyTravelerTags(travelerId);
 
-  if (isLoading) return <span className="text-[11px] text-muted-foreground">…</span>;
+  if (isLoading) return <span className="text-[14px] text-muted-foreground">…</span>;
   if (!data || !data.consent) {
-    return <span className="text-[11px] text-muted-foreground italic">Sin consentimiento</span>;
+    return <span className="text-[14px] text-muted-foreground italic">Sin consentimiento</span>;
   }
   if (data.tags.length === 0) {
-    return <span className="text-[11px] text-muted-foreground">Sin etiquetas</span>;
+    return <span className="text-[14px] text-muted-foreground">Sin etiquetas</span>;
   }
 
   return (
@@ -19,8 +19,8 @@ export function AgencyTravelerTagsBadge({ travelerId }: { travelerId: number }) 
       {data.tags.map(t => (
         <span
           key={t.id}
-          className="px-2 py-0.5 rounded-full text-[11px] font-medium"
-          style={{ background: "#EDE9F7", color: "var(--indigo)" }}
+          className="px-2 py-0.5 rounded-full text-[14px] font-medium"
+          style={{ background: "var(--indigo-light)", color: "var(--indigo)" }}
           title={t.description}
         >
           {t.label}

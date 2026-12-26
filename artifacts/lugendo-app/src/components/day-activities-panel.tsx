@@ -18,6 +18,7 @@ import { CountrySelectSmall } from "@/components/country-select";
 import { Textarea } from "@/components/ui/textarea";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
+import { EstadoBadge } from "@/components/estado-badge";
 import { getTransportOption, TransportSelect } from "@/components/transport-select";
 
 import { categoryMeta } from "@/components/activity-meta";
@@ -241,8 +242,8 @@ export function DayActivitiesPanel({
 
   return (
     <div className={compact ? "space-y-2" : "mt-3 pt-3 border-t border-border/60"}>
-      <div className="flex items-center justify-between mb-2">
-        <div className="text-[11px] font-medium uppercase tracking-wide" style={{ color: "var(--text-ter)" }}>
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <div className="text-[14px] font-medium">
           Actividades del día
         </div>
         {mode === "idle" && (
@@ -250,28 +251,28 @@ export function DayActivitiesPanel({
             {availableActivities.length > 0 && (
               <button
                 onClick={() => setMode("link")}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[6px] text-[11px] font-medium"
+                className="inline-flex items-center gap-1 px-3 min-h-9 rounded-full text-[14px] font-medium"
                 style={{ background: "var(--indigo-light)", color: "var(--indigo)" }}>
-                <Plus className="w-3 h-3" /> Vincular
+                <Plus className="w-4 h-4" /> Vincular
               </button>
             )}
             <button
               onClick={openCreate}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[6px] text-[11px] font-medium"
+              className="inline-flex items-center gap-1 px-3 min-h-9 rounded-full text-[14px] font-medium"
               style={{ background: "var(--terra-light)", color: "var(--terra)" }}>
-              <Plus className="w-3 h-3" /> Nueva
+              <Plus className="w-4 h-4" /> Nueva
             </button>
           </div>
         )}
         {mode !== "idle" && (
-          <button onClick={resetForm} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[6px] text-[11px] text-muted-foreground hover:text-foreground">
-            <X className="w-3 h-3" /> Cancelar
+          <button onClick={resetForm} className="inline-flex items-center gap-1 px-3 min-h-9 rounded-full text-[14px] text-muted-foreground hover:text-foreground">
+            <X className="w-4 h-4" /> Cancelar
           </button>
         )}
       </div>
 
       {isLoading ? (
-        <div className="text-[11px] text-muted-foreground">Cargando…</div>
+        <div className="text-[14px] text-muted-foreground">Cargando…</div>
       ) : (
         <>
           {dayActivities && dayActivities.length > 0 && (
@@ -293,8 +294,8 @@ export function DayActivitiesPanel({
                       {/* Transport separator before activity (skip first) */}
                       {idx > 0 && transportOpt && (
                         <div className="flex items-center gap-2 py-1">
-                          <span className="text-[12px]">{transportOpt.icon}</span>
-                          <span className="text-[10px]" style={{ color: "var(--text-ter)" }}>
+                          <transportOpt.icon aria-hidden="true" className="w-4 h-4 text-muted-foreground" />
+                          <span className="text-[14px]">
                             {transportOpt.label}
                           </span>
                         </div>
@@ -308,55 +309,41 @@ export function DayActivitiesPanel({
                         className="flex items-center gap-2.5 py-2"
                         style={{ cursor: hasDetail ? "pointer" : "default" }}
                       >
-                        {a.included ? (
-                          <span
-                            className="shrink-0 text-[10px] font-medium uppercase tracking-[0.4px] px-[7px] py-[3px] rounded-[5px]"
-                            style={{ background: "var(--indigo)", color: "var(--arena)" }}
-                          >
-                            Incluída
+                        <span className="flex-1 min-w-0">
+                          <span className="block text-[15px] font-medium">{a.activityName}</span>
+                          <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] text-muted-foreground">
+                            {timeRange && <span className="whitespace-nowrap tabular-nums">{timeRange}</span>}
+                            <EstadoBadge tone={a.included ? "indigo" : "duna"} label={a.included ? "Incluida" : a.createdByName ? `Por libre · ${a.createdByName}` : "Por libre"} />
                           </span>
-                        ) : (
-                          <span
-                            className="shrink-0 text-[10px] font-medium uppercase tracking-[0.4px] px-[7px] py-[3px] rounded-[5px]"
-                            style={{ background: "var(--arena)", color: "var(--ocre)", border: "1px solid var(--duna)" }}
-                          >
-                            {a.createdByName ? `Por libre · ${a.createdByName}` : "Por libre"}
-                          </span>
-                        )}
-                        <span className="shrink-0 whitespace-nowrap text-[12.5px] tabular-nums" style={{ color: "var(--ocre)" }}>
-                          {timeRange || "—"}
-                        </span>
-                        <span className="flex-1 min-w-0 truncate text-[12.5px]" style={{ color: "var(--noche)" }}>
-                          {a.activityName}
                         </span>
                         {canEdit && (
                           <button
                             onClick={e => { e.stopPropagation(); setEditActivity(a as unknown as DayActivity); setEditSheetOpen(true); }}
-                            className="shrink-0 p-0.5 opacity-60 hover:opacity-100 transition-opacity"
+                            className="shrink-0 w-10 h-10 inline-flex items-center justify-center hover:opacity-100 transition-opacity"
                             style={{ color: "var(--ocre)" }}
-                            title="Editar actividad">
-                            <Pencil className="w-3.5 h-3.5" />
+                            aria-label={`Editar ${a.activityName}`}>
+                            <Pencil className="w-4 h-4" />
                           </button>
                         )}
                         {!canEdit && (
                           <button
                             onClick={e => { e.stopPropagation(); setEditActivity(a as unknown as DayActivity); setEditSheetOpen(true); }}
-                            className="shrink-0 p-0.5 opacity-30"
+                            className="shrink-0 w-10 h-10 inline-flex items-center justify-center"
                             style={{ color: "var(--ocre)" }}
-                            title="Ver actividad">
-                            <Pencil className="w-3.5 h-3.5" />
+                            aria-label={`Ver ${a.activityName}`}>
+                            <Pencil className="w-4 h-4" />
                           </button>
                         )}
                         {canEdit && (
-                          <button onClick={e => { e.stopPropagation(); doRemove(a.id); }}
-                            className="shrink-0 p-0.5 opacity-60 hover:opacity-100 hover:text-red-500 transition-colors"
+                          <button aria-label={`Quitar ${a.activityName}`} onClick={e => { e.stopPropagation(); doRemove(a.id); }}
+                            className="shrink-0 w-10 h-10 inline-flex items-center justify-center hover:opacity-100 hover:text-[var(--red)] transition-colors"
                             style={{ color: "var(--ocre)" }}>
-                            <X className="w-3.5 h-3.5" />
+                            <X className="w-4 h-4" />
                           </button>
                         )}
                         {hasDetail && (
                           <ChevronDown
-                            className="shrink-0 w-3.5 h-3.5 transition-transform"
+                            className="shrink-0 w-4 h-4 transition-transform"
                             style={{ color: "var(--ocre)", transform: isOpen ? "rotate(180deg)" : undefined }}
                           />
                         )}
@@ -365,30 +352,30 @@ export function DayActivitiesPanel({
                       {isOpen && hasDetail && (
                         <div className="pb-3 pl-0 sm:pl-12 animate-in fade-in duration-150">
                           {a.description && (
-                            <p className="text-[12.5px] leading-relaxed mb-2.5" style={{ color: "var(--noche)" }}>{a.description}</p>
+                            <p className="text-[15px] leading-relaxed mb-2.5">{a.description}</p>
                           )}
                           <div className="flex flex-col gap-1.5">
                             {address && (
-                              <div className="flex gap-2 text-[12px]">
+                              <div className="flex gap-2 text-[14px]">
                                 <span className="shrink-0" style={{ color: "var(--ocre)", minWidth: 68 }}>Dirección</span>
-                                <span style={{ color: "var(--noche)" }}>{address}</span>
+                                <span>{address}</span>
                               </div>
                             )}
                             {isFree && a.costAmount != null && (
-                              <div className="flex gap-2 text-[12px]">
+                              <div className="flex gap-2 text-[14px]">
                                 <span className="shrink-0" style={{ color: "var(--ocre)", minWidth: 68 }}>Coste</span>
-                                <span style={{ color: "var(--noche)" }}>{a.costAmount.toFixed(2)} {a.costCurrency ?? "EUR"} por persona</span>
+                                <span>{a.costAmount.toFixed(2)} {a.costCurrency ?? "EUR"} por persona</span>
                               </div>
                             )}
                             {a.companyContact && (
-                              <div className="flex gap-2 text-[12px]">
+                              <div className="flex gap-2 text-[14px]">
                                 <span className="shrink-0" style={{ color: "var(--ocre)", minWidth: 68 }}>Contacto</span>
-                                <span style={{ color: "var(--noche)" }}>{a.companyContact}</span>
+                                <span>{a.companyContact}</span>
                               </div>
                             )}
                           </div>
                           {a.notes && (
-                            <div className="mt-2 px-2.5 py-2 rounded-[7px] text-[11.5px] leading-relaxed" style={{ background: "var(--arena)", color: "var(--ocre)" }}>
+                            <div className="mt-2 px-2.5 py-2 rounded-[12px] text-[14px] leading-relaxed" style={{ background: "var(--arena)", color: "var(--ocre)" }}>
                               {a.notes}
                             </div>
                           )}
@@ -418,34 +405,33 @@ export function DayActivitiesPanel({
 
           {/* ── Link existing ── */}
           {mode === "link" && (
-            <div className="rounded-[8px] border border-border/60 p-3 space-y-2.5" style={{ background: "#FAF8FF" }}>
-              <p className="text-[11px] font-medium uppercase tracking-wide" style={{ color: "var(--indigo)" }}>Vincular actividad del catálogo</p>
+            <div className="rounded-[12px] border border-border/60 p-3 space-y-2.5" style={{ background: "var(--indigo-light)" }}>
+              <p className="text-[14px] font-medium" style={{ color: "var(--indigo)" }}>Vincular actividad del catálogo</p>
               <Select value={selectedActivityId} onValueChange={setSelectedActivityId}>
-                <SelectTrigger className="h-8 text-[12px]">
+                <SelectTrigger>
                   <SelectValue placeholder="Seleccionar actividad…" />
                 </SelectTrigger>
                 <SelectContent>
                   {availableActivities.map((a: Activity) => {
-                    const meta = categoryMeta[a.category ?? ""] ?? categoryMeta.other;
-                    return (
+                                        return (
                       <SelectItem key={a.id} value={String(a.id)}>
-                        {meta.emoji} {a.name}
+                        {a.name}
                       </SelectItem>
                     );
                   })}
                 </SelectContent>
               </Select>
               <div>
-                <label className="text-[11px] text-muted-foreground block mb-1">Hora de inicio</label>
-                <Input type="time" value={startTime} onChange={e => setStartTime(e.target.value)} className="h-8 text-[12px] w-36" />
+                <label className="text-[14px] text-muted-foreground block mb-1">Hora de inicio</label>
+                <Input type="time" value={startTime} onChange={e => setStartTime(e.target.value)} className="w-36" />
               </div>
               <div>
-                <label className="text-[11px] text-muted-foreground block mb-1">Notas del día</label>
-                <Textarea placeholder="Punto de encuentro, indicaciones especiales…" value={notes} onChange={e => setNotes(e.target.value)} rows={2} className="text-[12px] resize-none" />
+                <label className="text-[14px] text-muted-foreground block mb-1">Notas del día</label>
+                <Textarea placeholder="Punto de encuentro, indicaciones especiales…" value={notes} onChange={e => setNotes(e.target.value)} rows={2} className="resize-none" />
               </div>
               <button onClick={handleLink} disabled={!selectedActivityId || selectedActivityId === "none" || isPending}
-                className="h-8 px-4 rounded-[6px] text-[12px] font-medium disabled:opacity-40"
-                style={{ background: "var(--indigo)", color: "var(--arena)" }}>
+                className="h-10 px-4 rounded-full text-[14px] font-medium disabled:opacity-40"
+                style={{ background: "var(--indigo)", color: "#fff" }}>
                 {isPending ? "Añadiendo…" : "Añadir al día"}
               </button>
             </div>
@@ -453,82 +439,82 @@ export function DayActivitiesPanel({
 
           {/* ── Create new ── */}
           {mode === "create" && (
-            <div className="rounded-[8px] border border-border/60 p-3 space-y-2.5" style={{ background: "var(--terra-light)" }}>
-              <p className="text-[11px] font-medium uppercase tracking-wide" style={{ color: "var(--terra)" }}>Nueva actividad</p>
+            <div className="rounded-[12px] border border-border/60 p-3 space-y-2.5" style={{ background: "var(--terra-light)" }}>
+              <p className="text-[14px] font-medium" style={{ color: "var(--terra)" }}>Nueva actividad</p>
 
               {/* Lookup */}
               <div>
-                <label className="text-[11px] text-muted-foreground block mb-1">Buscar en la web</label>
+                <label className="text-[14px] text-muted-foreground block mb-1">Buscar en la web</label>
                 <div className="flex gap-1.5">
                   <Input
                     placeholder="Plaza Mayor Madrid, Parque Güell…"
                     value={lookupQ}
                     onChange={e => setLookupQ(e.target.value)}
                     onKeyDown={e => e.key === "Enter" && handleLookup()}
-                    className="h-8 text-[12px] flex-1"
+                    className="flex-1"
                   />
                   <button
                     onClick={handleLookup}
                     disabled={!lookupQ.trim() || lookupLoading}
-                    className="h-8 px-3 rounded-[6px] text-[11px] font-medium disabled:opacity-40 inline-flex items-center gap-1"
-                    style={{ background: "var(--terra)", color: "var(--arena)" }}>
-                    {lookupLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Search className="w-3.5 h-3.5" />}
+                    className="h-10 px-3 rounded-full text-[14px] font-medium disabled:opacity-40 inline-flex items-center gap-1"
+                    style={{ background: "var(--terra)", color: "#fff" }}>
+                    {lookupLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
                   </button>
                 </div>
                 {lookupResults.length > 0 && (
-                  <div className="mt-1.5 rounded-[6px] border border-border bg-card overflow-hidden divide-y divide-border/60">
+                  <div className="mt-1.5 rounded-[12px] border border-border bg-card overflow-hidden divide-y divide-border/60">
                     {lookupResults.map((r, i) => (
                       <button key={i} onClick={() => applyLookupResult(r)}
                         className="w-full text-left px-3 py-2 hover:bg-muted/50 transition-colors">
-                        <p className="text-[12px] font-medium truncate" style={{ color: "var(--noche)" }}>{r.name}</p>
+                        <p className="text-[14px] font-medium truncate">{r.name}</p>
                         {(r.city || r.country) && (
-                          <p className="text-[11px] text-muted-foreground truncate">{[r.city, r.country].filter(Boolean).join(", ")}</p>
+                          <p className="text-[14px] text-muted-foreground truncate">{[r.city, r.country].filter(Boolean).join(", ")}</p>
                         )}
                       </button>
                     ))}
                   </div>
                 )}
                 {lookupDone && lookupResults.length === 0 && (
-                  <p className="text-[11px] text-muted-foreground mt-1">Sin resultados. Rellena el nombre manualmente.</p>
+                  <p className="text-[14px] text-muted-foreground mt-1">Sin resultados. Rellena el nombre manualmente.</p>
                 )}
               </div>
 
               <div>
-                <label className="text-[11px] text-muted-foreground block mb-1">Nombre *</label>
-                <Input placeholder="Visita guiada a la Medina…" value={newName} onChange={e => setNewName(e.target.value)} className="h-8 text-[12px]" />
+                <label className="text-[14px] text-muted-foreground block mb-1">Nombre *</label>
+                <Input placeholder="Visita guiada a la Medina…" value={newName} onChange={e => setNewName(e.target.value)} />
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-[11px] text-muted-foreground block mb-1">Ciudad</label>
-                  <Input placeholder="Barcelona" value={newCity} onChange={e => setNewCity(e.target.value)} className="h-8 text-[12px]" />
+                  <label className="text-[14px] text-muted-foreground block mb-1">Ciudad</label>
+                  <Input placeholder="Barcelona" value={newCity} onChange={e => setNewCity(e.target.value)} />
                 </div>
                 <div>
-                  <label className="text-[11px] text-muted-foreground block mb-1">País</label>
+                  <label className="text-[14px] text-muted-foreground block mb-1">País</label>
                   <CountrySelectSmall value={newCountry} onChange={setNewCountry} placeholder="País" />
                 </div>
               </div>
               <div>
-                <label className="text-[11px] text-muted-foreground block mb-1">Categoría</label>
+                <label className="text-[14px] text-muted-foreground block mb-1">Categoría</label>
                 <Select value={newCategory} onValueChange={setNewCategory}>
-                  <SelectTrigger className="h-8 text-[12px]">
+                  <SelectTrigger>
                     <SelectValue placeholder="Sin categoría" />
                   </SelectTrigger>
                   <SelectContent>
-                    {Object.entries(categoryMeta).map(([key, { emoji, label }]) => (
-                      <SelectItem key={key} value={key}>{emoji} {label}</SelectItem>
+                    {Object.entries(categoryMeta).map(([key, { label }]) => (
+                      <SelectItem key={key} value={key}>{label}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
               </div>
               <div className={isItinerary ? "" : "grid grid-cols-1 sm:grid-cols-2 gap-2"}>
                 <div>
-                  <label className="text-[11px] text-muted-foreground block mb-1">Hora de inicio (para este día)</label>
-                  <Input type="time" value={newStartTime} onChange={e => setNewStartTime(e.target.value)} className="h-8 text-[12px]" />
+                  <label className="text-[14px] text-muted-foreground block mb-1">Hora de inicio (para este día)</label>
+                  <Input type="time" value={newStartTime} onChange={e => setNewStartTime(e.target.value)} />
                 </div>
                 {!isItinerary && (
                   <div>
-                    <label className="text-[11px] text-muted-foreground block mb-1">Hora de fin</label>
-                    <Input type="time" value={newEndTime} onChange={e => setNewEndTime(e.target.value)} className="h-8 text-[12px]" />
+                    <label className="text-[14px] text-muted-foreground block mb-1">Hora de fin</label>
+                    <Input type="time" value={newEndTime} onChange={e => setNewEndTime(e.target.value)} />
                   </div>
                 )}
               </div>
@@ -536,24 +522,24 @@ export function DayActivitiesPanel({
               {!isItinerary && (
                 <>
                   <div>
-                    <label className="text-[11px] text-muted-foreground block mb-1">Empresa / Contacto</label>
-                    <Input placeholder="Nombre del tour, empresa, teléfono…" value={newCompanyContact} onChange={e => setNewCompanyContact(e.target.value)} className="h-8 text-[12px]" />
+                    <label className="text-[14px] text-muted-foreground block mb-1">Empresa / Contacto</label>
+                    <Input placeholder="Nombre del tour, empresa, teléfono…" value={newCompanyContact} onChange={e => setNewCompanyContact(e.target.value)} />
                   </div>
                   <div>
-                    <label className="text-[11px] text-muted-foreground block mb-1">Dirección (para este día)</label>
-                    <Input placeholder="Sobreescribe la dirección del catálogo…" value={newAddressOverride} onChange={e => setNewAddressOverride(e.target.value)} className="h-8 text-[12px]" />
+                    <label className="text-[14px] text-muted-foreground block mb-1">Dirección (para este día)</label>
+                    <Input placeholder="Sobreescribe la dirección del catálogo…" value={newAddressOverride} onChange={e => setNewAddressOverride(e.target.value)} />
                   </div>
                   <div>
-                    <label className="text-[11px] text-muted-foreground block mb-1">Transporte para llegar</label>
-                    <TransportSelect value={newTransportMode} onChange={setNewTransportMode} placeholder="Sin transporte definido" className="h-8 text-[12px]" />
+                    <label className="text-[14px] text-muted-foreground block mb-1">Transporte para llegar</label>
+                    <TransportSelect value={newTransportMode} onChange={setNewTransportMode} placeholder="Sin transporte definido" />
                   </div>
                   <div>
-                    <label className="text-[11px] text-muted-foreground block mb-1">Tipo de actividad</label>
+                    <label className="text-[14px] text-muted-foreground block mb-1">Tipo de actividad</label>
                     <div className="flex gap-2">
                       <button
                         type="button"
                         onClick={() => setNewIncluded(true)}
-                        className="flex-1 h-8 rounded-[6px] text-[11px] font-medium border transition-colors"
+                        className="flex-1 h-10 rounded-[12px] text-[14px] font-medium border transition-colors"
                         style={{
                           background: newIncluded ? "var(--indigo)" : "transparent",
                           color: newIncluded ? "var(--arena)" : "var(--noche)",
@@ -565,11 +551,11 @@ export function DayActivitiesPanel({
                       <button
                         type="button"
                         onClick={() => setNewIncluded(false)}
-                        className="flex-1 h-8 rounded-[6px] text-[11px] font-medium border transition-colors"
+                        className="flex-1 h-10 rounded-[12px] text-[14px] font-medium border transition-colors"
                         style={{
-                          background: !newIncluded ? "#4A6A4A" : "transparent",
+                          background: !newIncluded ? "var(--green)" : "transparent",
                           color: !newIncluded ? "#fff" : "var(--noche)",
-                          borderColor: !newIncluded ? "#4A6A4A" : "var(--border)",
+                          borderColor: !newIncluded ? "var(--green)" : "var(--border)",
                         }}
                       >
                         Por libre
@@ -578,27 +564,27 @@ export function DayActivitiesPanel({
                   </div>
                   {!newIncluded && (
                     <div>
-                      <label className="text-[11px] text-muted-foreground block mb-1">Coste por persona (€)</label>
-                      <Input type="number" min="0" step="0.01" placeholder="0.00" value={newCostAmount} onChange={e => setNewCostAmount(e.target.value)} className="h-8 text-[12px] w-32" />
+                      <label className="text-[14px] text-muted-foreground block mb-1">Coste por persona (€)</label>
+                      <Input type="number" min="0" step="0.01" placeholder="0.00" value={newCostAmount} onChange={e => setNewCostAmount(e.target.value)} className="w-32" />
                     </div>
                   )}
                 </>
               )}
 
               <div>
-                <label className="text-[11px] text-muted-foreground block mb-1">Notas del día</label>
-                <Textarea placeholder="Punto de encuentro, indicaciones especiales…" value={newNotes} onChange={e => setNewNotes(e.target.value)} rows={2} className="text-[12px] resize-none" />
+                <label className="text-[14px] text-muted-foreground block mb-1">Notas del día</label>
+                <Textarea placeholder="Punto de encuentro, indicaciones especiales…" value={newNotes} onChange={e => setNewNotes(e.target.value)} rows={2} className="resize-none" />
               </div>
               <button onClick={handleCreateAndLink} disabled={!newName.trim() || isPending}
-                className="h-8 px-4 rounded-[6px] text-[12px] font-medium disabled:opacity-40"
-                style={{ background: "var(--terra)", color: "var(--arena)" }}>
+                className="h-10 px-4 rounded-full text-[14px] font-medium disabled:opacity-40"
+                style={{ background: "var(--terra)", color: "#fff" }}>
                 {isPending ? "Creando…" : "Crear y añadir al día"}
               </button>
             </div>
           )}
 
           {mode === "idle" && !dayActivities?.length && (
-            <div className="text-[11px] text-muted-foreground italic py-1">
+            <div className="text-[14px] text-muted-foreground italic py-1">
               Sin actividades. Usa los botones para vincular o crear una.
             </div>
           )}

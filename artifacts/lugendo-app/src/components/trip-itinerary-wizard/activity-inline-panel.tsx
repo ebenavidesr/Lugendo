@@ -57,22 +57,22 @@ export function ActivityInlineAddPanel({
     .slice(0, 12);
 
   return (
-    <div className="border-t border-border p-3 space-y-2" style={{ background: "#F8F6FC" }}>
-      <div className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: "var(--indigo)" }}>
+    <div className="border-t border-border p-3 space-y-2" style={{ background: "var(--indigo-light)" }}>
+      <div className="text-[14px] font-medium" style={{ color: "var(--indigo)" }}>
         Añadir actividad
       </div>
       <Input
         placeholder="Buscar en el catálogo…"
         value={catalogSearchQ}
         onChange={e => onCatalogSearchQChange(e.target.value)}
-        className="h-7 text-[12px]"
+       
       />
       {catalog.length === 0 ? (
-        <div className="text-[12px] py-2 text-center rounded-[8px]" style={{ background: "#EDE9F8", color: "var(--indigo)" }}>
+        <div className="text-[14px] py-2 text-center rounded-[12px]" style={{ background: "var(--indigo-light)", color: "var(--indigo)" }}>
           Tu catálogo está vacío — crea una nueva actividad abajo
         </div>
       ) : filtered.length === 0 ? (
-        <div className="text-[11px] py-2 text-center" style={{ color: "var(--text-ter)" }}>
+        <div className="text-[14px] py-2 text-center">
           {catalogSearchQ ? `Sin coincidencias para "${catalogSearchQ}"` : "Todas las actividades ya están añadidas"}
         </div>
       ) : (
@@ -80,11 +80,11 @@ export function ActivityInlineAddPanel({
           {filtered.map(a => (
             <button
               key={a.id}
-              className="w-full text-left px-2 py-1.5 rounded-[6px] hover:bg-[#EDE9F8] text-[12px] transition-colors"
-              style={{ color: "var(--noche)" }}
+              className="w-full text-left px-3 min-h-9.5 rounded-full hover:bg-[var(--indigo-light)] text-[14px] transition-colors"
+             
               onClick={() => onPickExisting(a.id)}
             >
-              {a.name}{a.city ? <span style={{ color: "var(--text-ter)" }}> · {a.city}</span> : null}
+              {a.name}{a.city ? <span> · {a.city}</span> : null}
             </button>
           ))}
         </div>
@@ -92,57 +92,57 @@ export function ActivityInlineAddPanel({
 
       {!creatingMode ? (
         <button
-          className="w-full text-[11px] font-medium py-1 rounded-[6px] flex items-center justify-center gap-1 transition-colors"
-          style={{ color: "var(--indigo)", background: "#EDE9F8" }}
+          className="w-full text-[14px] font-medium py-1 rounded-[12px] flex items-center justify-center gap-1 transition-colors"
+          style={{ color: "var(--indigo)", background: "var(--indigo-light)" }}
           onClick={onStartCreate}
         >
-          <Plus className="w-3 h-3" /> Nueva actividad
+          <Plus className="w-4 h-4" /> Nueva actividad
         </button>
       ) : (
         <div className="space-y-2 pt-2 border-t border-border">
-          <div className="text-[11px] font-medium" style={{ color: "var(--text-ter)" }}>Nueva actividad</div>
+          <div className="text-[14px] font-medium">Nueva actividad</div>
           <div className="flex gap-1.5">
             <Input
               placeholder="Buscar en internet…"
               value={lookupQ}
               onChange={e => onLookupQChange(e.target.value)}
               onKeyDown={e => e.key === "Enter" && onLookup()}
-              className="h-7 text-[12px] flex-1"
+              className="flex-1"
             />
             <button
               type="button"
               onClick={onLookup}
               disabled={!lookupQ.trim() || lookupLoading}
-              className="h-7 px-2 rounded-[6px] text-[11px] font-medium disabled:opacity-40 inline-flex items-center gap-1"
+              className="h-10 px-2 rounded-[12px] text-[14px] font-medium disabled:opacity-40 inline-flex items-center gap-1"
               style={{ background: "var(--indigo)", color: "white" }}
             >
-              {lookupLoading ? "…" : <Search className="w-3 h-3" />}
+              {lookupLoading ? "…" : <Search className="w-4 h-4" />}
             </button>
           </div>
           {lookupResults.length > 0 && (
-            <div className="rounded-[6px] border border-border bg-card overflow-hidden divide-y divide-border/60 max-h-32 overflow-y-auto">
+            <div className="rounded-[12px] border border-border bg-card overflow-hidden divide-y divide-border/60 max-h-32 overflow-y-auto">
               {lookupResults.map((r, i) => (
                 <button
                   key={i} type="button"
                   onClick={() => onApplyResult(r)}
-                  className="w-full text-left px-2.5 py-1.5 hover:bg-muted/50 transition-colors"
+                  className="w-full text-left px-3 min-h-9.5 hover:bg-muted/50 transition-colors"
                 >
-                  <p className="text-[11px] font-medium truncate" style={{ color: "var(--noche)" }}>{r.name}</p>
-                  {(r.city || r.country) && <p className="text-[10px] text-muted-foreground truncate">{[r.city, r.country].filter(Boolean).join(", ")}</p>}
+                  <p className="text-[14px] font-medium truncate">{r.name}</p>
+                  {(r.city || r.country) && <p className="text-[14px] text-muted-foreground truncate">{[r.city, r.country].filter(Boolean).join(", ")}</p>}
                 </button>
               ))}
             </div>
           )}
           {lookupDone && lookupResults.length === 0 && (
-            <p className="text-[10px] text-muted-foreground">Sin resultados. Rellena manualmente.</p>
+            <p className="text-[14px] text-muted-foreground">Sin resultados. Rellena manualmente.</p>
           )}
-          <Input placeholder="Nombre *" value={form.name} onChange={e => onFormChange({ ...form, name: e.target.value })} className="h-7 text-[12px]" />
+          <Input placeholder="Nombre *" value={form.name} onChange={e => onFormChange({ ...form, name: e.target.value })} />
           <div className="grid grid-cols-2 gap-2">
-            <Input placeholder="Ciudad" value={form.city} onChange={e => onFormChange({ ...form, city: e.target.value })} className="h-7 text-[12px]" />
+            <Input placeholder="Ciudad" value={form.city} onChange={e => onFormChange({ ...form, city: e.target.value })} />
             <CountrySelectSmall value={form.country} onChange={v => onFormChange({ ...form, country: v })} placeholder="País" />
           </div>
           <Select value={form.category || "none"} onValueChange={v => onFormChange({ ...form, category: v === "none" ? "" : v })}>
-            <SelectTrigger className="h-7 text-[12px]"><SelectValue placeholder="Categoría" /></SelectTrigger>
+            <SelectTrigger><SelectValue placeholder="Categoría" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="none">Sin categoría</SelectItem>
               <SelectItem value="cultural">Cultural</SelectItem>
@@ -156,9 +156,9 @@ export function ActivityInlineAddPanel({
             </SelectContent>
           </Select>
           <div className="flex justify-end gap-2">
-            <Button type="button" variant="ghost" size="sm" className="h-6 text-[11px]" onClick={onCancel}>Cancelar</Button>
+            <Button type="button" variant="ghost" onClick={onCancel}>Cancelar</Button>
             <Button
-              type="button" size="sm" className="h-6 text-[11px]"
+              type="button"
               style={{ background: "var(--indigo)", color: "white" }}
               disabled={!form.name || creating}
               onClick={() => onCreate(dayNumber)}

@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { useParams, Link } from "wouter";
-import { ArrowLeft, Users, Calendar, Mail, Plus, Hotel } from "lucide-react";
+import { useParams } from "wouter";
+import { Hotel, UserPlus, Users } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import {
-  useGetTrip, useSendInvitations, useUpdateTrip, useListItineraryDays,
+  useGetTrip, useSendInvitations, useUpdateTrip,
   useGetTripTravelAdvisories,
 } from "@workspace/api-client-react";
 import type { TripDetailStatus, InvitationStatus } from "@workspace/api-client-react";
@@ -19,23 +19,36 @@ import { InlineField } from "@/components/inline-field";
 import { FlightEditPanel } from "@/components/flight-edit-panel";
 import type { FlightLeg } from "@/components/flight-edit-panel";
 import { useQueryClient } from "@tanstack/react-query";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
+import { EstadoBadge, type EstadoTone } from "@/components/estado-badge";
+import {
+  BoAvatar, BoBack, BoCard, BoColumns, BoEmpty, BoHeader, BoLink, BoLoading, BoPage, BoRowTitle, BoSegmented, BoTable, Occupancy, TRIP_STATUS_OPTIONS,
+} from "@/components/back-office";
+import { currentDayNumber, formatTripRange, isTripUnderway, parseTripDay, tripDayDate, tripLength } from "@/lib/trip-dates";
 
-const invStatusBadge: Record<InvitationStatus, { bg: string; color: string; label: string }> = {
-  pending:  { bg: "var(--indigo-light)", color: "var(--indigo)", label: "Pendiente" },
-  accepted: { bg: "var(--green-light)", color: "var(--green)", label: "Aceptada" },
-  rejected: { bg: "var(--red-light)", color: "var(--red)", label: "Rechazada" },
+const INVITATION_STATUS: Record<InvitationStatus, { tone: EstadoTone; label: string }> = {
+  pending:  { tone: "amber", label: "Invitación enviada" },
+  accepted: { tone: "green", label: "Confirmado" },
+  rejected: { tone: "red", label: "Rechazada" },
 };
 
-function fmt(date: string) {
-  return new Date(date).toLocaleDateString("es-ES", { day: "2-digit", month: "long", year: "numeric" });
+function fmtDay(date: string) {
+  return parseTripDay(date).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" });
 }
+
+type Tab = "program" | "travelers" | "documents" | "notes" | "safety";
+const TABS: { value: Tab; label: string }[] = [
+  { value: "program", label: "Programa" },
+  { value: "travelers", label: "Viajeros" },
+  { value: "documents", label: "Documentos" },
+  { value: "notes", label: "Notas" },
+  { value: "safety", label: "Viaja Seguro" },
+];
 
 const emailLine = z.string().email("Formato de email inválido");
 
@@ -79,25 +92,13 @@ function fromApiLeg(l: { airline?: string; flightNumber?: string; cityFrom?: str
   };
 }
 
-function formatDayDate(startDate: string | null | undefined, dayNumber: number): string | null {
-  if (!startDate) return null;
-  const d = new Date(startDate);
-  d.setDate(d.getDate() + dayNumber - 1);
-  return d.toLocaleDateString("es-ES", { day: "numeric", month: "long" });
-}
-
 export default function TripDetail() {
   const params = useParams<{ id: string }>();
   const tripId = parseInt(params.id ?? "0");
-  const [inviteOpen, setInviteOpen] = useState(false);
+  const [tab, setTab] = useState<Tab>("program");
   const [hotelBulkOpen, setHotelBulkOpen] = useState(false);
   const { data: trip, isLoading } = useGetTrip(tripId);
-  const { data: itineraryDays } = useListItineraryDays(trip?.itineraryId ?? 0);
   const { data: advisories, isLoading: isLoadingAdvisories } = useGetTripTravelAdvisories(tripId);
-
-  const itineraryDayMap = Object.fromEntries(
-    (itineraryDays ?? []).map(d => [d.dayNumber, d])
-  );
 
   const sendInv = useSendInvitations();
   const updateTrip = useUpdateTrip();
@@ -117,7 +118,6 @@ export default function TripDetail() {
       onSuccess: () => {
         qc.invalidateQueries({ queryKey: [`/api/trips/${tripId}`] });
         toast({ title: `${emails.length} invitación${emails.length > 1 ? "es" : ""} enviada${emails.length > 1 ? "s" : ""}` });
-        setInviteOpen(false);
         inviteForm.reset();
       },
       onError: () => toast({ variant: "destructive", title: "Error al enviar invitaciones" }),
@@ -153,23 +153,14 @@ export default function TripDetail() {
     toast({ title: "Vuelos guardados" });
   };
 
-  if (isLoading) {
-    return (
-      <div className="p-6 space-y-4 max-w-5xl">
-        <div className="h-8 w-48 bg-muted rounded animate-pulse" />
-        <div className="h-40 bg-card border border-border rounded-[14px] animate-pulse" />
-      </div>
-    );
-  }
+  if (isLoading) return <BoPage><BoLoading label="Cargando el viaje" /></BoPage>;
 
   if (!trip) {
     return (
-      <div className="p-6">
-        <Link href="/trips" className="inline-flex items-center gap-1 text-sm text-muted-foreground mb-4">
-          <ArrowLeft className="w-4 h-4" /> Volver a viajes
-        </Link>
-        <p className="text-muted-foreground">Viaje no encontrado</p>
-      </div>
+      <BoPage>
+        <BoBack href="/trips">Viajes</BoBack>
+        <BoEmpty title="Viaje no encontrado">Puede que se haya eliminado o que no tengas acceso.</BoEmpty>
+      </BoPage>
     );
   }
 
@@ -185,267 +176,126 @@ export default function TripDetail() {
     ? trip.returnFlights.map(fromApiLeg)
     : [];
 
+  const underway = isTripUnderway(trip);
+  const freeSeats = trip.maxCapacity != null ? trip.maxCapacity - accepted : null;
+
+  // "Invitar viajeros" lleva al formulario de su pestaña en vez de abrir otro encima.
+  const goToInvite = () => {
+    setTab("travelers");
+    setTimeout(() => inviteForm.setFocus("emails"), 0);
+  };
+
   return (
-    <div className="p-6 space-y-5 max-w-5xl">
-      <div className="flex items-start justify-between">
-        <div className="flex-1 min-w-0">
-          <Link href="/trips" className="inline-flex items-center gap-1 text-[12px] text-muted-foreground mb-2 hover:text-foreground">
-            <ArrowLeft className="w-3.5 h-3.5" /> Todos los viajes
-          </Link>
-          <InlineField
-            value={trip.name}
-            onSave={v => saveField({ name: v })}
-            displayClassName="text-2xl font-medium"
-            inputClassName="text-xl font-medium"
-            className="mb-0.5"
-          />
-          {trip.itineraryName && (
-            <p className="text-sm text-muted-foreground mt-0.5">Itinerario: {trip.itineraryName}</p>
-          )}
-          <InlineField
-            value={trip.description ?? ""}
-            onSave={v => saveField({ description: v || null })}
-            type="textarea"
-            emptyPlaceholder="Añadir descripción…"
-            displayClassName="text-sm text-muted-foreground mt-1 max-w-xl"
-            className="mt-1"
-            rows={3}
-          />
-        </div>
-        <div className="flex items-center gap-2 shrink-0 ml-4">
+    <BoPage>
+      <BoBack href="/trips">Viajes</BoBack>
+      <BoHeader
+        title={<InlineField value={trip.name} onSave={v => saveField({ name: v })} inputClassName="text-[20px]" />}
+        sub={<>
+          {formatTripRange(trip.startDate, trip.endDate)}
+          {underway && ` · Día ${currentDayNumber(trip.startDate)} de ${tripLength(trip)}`}
+          {trip.itineraryName && <> · {trip.itineraryId ? <BoLink href={`/itineraries/${trip.itineraryId}`}>{trip.itineraryName}</BoLink> : trip.itineraryName}</>}
+        </>}
+        actions={<>
           <Select value={trip.status} onValueChange={v => onStatusChange(v as TripDetailStatus)}>
-            <SelectTrigger className="h-8 text-[12px] w-36">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="draft">Borrador</SelectItem>
-              <SelectItem value="scheduled">Programado</SelectItem>
-              <SelectItem value="active">Activo</SelectItem>
-              <SelectItem value="finished">Finalizado</SelectItem>
-              <SelectItem value="cancelled">Cancelado</SelectItem>
-            </SelectContent>
+            <SelectTrigger aria-label="Estado del viaje" className="h-10 w-auto min-w-[150px] rounded-full px-4 text-[15px]"><SelectValue /></SelectTrigger>
+            <SelectContent>{TRIP_STATUS_OPTIONS.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent>
           </Select>
-        </div>
-      </div>
-
-      {/* Info cards — with inline editing for dates and capacity */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-card border border-border rounded-[14px] p-4">
-          <div className="flex items-center gap-2 text-muted-foreground mb-1">
-            <Calendar className="w-3.5 h-3.5" />
-            <span className="text-[11px] uppercase tracking-wider font-medium">Inicio</span>
-          </div>
-          <InlineField
-            value={trip.startDate}
-            onSave={v => saveField({ startDate: v })}
-            type="date"
-            displayClassName="text-[14px] font-medium"
-          />
-        </div>
-        <div className="bg-card border border-border rounded-[14px] p-4">
-          <div className="flex items-center gap-2 text-muted-foreground mb-1">
-            <Calendar className="w-3.5 h-3.5" />
-            <span className="text-[11px] uppercase tracking-wider font-medium">Fin</span>
-          </div>
-          <InlineField
-            value={trip.endDate ?? ""}
-            onSave={v => saveField({ endDate: v || null })}
-            type="date"
-            emptyPlaceholder="Sin fecha"
-            displayClassName="text-[14px] font-medium"
-          />
-        </div>
-        <div className="bg-card border border-border rounded-[14px] p-4">
-          <div className="flex items-center gap-2 text-muted-foreground mb-1">
-            <Users className="w-3.5 h-3.5" />
-            <span className="text-[11px] uppercase tracking-wider font-medium">Viajeros / Cap.</span>
-          </div>
-          <div className="flex items-center gap-1">
-            <p className="text-[14px] font-medium" style={{ color: "var(--noche)" }}>{accepted}</p>
-            <span className="text-muted-foreground text-[13px]">/</span>
-            <InlineField
-              value={trip.maxCapacity != null ? String(trip.maxCapacity) : ""}
-              onSave={v => saveField({ maxCapacity: v ? parseInt(v, 10) : null })}
-              type="number"
-              emptyPlaceholder="∞"
-              displayClassName="text-[14px] font-medium"
-              inputClassName="w-16"
-            />
-          </div>
-        </div>
-        <div className="bg-card border border-border rounded-[14px] p-4">
-          <div className="flex items-center gap-2 text-muted-foreground mb-1">
-            <Mail className="w-3.5 h-3.5" />
-            <span className="text-[11px] uppercase tracking-wider font-medium">Invitados</span>
-          </div>
-          <p className="text-[14px] font-medium" style={{ color: "var(--noche)" }}>
-            {trip.invitations?.length ?? 0}
-          </p>
-        </div>
-      </div>
-
-      {/* Flight panel */}
-      <FlightEditPanel
-        outboundFlights={outboundFlights}
-        returnFlights={returnFlights}
-        onSave={handleSaveFlights}
+          <Button type="button" onClick={goToInvite}><UserPlus /> Invitar viajeros</Button>
+        </>}
       />
 
-      {/* Days */}
-      {trip.days && (
-        <DayListPanel
-          mode="trip"
-          entityId={tripId}
-          days={trip.days}
-          startDate={trip.startDate}
-          headerLabel={`Días del itinerario (${trip.days.length})`}
-          emptyMessage='No hay días en este itinerario. Haz clic en "Añadir día" para empezar.'
-          extraHeaderActions={trip.days.length > 0 && (
-            <button
-              onClick={() => setHotelBulkOpen(o => !o)}
-              className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-full transition-colors"
-              style={{ background: hotelBulkOpen ? "var(--duna)" : "var(--arena)", color: "var(--ocre)" }}
-            >
-              <Hotel className="w-3 h-3" />
-              Hoteles
-            </button>
-          )}
-          belowHeaderContent={hotelBulkOpen && trip.days.length > 0 && (
-            <div className="bg-card border border-border rounded-[14px] shadow-sm px-5 py-4 animate-in fade-in slide-in-from-top-2 duration-200" style={{ background: "#FEFAF7" }}>
-              <p className="text-[11px] font-medium uppercase tracking-wide mb-3" style={{ color: "var(--text-ter)" }}>
-                Gestión de hoteles por día
-              </p>
-              <div className="space-y-2.5">
-                {trip.days.map(day => {
-                  const dateStr = formatDayDate(trip.startDate, day.dayNumber);
-                  return (
-                    <div key={day.id} className="rounded-[10px] border border-border/80 p-3 bg-card">
-                      <p className="text-[12px] font-medium mb-1" style={{ color: "var(--noche)" }}>
-                        Día {day.dayNumber}
-                        {dateStr && <span className="font-normal text-muted-foreground ml-1">· {dateStr}</span>}
-                        {(day.cityFrom || day.cityTo) && (
-                          <span className="font-normal text-muted-foreground ml-1">
-                            {day.cityFrom && day.cityTo ? `· ${day.cityFrom} → ${day.cityTo}` : `· ${day.cityTo ?? day.cityFrom}`}
-                          </span>
-                        )}
-                      </p>
-                      <DayHotelPanel
-                        entityType="trip"
-                        entityId={tripId}
-                        day={day}
-                        allDays={trip.days}
-                        invalidateKey={`/api/trips/${tripId}`}
-                        compact
-                      />
-                    </div>
-                  );
-                })}
-              </div>
+      <BoSegmented label="Secciones del viaje" value={tab} onChange={setTab} options={TABS} />
+
+      {tab === "program" && (
+        <BoColumns aside={<>
+          <BoCard title="Datos del viaje">
+            <dl className="mt-2 [&>div]:flex [&>div]:items-center [&>div]:justify-between [&>div]:gap-3 [&>div]:min-h-11 [&>div]:border-t [&>div]:border-border [&_dt]:text-muted-foreground">
+              <div><dt>Salida</dt><dd><InlineField type="date" value={trip.startDate} displayValue={fmtDay(trip.startDate)} onSave={v => v ? saveField({ startDate: v }) : Promise.resolve()} /></dd></div>
+              <div><dt>Regreso</dt><dd><InlineField type="date" value={trip.endDate ?? ""} displayValue={trip.endDate ? fmtDay(trip.endDate) : undefined} emptyPlaceholder="Sin fecha" onSave={v => saveField({ endDate: v || null })} /></dd></div>
+              <div><dt>Plazas</dt><dd><InlineField type="number" value={trip.maxCapacity != null ? String(trip.maxCapacity) : ""} emptyPlaceholder="Sin límite" inputClassName="w-24" onSave={v => saveField({ maxCapacity: v ? parseInt(v, 10) : null })} /></dd></div>
+            </dl>
+            <div className="pt-3 border-t border-border space-y-2">
+              <Occupancy accepted={accepted} capacity={trip.maxCapacity} />
+              <InlineField value={trip.description ?? ""} type="textarea" rows={4} emptyPlaceholder="Añadir descripción" className="w-full" onSave={v => saveField({ description: v || null })} />
             </div>
-          )}
-        />
+          </BoCard>
+          <FlightEditPanel outboundFlights={outboundFlights} returnFlights={returnFlights} onSave={handleSaveFlights} emptyText="Sin vuelos añadidos" />
+        </>}>
+          <DayListPanel
+            mode="trip" entityId={tripId} days={trip.days ?? []} startDate={trip.startDate}
+            headerLabel="Programa" emptyMessage="Este viaje aún no tiene días. Añade el primero para empezar."
+            extraHeaderActions={!!trip.days?.length && (
+              <Button type="button" variant="ghost" className="px-3" aria-expanded={hotelBulkOpen} onClick={() => setHotelBulkOpen(o => !o)}>
+                <Hotel /> {hotelBulkOpen ? "Ocultar hoteles" : "Todos los hoteles"}
+              </Button>
+            )}
+            belowHeaderContent={hotelBulkOpen && !!trip.days?.length && (
+              <div className="mt-3 p-3.5 rounded-[16px] space-y-2.5" style={{ background: "var(--soft)" }}>
+                <h3 className="font-medium">Hotel de cada noche</h3>
+                {trip.days.map(day => (
+                  <div key={day.id} className="p-3.5 rounded-[14px] bg-card">
+                    <p className="font-medium mb-1">
+                      Día {day.dayNumber}
+                      <span className="font-normal text-muted-foreground">
+                        {` · ${tripDayDate(trip.startDate, day.dayNumber).toLocaleDateString("es-ES", { day: "numeric", month: "long" })}`}
+                        {(day.cityTo ?? day.cityFrom) && ` · ${day.cityTo ?? day.cityFrom}`}
+                      </span>
+                    </p>
+                    <DayHotelPanel entityType="trip" entityId={tripId} day={day} allDays={trip.days} invalidateKey={`/api/trips/${tripId}`} compact />
+                  </div>
+                ))}
+              </div>
+            )}
+          />
+        </BoColumns>
       )}
 
-      {/* Viaja Seguro (sólo lectura) */}
-      <div className="bg-card border border-border rounded-[14px] shadow-sm overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-border">
-          <span className="text-[13px] font-medium" style={{ color: "var(--noche)" }}>Viaja Seguro</span>
-        </div>
-        <div className="p-4">
-          <TripSafetyAdvisories data={advisories} isLoading={isLoadingAdvisories} />
-        </div>
-      </div>
-
-      {/* Documents */}
-      <AgencyTripDocuments tripId={tripId} readOnly={!canEditDocuments} />
-
-      {/* Notes (#153) */}
-      <AgencyTripNotes tripId={tripId} days={trip.days ?? []} readOnly={!canEditDocuments} />
-
-      {/* Invitations */}
-      <div className="bg-card border border-border rounded-[14px] shadow-sm overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-border">
-          <span className="text-[13px] font-medium" style={{ color: "var(--noche)" }}>
-            Viajeros invitados ({trip.invitations?.length ?? 0})
-          </span>
-          <button onClick={() => setInviteOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] text-[12px] font-medium"
-            style={{ background: "var(--terra)", color: "var(--arena)" }}>
-            <Plus className="w-3.5 h-3.5" /> Invitar
-          </button>
-        </div>
-        {!trip.invitations?.length ? (
-          <div className="px-5 py-8 text-center text-sm text-muted-foreground">
-            No hay viajeros invitados todavía
-          </div>
-        ) : (
-          <table className="w-full text-[13px]">
-            <thead>
-              <tr>
-                {["Email", "Viajero", "Estado", "Aceptado", "Etiquetas"].map(h => (
-                  <th key={h} className="text-left px-5 py-2.5 text-[11px] font-medium uppercase tracking-wider border-b border-border"
-                    style={{ color: "var(--text-ter)", background: "var(--arena)" }}>{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
+      {tab === "travelers" && (
+        <BoColumns aside={
+          <BoCard title="Invitar viajeros">
+            <Form {...inviteForm}>
+              <form onSubmit={inviteForm.handleSubmit(onInvite)} className="mt-2 space-y-3">
+                <FormField control={inviteForm.control} name="emails" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Emails</FormLabel>
+                    <FormControl><Textarea placeholder={"ana@ejemplo.com\ncarlo@ejemplo.com"} rows={5} {...field} /></FormControl>
+                    <p className="text-[14px] leading-[19px] text-muted-foreground">
+                      Uno por línea o separados por comas.
+                      {freeSeats != null && (freeSeats > 0 ? ` ${freeSeats === 1 ? "Queda 1 plaza" : `Quedan ${freeSeats} plazas`}.` : " No quedan plazas.")}
+                    </p>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+                <Button type="submit" className="w-full" disabled={sendInv.isPending}>{sendInv.isPending ? "Enviando…" : "Enviar invitaciones"}</Button>
+              </form>
+            </Form>
+          </BoCard>
+        }>
+          {!trip.invitations?.length ? (
+            <BoEmpty icon={Users} title="Aún no hay viajeros">Escribe sus emails y recibirán un enlace para unirse al viaje.</BoEmpty>
+          ) : (
+            <BoTable label="Viajeros invitados" minWidth={600} columns={["Viajero", "Estado", "Estilo de viaje"]}>
               {trip.invitations.map(inv => {
-                const is = invStatusBadge[inv.status] ?? invStatusBadge.pending;
+                const status = INVITATION_STATUS[inv.status] ?? INVITATION_STATUS.pending;
                 return (
-                  <tr key={inv.id} className="border-b border-border/60 hover:bg-[var(--duna)]/20">
-                    <td className="px-5 py-3 text-muted-foreground">{inv.email}</td>
-                    <td className="px-5 py-3" style={{ color: "var(--noche)" }}>{inv.travelerName ?? "—"}</td>
-                    <td className="px-5 py-3">
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium"
-                        style={{ background: is.bg, color: is.color }}>{is.label}</span>
+                  <tr key={inv.id}>
+                    <th scope="row"><BoRowTitle title={inv.travelerName ?? inv.email} sub={inv.travelerName ? inv.email : undefined} media={<BoAvatar name={inv.travelerName ?? inv.email} />} /></th>
+                    <td>
+                      <EstadoBadge tone={status.tone} label={status.label} />
+                      {inv.acceptedAt && <span className="block pt-1 whitespace-nowrap text-[14px] text-muted-foreground">{new Date(inv.acceptedAt).toLocaleDateString("es-ES", { day: "numeric", month: "long" })}</span>}
                     </td>
-                    <td className="px-5 py-3 text-muted-foreground">
-                      {inv.acceptedAt ? fmt(inv.acceptedAt) : "—"}
-                    </td>
-                    <td className="px-5 py-3">
-                      {inv.status === "accepted" && inv.travelerId ? (
-                        <AgencyTravelerTagsBadge travelerId={inv.travelerId} />
-                      ) : (
-                        <span className="text-[11px] text-muted-foreground">—</span>
-                      )}
-                    </td>
+                    <td>{inv.status === "accepted" && inv.travelerId ? <AgencyTravelerTagsBadge travelerId={inv.travelerId} /> : "—"}</td>
                   </tr>
                 );
               })}
-            </tbody>
-          </table>
-        )}
-      </div>
+            </BoTable>
+          )}
+        </BoColumns>
+      )}
 
-      {/* Invite dialog */}
-      <Dialog open={inviteOpen} onOpenChange={setInviteOpen}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>Invitar viajeros</DialogTitle>
-          </DialogHeader>
-          <Form {...inviteForm}>
-            <form onSubmit={inviteForm.handleSubmit(onInvite)} className="space-y-4">
-              <FormField control={inviteForm.control} name="emails" render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Emails de los viajeros</FormLabel>
-                  <FormControl>
-                    <Textarea placeholder={"ana@ejemplo.com\ncarlo@ejemplo.com"} rows={5} {...field} />
-                  </FormControl>
-                  <p className="text-[11px] text-muted-foreground">Un email por línea o separados por coma</p>
-                  <FormMessage />
-                </FormItem>
-              )} />
-              <DialogFooter>
-                <Button type="button" variant="outline" onClick={() => setInviteOpen(false)}>Cancelar</Button>
-                <Button type="submit" disabled={sendInv.isPending}
-                  style={{ background: "var(--terra)", color: "var(--arena)" }}>
-                  {sendInv.isPending ? "Enviando…" : "Enviar invitaciones"}
-                </Button>
-              </DialogFooter>
-            </form>
-          </Form>
-        </DialogContent>
-      </Dialog>
-    </div>
+      {tab === "documents" && <div className="max-w-[820px]"><AgencyTripDocuments tripId={tripId} readOnly={!canEditDocuments} /></div>}
+      {tab === "notes" && <div className="max-w-[820px]"><AgencyTripNotes tripId={tripId} days={trip.days ?? []} readOnly={!canEditDocuments} /></div>}
+      {tab === "safety" && <div className="max-w-[820px]"><TripSafetyAdvisories data={advisories} isLoading={isLoadingAdvisories} /></div>}
+    </BoPage>
   );
 }

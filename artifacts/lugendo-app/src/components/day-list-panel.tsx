@@ -1,5 +1,5 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { ChevronDown, ChevronRight, Hotel, LayoutList, List, Loader2, Plus, Trash2 } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { ChevronDown, Hotel, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import {
   useCreateItineraryDay,
   useUpdateItineraryDay,
@@ -15,8 +15,12 @@ import type { DayHotel, TransportMode } from "@workspace/api-client-react";
 import { DayActivitiesPanel } from "@/components/day-activities-panel";
 import { DayHotelPanel, TransitNightBadge, getNightLabel, NightLabelBadge } from "@/components/day-hotel-panel";
 import { DayPhotoZone } from "@/components/day-photo-editor";
-import { TransportLabel, TRANSPORT_OPTIONS } from "@/components/transport-select";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { getTransportOption, TRANSPORT_OPTIONS } from "@/components/transport-select";
+import { BoCard } from "@/components/back-office";
+import { LugendoCompass } from "@/components/logo";
+import { Button } from "@/components/ui/button";
+import { currentDayNumber, tripDayDate } from "@/lib/trip-dates";
+import { cn } from "@/lib/utils";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 
@@ -47,68 +51,19 @@ export type DayListItem = {
 };
 
 function dayTitle(day: DayListItem): string {
-  if (day.cityFrom && day.cityTo) return `${day.cityFrom} → ${day.cityTo}`;
+  if (day.cityFrom && day.cityTo && day.cityFrom !== day.cityTo) return `${day.cityFrom} → ${day.cityTo}`;
   return day.cityTo ?? day.cityFrom ?? `Día ${day.dayNumber}`;
 }
 
 function formatDayDate(startDate: string | null | undefined, dayNumber: number): string | null {
   if (!startDate) return null;
-  const d = new Date(startDate);
-  d.setDate(d.getDate() + dayNumber - 1);
-  return d.toLocaleDateString("es-ES", { day: "numeric", month: "long" });
+  return tripDayDate(startDate, dayNumber).toLocaleDateString("es-ES", { weekday: "short", day: "numeric", month: "long" });
 }
 
-// ── Compact row (viewMode "summary") ────────────────────────────────────────
-function CompactDayRow({ mode, entityId, day, startDate, onClick }: {
-  mode: DayListMode;
-  entityId: number;
-  day: DayListItem;
-  startDate?: string | null;
-  onClick: () => void;
-}) {
-  const isItinerary = mode === "itinerary";
-  const dateStr = formatDayDate(startDate, day.dayNumber);
-  const itinActivities = useListDayActivities(isItinerary ? entityId : 0, day.id);
-  const tripActivities = useListTripDayActivities(!isItinerary ? entityId : 0, day.id);
-  const activityCount = (isItinerary ? itinActivities.data : tripActivities.data)?.length ?? 0;
-  const hotelNames = (day.hotels ?? []).map(h => h.hotelName).join(", ");
-
-  return (
-    <button
-      onClick={onClick}
-      className="w-full flex items-center gap-4 px-5 py-3 hover:bg-muted/30 transition-colors text-left"
-    >
-      <div className="flex flex-col items-center justify-center min-w-[48px] h-10 rounded-lg bg-muted/40 border border-border/50">
-        <span className="text-[10px] font-semibold text-muted-foreground uppercase leading-none mb-0.5">Día</span>
-        <span className="text-[16px] font-bold leading-none" style={{ color: "var(--indigo)" }}>{day.dayNumber}</span>
-      </div>
-
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2 mb-0.5">
-          <span className="text-[13px] font-semibold text-foreground truncate">{dayTitle(day)}</span>
-          {dateStr && <span className="text-[11px] text-muted-foreground">· {dateStr}</span>}
-        </div>
-        <div className="flex items-center gap-3">
-          {day.isTransitNight ? (
-            <TransitNightBadge />
-          ) : hotelNames ? (
-            <div className="flex items-center gap-1 text-[11px] text-muted-foreground truncate max-w-[200px]">
-              <Hotel className="w-3 h-3 shrink-0" />
-              <span className="truncate">{hotelNames}</span>
-            </div>
-          ) : (
-            <span className="text-[11px] text-muted-foreground/60 italic">Sin hotel</span>
-          )}
-          <span className="text-[11px] text-muted-foreground/60">·</span>
-          <span className="text-[11px] text-muted-foreground">
-            {activityCount} {activityCount === 1 ? "actividad" : "actividades"}
-          </span>
-        </div>
-      </div>
-
-      <ChevronRight className="w-4 h-4 text-muted-foreground/40 shrink-0" />
-    </button>
-  );
+function useActivityCount(mode: DayListMode, entityId: number, dayId: number): number {
+  const itinActivities = useListDayActivities(mode === "itinerary" ? entityId : 0, dayId);
+  const tripActivities = useListTripDayActivities(mode === "trip" ? entityId : 0, dayId);
+  return (mode === "itinerary" ? itinActivities.data : tripActivities.data)?.length ?? 0;
 }
 
 // ── Inline day edit form ─────────────────────────────────────────────────────
@@ -157,32 +112,34 @@ function DayEditForm({ mode, entityId, day, allDays, onSave, onSavePhoto, onDele
   };
 
   return (
-    <div className="border-t border-border/60 px-3 py-3 space-y-2.5" style={{ background: "#FAF8FC" }}>
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground mb-1">Editar día</p>
+    <div className="rounded-[16px] p-4 space-y-3" style={{ background: "var(--soft)" }}>
+      <h4 className="text-[17px] font-medium">Editar día {day.dayNumber}</h4>
       <div className="space-y-1">
-        <label className="text-[11px] text-muted-foreground">Foto de portada</label>
+        <span className="text-[14px] text-muted-foreground">Foto de portada</span>
         <DayPhotoZone
           photoUrl={day.photoUrl}
           editable
           onSave={onSavePhoto}
-          height={100}
-          className="rounded-[8px]"
+          height={120}
+          className="rounded-[14px]"
         />
       </div>
       <div className="grid grid-cols-2 gap-2">
         <div className="space-y-1">
-          <label className="text-[11px] text-muted-foreground">Ciudad origen</label>
+          <label htmlFor={`day-${day.id}-from`} className="text-[14px] text-muted-foreground">Ciudad origen</label>
           <input
-            className="w-full h-7 px-2 text-[12px] border border-border rounded-[6px] outline-none focus:ring-1 focus:ring-[var(--indigo)]"
+            id={`day-${day.id}-from`}
+            className="w-full h-11 px-3.5 text-[15px] rounded-[14px] border border-input bg-card"
             placeholder="Madrid"
             value={cityFrom}
             onChange={e => setCityFrom(e.target.value)}
           />
         </div>
         <div className="space-y-1">
-          <label className="text-[11px] text-muted-foreground">Ciudad destino</label>
+          <label htmlFor={`day-${day.id}-to`} className="text-[14px] text-muted-foreground">Ciudad destino</label>
           <input
-            className="w-full h-7 px-2 text-[12px] border border-border rounded-[6px] outline-none focus:ring-1 focus:ring-[var(--indigo)]"
+            id={`day-${day.id}-to`}
+            className="w-full h-11 px-3.5 text-[15px] rounded-[14px] border border-input bg-card"
             placeholder="Tokio"
             value={cityTo}
             onChange={e => setCityTo(e.target.value)}
@@ -191,9 +148,10 @@ function DayEditForm({ mode, entityId, day, allDays, onSave, onSavePhoto, onDele
       </div>
       <div className="grid grid-cols-2 gap-2">
         <div className="space-y-1">
-          <label className="text-[11px] text-muted-foreground">País origen</label>
+          <label htmlFor={`day-${day.id}-from-country`} className="text-[14px] text-muted-foreground">País origen</label>
           <select
-            className="w-full h-7 px-2 text-[12px] border border-border rounded-[6px] outline-none focus:ring-1 focus:ring-[var(--indigo)] bg-white"
+            id={`day-${day.id}-from-country`}
+            className="w-full h-11 px-3.5 text-[15px] rounded-[14px] border border-input bg-card"
             value={cityFromCountry}
             onChange={e => setCityFromCountry(e.target.value)}
           >
@@ -204,9 +162,10 @@ function DayEditForm({ mode, entityId, day, allDays, onSave, onSavePhoto, onDele
           </select>
         </div>
         <div className="space-y-1">
-          <label className="text-[11px] text-muted-foreground">País destino</label>
+          <label htmlFor={`day-${day.id}-to-country`} className="text-[14px] text-muted-foreground">País destino</label>
           <select
-            className="w-full h-7 px-2 text-[12px] border border-border rounded-[6px] outline-none focus:ring-1 focus:ring-[var(--indigo)] bg-white"
+            id={`day-${day.id}-to-country`}
+            className="w-full h-11 px-3.5 text-[15px] rounded-[14px] border border-input bg-card"
             value={cityToCountry}
             onChange={e => setCityToCountry(e.target.value)}
           >
@@ -218,53 +177,131 @@ function DayEditForm({ mode, entityId, day, allDays, onSave, onSavePhoto, onDele
         </div>
       </div>
       <div className="space-y-1">
-        <label className="text-[11px] text-muted-foreground">Transporte</label>
+        <label htmlFor={`day-${day.id}-transport`} className="text-[14px] text-muted-foreground">Transporte</label>
         <select
-          className="w-full h-7 px-2 text-[12px] border border-border rounded-[6px] outline-none focus:ring-1 focus:ring-[var(--indigo)] bg-white"
+            id={`day-${day.id}-transport`}
+          className="w-full h-11 px-3.5 text-[15px] rounded-[14px] border border-input bg-card"
           value={transport}
           onChange={e => setTransport(e.target.value)}
         >
           <option value="">— Transporte —</option>
           {TRANSPORT_OPTIONS.map(opt => (
-            <option key={opt.value} value={opt.value}>{opt.icon} {opt.label}</option>
+            <option key={opt.value} value={opt.value}>{opt.label}</option>
           ))}
         </select>
       </div>
       <div className="space-y-1">
-        <label className="text-[11px] text-muted-foreground">Descripción</label>
+        <label htmlFor={`day-${day.id}-description`} className="text-[14px] text-muted-foreground">Descripción</label>
         <textarea
-          className="w-full px-2 py-1.5 text-[12px] border border-border rounded-[6px] outline-none focus:ring-1 focus:ring-[var(--indigo)] resize-none"
-          rows={2}
+            id={`day-${day.id}-description`}
+          className="w-full px-3.5 py-2.5 text-[15px] rounded-[14px] border border-input bg-card resize-y"
+          rows={3}
           placeholder="Notas sobre este día…"
           value={description}
           onChange={e => setDescription(e.target.value)}
         />
       </div>
-      <div className="rounded-[8px] border border-border/60 bg-card px-3 py-2.5">
+      <div className="rounded-[14px] bg-card px-3.5 py-3">
         <DayHotelPanel entityType={mode} entityId={entityId} day={day} allDays={allDays} compact />
       </div>
-      <div className="flex items-center gap-2 pt-1">
-        <button
-          onClick={handleSave}
-          disabled={saving}
-          className="inline-flex items-center gap-1.5 h-7 px-3 rounded-[6px] text-[12px] font-medium disabled:opacity-50"
-          style={{ background: "var(--indigo)", color: "var(--arena)" }}
-        >
-          {saving ? <Loader2 className="w-3 h-3 animate-spin" /> : null}
-          {saving ? "Guardando…" : "Guardar"}
-        </button>
-        <button
-          onClick={handleDelete}
-          className="inline-flex items-center gap-1.5 h-7 px-3 rounded-[6px] text-[12px] font-medium border border-red-200 text-red-500 hover:bg-red-50"
-        >
-          <Trash2 className="w-3 h-3" />
-          Eliminar día
-        </button>
-        <button onClick={onDone} className="h-7 px-3 rounded-[6px] text-[12px] text-muted-foreground hover:bg-muted/40">
-          Cancelar
-        </button>
+      <div className="flex flex-wrap items-center gap-2 pt-1">
+        <Button type="button" onClick={handleSave} disabled={saving}>
+          {saving && <Loader2 className="animate-spin" />}{saving ? "Guardando…" : "Guardar día"}
+        </Button>
+        <Button type="button" variant="ghost" onClick={onDone}>Cancelar</Button>
+        <Button type="button" variant="ghost" className="ml-auto text-[var(--red)]" onClick={handleDelete}><Trash2 /> Eliminar día</Button>
       </div>
     </div>
+  );
+}
+
+// ── Un día de la lista ───────────────────────────────────────────────────────
+// Plegado es el resumen del programa; abierto, hotel y actividades editables.
+function DayRow({ mode, entityId, day, days, startDate, state, isLast, isExpanded, isEditing, onToggle, onEdit, onEditDone, onSave, onSavePhoto, onDelete }: {
+  mode: DayListMode;
+  entityId: number;
+  day: DayListItem;
+  days: DayListItem[];
+  startDate?: string | null;
+  /** Dónde queda el día respecto a hoy; las plantillas, sin fechas, van siempre "ahead". */
+  state: "done" | "today" | "ahead";
+  isLast: boolean;
+  isExpanded: boolean;
+  isEditing: boolean;
+  onToggle: () => void;
+  onEdit: () => void;
+  onEditDone: () => void;
+  onSave: (data: DayEditData) => Promise<void>;
+  onSavePhoto: (photoUrl: string | null) => Promise<void>;
+  onDelete: () => void;
+}) {
+  const activityCount = useActivityCount(mode, entityId, day.id);
+  const hotelNames = (day.hotels ?? []).map(h => h.hotelName).join(", ");
+  const nightLabel = getNightLabel(days.findIndex(d => d.id === day.id), days);
+  const panelId = `day-panel-${day.id}`;
+  const detail = [
+    formatDayDate(startDate, day.dayNumber),
+    getTransportOption(day.transport)?.label,
+    activityCount ? `${activityCount} ${activityCount === 1 ? "actividad" : "actividades"}` : null,
+  ].filter(Boolean).join(" · ");
+
+  return (
+    <li className="relative grid grid-cols-[34px_minmax(0,1fr)] gap-x-3.5">
+      {!isLast && (
+        <span aria-hidden="true" className="absolute left-[15.5px] top-[50px] bottom-[-10px] border-l-[3px]"
+          style={{ borderLeftStyle: state === "done" ? "solid" : "dotted", borderColor: state === "done" ? "var(--indigo)" : "var(--terra)" }} />
+      )}
+      <span className="pt-3">
+        {state === "today" ? (
+          <><LugendoCompass size={34} variant="light" /><span className="sr-only">Hoy, día {day.dayNumber}</span></>
+        ) : (
+          <span className="w-[34px] h-[34px] rounded-full flex items-center justify-center font-medium tabular-nums"
+            style={state === "done" ? { background: "var(--indigo)", color: "#fff" } : { background: "var(--duna)" }}>
+            <span className="sr-only">Día </span>{day.dayNumber}
+          </span>
+        )}
+      </span>
+      <div className={cn("min-w-0", !isLast && "border-b border-border")}>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 min-h-[60px] py-2.5">
+          <button type="button" onClick={onToggle} aria-expanded={isExpanded} aria-controls={panelId} className="group flex-1 min-w-0 text-left">
+            <span className="block font-medium underline-offset-4 group-hover:underline">{dayTitle(day)}</span>
+            {detail && <span className="block text-[14px] leading-[19px] text-muted-foreground">{detail}</span>}
+          </button>
+          <span className="order-last basis-full sm:order-none sm:basis-auto empty:hidden">
+          {day.isTransitNight ? <TransitNightBadge /> : hotelNames ? (
+            <span className="text-[14px] text-muted-foreground sm:max-w-[240px] flex items-center gap-1.5">
+              <Hotel aria-hidden="true" className="w-4 h-4 shrink-0" /><span className="truncate">{hotelNames}</span>
+              {nightLabel && <NightLabelBadge label={nightLabel} />}
+            </span>
+          ) : !isExpanded && (
+            <button type="button" onClick={onToggle} className="min-h-9 px-3 rounded-full text-[14px] font-medium" style={{ background: "var(--amber-light)", color: "var(--amber)" }}>Asignar hotel</button>
+          )}
+          </span>
+          <span className="flex items-center">
+            <button type="button" onClick={onEdit} aria-label={`Editar día ${day.dayNumber}`} className="w-10 h-10 rounded-full flex items-center justify-center hover:bg-secondary transition-colors"><Pencil className="w-[18px] h-[18px]" /></button>
+            <button type="button" onClick={onToggle} aria-label={`${isExpanded ? "Cerrar" : "Abrir"} día ${day.dayNumber}`} className="w-10 h-10 rounded-full flex items-center justify-center hover:bg-secondary transition-colors">
+              <ChevronDown className={cn("w-5 h-5 transition-transform", isExpanded && "rotate-180")} />
+            </button>
+          </span>
+        </div>
+        {isExpanded && (
+          <div id={panelId} className="pb-5 space-y-4">
+            {isEditing ? (
+              <DayEditForm mode={mode} entityId={entityId} day={day} allDays={days} onSave={onSave} onSavePhoto={onSavePhoto} onDelete={onDelete} onDone={onEditDone} />
+            ) : (
+              <>
+                {day.photoUrl && <DayPhotoZone photoUrl={day.photoUrl} editable={false} onSave={async () => {}} height={160} className="rounded-[14px]" />}
+                {day.description && <p className="max-w-[640px] whitespace-pre-wrap">{day.description}</p>}
+                <div className="grid grid-cols-1 gap-4">
+                  <DayHotelPanel entityType={mode} entityId={entityId} day={day} allDays={days} />
+                  <DayActivitiesPanel entityType={mode} entityId={entityId} dayId={day.id} day={day} days={days} />
+                </div>
+              </>
+            )}
+          </div>
+        )}
+      </div>
+    </li>
   );
 }
 
@@ -291,13 +328,6 @@ export function DayListPanel({ mode, entityId, days, isLoading, startDate, heade
 
   const [expandedDays, setExpandedDays] = useState<Set<number>>(new Set());
   const [editingDayId, setEditingDayId] = useState<number | null>(null);
-  const [viewMode, setViewMode] = useState<"detail" | "summary">("detail");
-
-  useEffect(() => {
-    if (days && days.length > 0) {
-      setExpandedDays(prev => (prev.size > 0 ? prev : new Set([days[0].id])));
-    }
-  }, [days?.[0]?.id]);
 
   const createItinDay = useCreateItineraryDay();
   const updateItinDay = useUpdateItineraryDay();
@@ -367,181 +397,48 @@ export function DayListPanel({ mode, entityId, days, isLoading, startDate, heade
     invalidate();
   };
 
+  const allExpanded = !!days?.length && days.every(d => expandedDays.has(d.id));
+  // Solo los viajes tienen fechas: hoy marca el día actual y los ya hechos.
+  const todayNumber = startDate ? currentDayNumber(startDate) : null;
+  const stateOf = (dayNumber: number) =>
+    todayNumber == null || dayNumber > todayNumber ? "ahead" : dayNumber === todayNumber ? "today" : "done";
+
   return (
-    <div className="space-y-3">
-      <div className="bg-card border border-border rounded-[14px] shadow-sm px-5 py-3.5 flex items-center justify-between flex-wrap gap-2">
-        <span className="text-[13px] font-medium" style={{ color: "var(--noche)" }}>{headerLabel}</span>
-        <div className="flex items-center gap-3 flex-wrap">
-          <ToggleGroup
-            type="single"
-            value={viewMode}
-            onValueChange={(v) => v && setViewMode(v as "detail" | "summary")}
-            className="bg-muted/40 p-0.5 rounded-lg border border-border/50"
-          >
-            <ToggleGroupItem value="detail" className="h-7 px-2.5 text-[11px] font-medium data-[state=on]:bg-white data-[state=on]:shadow-sm rounded-md">
-              <LayoutList className="w-3 h-3 mr-1.5" />
-              Detalle
-            </ToggleGroupItem>
-            <ToggleGroupItem value="summary" className="h-7 px-2.5 text-[11px] font-medium data-[state=on]:bg-white data-[state=on]:shadow-sm rounded-md">
-              <List className="w-3 h-3 mr-1.5" />
-              Resumen
-            </ToggleGroupItem>
-          </ToggleGroup>
-
-          <div className="h-4 w-px bg-border/60 mx-1" />
-
-          <button
-            onClick={handleAddDay}
-            disabled={addingDay}
-            className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-full transition-colors"
-            style={{ background: "var(--indigo-light)", color: "var(--indigo)" }}
-          >
-            {addingDay ? <Loader2 className="w-3 h-3 animate-spin" /> : <Plus className="w-3 h-3" />}
-            Añadir día
-          </button>
-          {extraHeaderActions}
-          {days && days.length > 0 && (
-            <button
-              onClick={() => {
-                const allExpanded = days.every(d => expandedDays.has(d.id));
-                if (allExpanded) setExpandedDays(new Set());
-                else setExpandedDays(new Set(days.map(d => d.id)));
-              }}
-              className="text-[11px] text-muted-foreground hover:text-foreground transition-colors">
-              {days.every(d => expandedDays.has(d.id)) ? "Colapsar todos" : "Expandir todos"}
-            </button>
+    <BoCard
+      title={headerLabel}
+      action={
+        <div className="flex flex-wrap items-center gap-1.5">
+          {!!days?.length && (
+            <Button type="button" variant="ghost" className="px-3" onClick={() => setExpandedDays(allExpanded ? new Set() : new Set(days.map(d => d.id)))}>
+              {allExpanded ? "Cerrar todos" : "Abrir todos"}
+            </Button>
           )}
+          {extraHeaderActions}
+          <Button type="button" variant="secondary" onClick={handleAddDay} disabled={addingDay}>
+            {addingDay ? <Loader2 className="animate-spin" /> : <Plus />} Añadir día
+          </Button>
         </div>
-      </div>
-
+      }
+    >
       {belowHeaderContent}
-
-      {isLoading ? (
-        <div className="bg-card border border-border rounded-[14px] shadow-sm px-5 py-8 text-center text-sm text-muted-foreground">
-          Cargando días…
-        </div>
-      ) : !days?.length ? (
-        <div className="bg-card border border-border rounded-[14px] shadow-sm px-5 py-8 text-center text-sm text-muted-foreground">
-          {emptyMessage}
-        </div>
-      ) : (
-        <div className="space-y-4">
-          {days.map(day => {
-            const isExpanded = expandedDays.has(day.id);
-            const isEditingThisDay = editingDayId === day.id;
-
-            if (viewMode === "summary" && !isExpanded) {
-              return (
-                <div key={day.id} className="border border-border rounded-[14px] shadow-sm overflow-hidden animate-in fade-in duration-200" style={{ background: "white" }}>
-                  <CompactDayRow mode={mode} entityId={entityId} day={day} startDate={startDate} onClick={() => toggleDay(day.id)} />
-                </div>
-              );
-            }
-
-            const dateStr = formatDayDate(startDate, day.dayNumber);
-
-            return (
-              <div key={day.id} className="border border-border rounded-[14px] shadow-sm overflow-hidden animate-in fade-in slide-in-from-top-1 duration-200" style={{ background: "white" }}>
-                <div className="flex flex-col sm:flex-row items-start gap-3 sm:gap-4 px-5 py-4">
-                  <DayPhotoZone
-                    photoUrl={day.photoUrl}
-                    editable={false}
-                    onSave={async () => {}}
-                    square={140}
-                    className="rounded-[12px]"
-                  />
-                  <div className="flex items-start gap-4 flex-1 min-w-0 w-full">
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-[12px] font-medium uppercase tracking-[0.5px]" style={{ color: "var(--terra)" }}>
-                          Día {day.dayNumber}
-                        </span>
-                        <span className="text-[12px]" style={{ color: "var(--ocre)" }}>
-                          {dateStr && `· ${dateStr} `}
-                          {(day.cityTo ?? day.cityFrom) && `· ${day.cityTo ?? day.cityFrom}`}
-                        </span>
-                      </div>
-                      <p className="text-[14px] font-medium mt-1" style={{ color: "var(--noche)" }}>{dayTitle(day)}</p>
-                      <div className="flex items-center gap-3 mt-0.5 flex-wrap">
-                        {day.transport && (
-                          <span className="text-[12px] text-muted-foreground">
-                            <TransportLabel value={day.transport} />
-                          </span>
-                        )}
-                        {day.isTransitNight ? (
-                          <TransitNightBadge />
-                        ) : day.hotels && day.hotels.length > 0 && (
-                          <span className="text-[12px] text-muted-foreground flex items-center gap-1.5">
-                            🏨 {day.hotels.map(h => h.hotelName).join(", ")}
-                            {(() => {
-                              const label = getNightLabel(days.findIndex(d => d.id === day.id), days);
-                              return label ? <NightLabelBadge label={label} /> : null;
-                            })()}
-                          </span>
-                        )}
-                      </div>
-                      {day.description && !isExpanded && (
-                        <p className="text-[12px] text-muted-foreground mt-1 line-clamp-2">{day.description}</p>
-                      )}
-
-                      {isExpanded && !isEditingThisDay && (
-                        <div className="animate-in fade-in slide-in-from-top-2 duration-200 mt-3 space-y-4">
-                          {day.description && (
-                            <p className="text-[13px] text-muted-foreground leading-relaxed bg-muted/30 p-3 rounded-lg border border-border/40">
-                              {day.description}
-                            </p>
-                          )}
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <DayHotelPanel entityType={mode} entityId={entityId} day={day} allDays={days} />
-                            <DayActivitiesPanel entityType={mode} entityId={entityId} dayId={day.id} day={day} days={days} />
-                          </div>
-                        </div>
-                      )}
-                      {isEditingThisDay && (
-                        <div className="animate-in fade-in slide-in-from-top-2 duration-200 mt-3">
-                          <DayEditForm
-                            mode={mode}
-                            entityId={entityId}
-                            day={day}
-                            allDays={days}
-                            onSave={data => handleSaveDay(day.id, data)}
-                            onSavePhoto={photoUrl => handleSavePhoto(day.id, photoUrl)}
-                            onDelete={() => handleDeleteDay(day.id)}
-                            onDone={() => setEditingDayId(null)}
-                          />
-                        </div>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-1 shrink-0 mt-0.5">
-                      <button
-                        onClick={() => {
-                          setEditingDayId(isEditingThisDay ? null : day.id);
-                          if (!isExpanded) toggleDay(day.id);
-                        }}
-                        className="p-1.5 rounded-[6px] text-muted-foreground hover:text-[var(--indigo)] hover:bg-[var(--indigo-light)] transition-colors"
-                        title="Editar día"
-                      >
-                        <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-                        </svg>
-                      </button>
-                      <button
-                        onClick={() => toggleDay(day.id)}
-                        className="p-1.5 rounded-[6px] text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-                        title={isExpanded ? "Colapsar" : "Ver detalle"}
-                      >
-                        {isExpanded ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+      {isLoading ? <p role="status" className="py-6 text-muted-foreground">Cargando días…</p>
+        : !days?.length ? <p className="py-6 text-muted-foreground">{emptyMessage}</p> : (
+        <ol className="mt-1.5">
+          {days.map((day, i) => (
+            <DayRow
+              key={day.id} mode={mode} entityId={entityId} day={day} days={days} startDate={startDate}
+              state={stateOf(day.dayNumber)} isLast={i === days.length - 1}
+              isExpanded={expandedDays.has(day.id)} isEditing={editingDayId === day.id}
+              onToggle={() => { if (editingDayId === day.id) setEditingDayId(null); toggleDay(day.id); }}
+              onEdit={() => { setEditingDayId(editingDayId === day.id ? null : day.id); if (!expandedDays.has(day.id)) toggleDay(day.id); }}
+              onEditDone={() => setEditingDayId(null)}
+              onSave={data => handleSaveDay(day.id, data)}
+              onSavePhoto={photoUrl => handleSavePhoto(day.id, photoUrl)}
+              onDelete={() => handleDeleteDay(day.id)}
+            />
+          ))}
+        </ol>
       )}
-    </div>
+    </BoCard>
   );
 }
-

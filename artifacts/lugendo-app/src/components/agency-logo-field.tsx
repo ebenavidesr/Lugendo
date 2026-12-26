@@ -64,7 +64,7 @@ export function AgencyLogoField({ agencyId, logoFileUrl, logoUrl, onChanged }: A
   return (
     <div className="flex items-center gap-3">
       <div
-        className="w-14 h-14 rounded-[10px] border border-border flex items-center justify-center overflow-hidden shrink-0"
+        className="w-14 h-14 rounded-[12px] border border-border flex items-center justify-center overflow-hidden shrink-0"
         style={{ background: "var(--arena)" }}
       >
         {previewUrl ? (
@@ -79,9 +79,9 @@ export function AgencyLogoField({ agencyId, logoFileUrl, logoUrl, onChanged }: A
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={uploading}
-            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[8px] text-[12px] font-medium border border-border hover:bg-muted/40 transition-colors disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 h-10 px-3 rounded-full text-[14px] font-medium border border-border hover:bg-muted/40 transition-colors disabled:opacity-50"
           >
-            {uploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ImagePlus className="w-3.5 h-3.5" />}
+            {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ImagePlus className="w-4 h-4" />}
             {uploading ? "Subiendo…" : logoFileUrl ? "Reemplazar logo" : "Subir logo"}
           </button>
           {logoFileUrl && (
@@ -89,9 +89,9 @@ export function AgencyLogoField({ agencyId, logoFileUrl, logoUrl, onChanged }: A
               type="button"
               onClick={handleRemove}
               disabled={deleteLogo.isPending}
-              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[8px] text-[12px] font-medium border border-red-200 text-red-500 hover:bg-red-50 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 h-10 px-3 rounded-full text-[14px] font-medium border border-border text-[var(--red)] hover:bg-red-50 disabled:opacity-50"
             >
-              {deleteLogo.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
+              {deleteLogo.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
               Eliminar
             </button>
           )}
@@ -103,7 +103,7 @@ export function AgencyLogoField({ agencyId, logoFileUrl, logoUrl, onChanged }: A
           className="hidden"
           onChange={handleFileChange}
         />
-        <span className="text-[11px] text-muted-foreground">PNG, JPG, SVG o WebP, máx. 2 MB</span>
+        <span className="text-[14px] text-muted-foreground">PNG, JPG, SVG o WebP, máx. 2 MB</span>
       </div>
     </div>
   );

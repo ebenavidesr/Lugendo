@@ -288,7 +288,7 @@ export function TripDayCard({ day, dayIndex, allDays, expanded, onToggle, tripId
               >
                 <option value="">— Transporte —</option>
                 {TRANSPORT_OPTIONS.map(opt => (
-                  <option key={opt.value} value={opt.value}>{opt.icon} {opt.label}</option>
+                  <option key={opt.value} value={opt.value}>{opt.label}</option>
                 ))}
               </select>
             </div>
@@ -387,7 +387,7 @@ export function TripDayCard({ day, dayIndex, allDays, expanded, onToggle, tripId
                 <div className={cn("flex-1 min-w-0 py-3", !isLast && "border-b border-border")}>
                   {idx > 0 && transportOpt && (
                     <p className="text-[14px] leading-5 mb-1" style={{ color: "var(--text-sec)" }}>
-                      <span aria-hidden="true">{transportOpt.icon}</span> {transportOpt.label}
+                      <transportOpt.icon aria-hidden="true" className="inline w-4 h-4 align-[-3px]" /> {transportOpt.label}
                     </p>
                   )}
                   <div className="flex items-start gap-1">

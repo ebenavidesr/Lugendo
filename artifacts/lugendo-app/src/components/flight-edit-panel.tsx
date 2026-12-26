@@ -23,6 +23,8 @@ interface FlightEditPanelProps {
   returnFlights: FlightLeg[];
   onSave: (data: { outboundFlights: FlightLeg[]; returnFlights: FlightLeg[] }) => Promise<void>;
   readOnly?: boolean;
+  /** Mensaje cuando no hay vuelos; por defecto, en la voz del viajero. */
+  emptyText?: string;
 }
 
 function formatDate(date: string): string {
@@ -65,11 +67,11 @@ function LegForm({
         <div key={idx}>
           {idx > 0 && (
             <div className="flex items-center justify-between py-2 border-t border-border/60">
-              <span className="text-[13px] text-muted-foreground ">Tramo {idx + 1}</span>
+              <span className="text-[14px] text-muted-foreground ">Tramo {idx + 1}</span>
               <button
                 type="button"
                 onClick={() => onChange(legs.filter((_, i) => i !== idx))}
-                className="text-[13px] text-red-500 hover:underline"
+                className="text-[14px] text-[var(--red)] hover:underline"
               >
                 Eliminar
               </button>
@@ -77,35 +79,35 @@ function LegForm({
           )}
           <div className="grid grid-cols-2 gap-2">
             <div className="space-y-1">
-              <label className="text-[13px] text-muted-foreground">Aerolínea</label>
+              <label className="text-[14px] text-muted-foreground">Aerolínea</label>
               <Input className="h-11 text-[15px]" placeholder="Iberia" value={leg.airline} onChange={e => update(idx, { airline: e.target.value })} />
             </div>
             <div className="space-y-1">
-              <label className="text-[13px] text-muted-foreground">Nº vuelo</label>
+              <label className="text-[14px] text-muted-foreground">Nº vuelo</label>
               <Input className="h-11 text-[15px]" placeholder="IB1234" value={leg.flightNumber} onChange={e => update(idx, { flightNumber: e.target.value })} />
             </div>
             <div className="space-y-1">
-              <label className="text-[13px] text-muted-foreground">Origen</label>
+              <label className="text-[14px] text-muted-foreground">Origen</label>
               <Input className="h-11 text-[15px]" placeholder="Madrid" value={leg.cityFrom} onChange={e => update(idx, { cityFrom: e.target.value })} />
             </div>
             <div className="space-y-1">
-              <label className="text-[13px] text-muted-foreground">Destino</label>
+              <label className="text-[14px] text-muted-foreground">Destino</label>
               <Input className="h-11 text-[15px]" placeholder="Tokio" value={leg.cityTo} onChange={e => update(idx, { cityTo: e.target.value })} />
             </div>
             <div className="col-span-2 space-y-1">
-              <label className="text-[13px] text-muted-foreground">Fecha</label>
+              <label className="text-[14px] text-muted-foreground">Fecha</label>
               <Input className="h-11 text-[15px]" type="date" value={leg.date} onChange={e => update(idx, { date: e.target.value })} />
             </div>
             <div className="space-y-1">
-              <label className="text-[13px] text-muted-foreground">Salida</label>
+              <label className="text-[14px] text-muted-foreground">Salida</label>
               <Input className="h-11 text-[15px]" type="time" value={leg.departureTime} onChange={e => update(idx, { departureTime: e.target.value })} />
             </div>
             <div className="space-y-1">
-              <label className="text-[13px] text-muted-foreground">Llegada</label>
+              <label className="text-[14px] text-muted-foreground">Llegada</label>
               <Input className="h-11 text-[15px]" type="time" value={leg.arrivalTime} onChange={e => update(idx, { arrivalTime: e.target.value })} />
             </div>
             <div className="col-span-2 space-y-1">
-              <label className="text-[13px] text-muted-foreground">Código reserva</label>
+              <label className="text-[14px] text-muted-foreground">Código reserva</label>
               <Input className="h-11 text-[15px]" placeholder="ABCDEF" value={leg.reservationCode} onChange={e => update(idx, { reservationCode: e.target.value })} />
             </div>
           </div>
@@ -123,7 +125,7 @@ function LegForm({
   );
 }
 
-export function FlightEditPanel({ outboundFlights, returnFlights, onSave, readOnly = false }: FlightEditPanelProps) {
+export function FlightEditPanel({ outboundFlights, returnFlights, onSave, readOnly = false, emptyText = "No has añadido tu vuelo todavía" }: FlightEditPanelProps) {
   const hasAnyFlight = outboundFlights.length > 0 || returnFlights.length > 0;
   const [open, setOpen] = useState(!hasAnyFlight);
   const [outbound, setOutbound] = useState<FlightLeg[]>(outboundFlights);
@@ -174,13 +176,13 @@ export function FlightEditPanel({ outboundFlights, returnFlights, onSave, readOn
           {hasAnyFlight && (
             <div className="mt-0.5 space-y-0.5">
               {outboundFlights.length > 0 && (
-                <p className="text-[15px] font-medium truncate" style={{ color: "var(--noche)" }}>
-                  <span className="text-[13px] text-muted-foreground mr-1">Ida:</span>{outSummary}
+                <p className="text-[15px] font-medium" style={{ color: "var(--noche)" }}>
+                  <span className="text-[14px] text-muted-foreground mr-1">Ida:</span>{outSummary}
                 </p>
               )}
               {returnFlights.length > 0 && (
-                <p className="text-[15px] truncate" style={{ color: "var(--noche)" }}>
-                  <span className="text-[13px] text-muted-foreground mr-1">Vuelta:</span>{retSummary}
+                <p className="text-[15px]" style={{ color: "var(--noche)" }}>
+                  <span className="text-[14px] text-muted-foreground mr-1">Vuelta:</span>{retSummary}
                 </p>
               )}
             </div>
@@ -218,11 +220,11 @@ export function FlightEditPanel({ outboundFlights, returnFlights, onSave, readOn
           {editing ? (
             <>
               <div className="space-y-3">
-                <div className="text-[13px] font-semibold " style={{ color: "var(--terra)" }}>Ida</div>
+                <div className="text-[14px] font-semibold " style={{ color: "var(--terra)" }}>Ida</div>
                 <LegForm legs={outbound} outboundColor={true} onChange={setOutbound} />
               </div>
               <div className="border-t border-border pt-4 space-y-3">
-                <div className="text-[13px] font-semibold " style={{ color: "var(--indigo)" }}>Vuelta</div>
+                <div className="text-[14px] font-semibold " style={{ color: "var(--indigo)" }}>Vuelta</div>
                 <LegForm legs={ret} outboundColor={false} onChange={setRet} />
               </div>
               <div className="flex gap-2 pt-2 border-t border-border">
@@ -247,7 +249,7 @@ export function FlightEditPanel({ outboundFlights, returnFlights, onSave, readOn
             </>
           ) : !hasAnyFlight && !readOnly ? (
             <div className="flex flex-col items-center text-center gap-3 py-4">
-              <p className="text-[15px] text-muted-foreground">No has añadido tu vuelo todavía</p>
+              <p className="text-[15px] text-muted-foreground">{emptyText}</p>
               <button
                 type="button"
                 onClick={handleOpenEdit}
@@ -263,7 +265,7 @@ export function FlightEditPanel({ outboundFlights, returnFlights, onSave, readOn
             <div className="space-y-4">
               {outboundFlights.length > 1 && (
                 <div className="space-y-2">
-                  <div className="text-[13px] font-semibold " style={{ color: "var(--terra)" }}>Ida — tramos adicionales</div>
+                  <div className="text-[14px] font-semibold " style={{ color: "var(--terra)" }}>Ida — tramos adicionales</div>
                   {outboundFlights.slice(1).map((leg, i) => (
                     <p key={i} className="text-[15px]" style={{ color: "var(--noche)" }}>{flightSummary([leg])}</p>
                   ))}
@@ -271,7 +273,7 @@ export function FlightEditPanel({ outboundFlights, returnFlights, onSave, readOn
               )}
               {returnFlights.length > 1 && (
                 <div className="space-y-2">
-                  <div className="text-[13px] font-semibold " style={{ color: "var(--indigo)" }}>Vuelta — tramos adicionales</div>
+                  <div className="text-[14px] font-semibold " style={{ color: "var(--indigo)" }}>Vuelta — tramos adicionales</div>
                   {returnFlights.slice(1).map((leg, i) => (
                     <p key={i} className="text-[15px]" style={{ color: "var(--noche)" }}>{flightSummary([leg])}</p>
                   ))}

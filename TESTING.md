@@ -6,6 +6,22 @@ Marca cada ítem a medida que lo pruebes. Actualiza este archivo cuando una feat
 
 ## Sprint actual
 
+### #182 — Rediseño visual, fase 2: back office (2026-12-26)
+> Rama `feat/rediseno-web-backoffice`, que parte de `feat/rediseno-web-viajero`; sin fusionar. Solo frontend. Lo marcado como visto se comprobó con una API simulada de solo lectura, no con datos reales.
+- [x] `typecheck` y build del frontend correctos
+- [x] Vistas en escritorio: Centro de control, Viajes, ficha de viaje, Itinerarios, ficha y resultados de itinerario, Hoteles, Actividades, Consultas, Equipo, Agencias, Configuración y los dos asistentes de creación
+- [x] Móvil (375 px): ninguna página se desborda y no hay texto por debajo de 14 px
+- [x] Cargan con admin, manager, agent y advisor; el agente no ve Consultas, Equipo ni Configuración en el menú
+- [x] Guardar día, añadir día, invitar, cambiar plazas, publicar en Explorar y guardar Configuración envían los datos esperados
+- [ ] Ficha de viaje con datos reales: editar nombre, fechas, plazas, estado y vuelos; añadir, editar y eliminar días
+- [ ] Hoteles y actividades de un día: añadir, editar y quitar; noche en transporte; "Todos los hoteles"
+- [ ] Documentos, enlaces y notas del viaje: crear, editar, descargar y eliminar
+- [ ] Nuevo viaje por los tres caminos (itinerario, archivo o texto, desde cero) y Nuevo itinerario por los dos, hasta crearlos
+- [ ] Itinerario: rellenar desde archivo, activar/desactivar, eliminar y abrir la página pública
+- [ ] Equipo (admin): aprobar, rechazar, añadir y editar personas; invitar viajeros
+- [ ] Configuración: logo, fotos, color, tono, perfil público y plantillas de checklist
+- [ ] Teclado (foco visible) y móvil real
+
 ### #182 — Rediseño visual, fase 1: base común y pantallas del viajero (2026-12-25)
 > Rama `feat/rediseno-web-viajero`, sin fusionar a `main`. Solo frontend: no cambia API, esquema ni OpenAPI. Lo marcado como visto en navegador se comprobó con una API simulada de solo lectura, no con datos reales.
 - [x] `pnpm run typecheck` limpio en todo el monorepo y build del frontend correcto

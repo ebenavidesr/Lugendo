@@ -3,6 +3,8 @@ import { Loader2, Pencil } from "lucide-react";
 
 interface InlineFieldProps {
   value: string;
+  /** Texto que se muestra en reposo, si no es el propio valor (p. ej. una fecha con formato). */
+  displayValue?: string;
   onSave: (value: string) => Promise<void>;
   type?: "text" | "textarea" | "date" | "number";
   placeholder?: string;
@@ -16,6 +18,7 @@ interface InlineFieldProps {
 
 export function InlineField({
   value,
+  displayValue,
   onSave,
   type = "text",
   placeholder,
@@ -60,7 +63,7 @@ export function InlineField({
   }, [draft, value, onSave]);
 
   if (editing) {
-    const baseInputClass = `border border-[var(--indigo)] rounded-[6px] px-2 py-1 text-[13px] outline-none focus:ring-2 focus:ring-[var(--indigo)]/30 w-full bg-white ${inputClassName}`;
+    const baseInputClass = `border border-[var(--indigo)] rounded-[12px] px-3 py-1.5 text-[15px] outline-none focus:ring-2 focus:ring-[var(--indigo)]/30 w-full bg-white ${inputClassName}`;
 
     if (type === "textarea") {
       return (
@@ -112,13 +115,13 @@ export function InlineField({
     <button
       onClick={startEdit}
       disabled={disabled}
-      className={`group inline-flex items-center gap-1 text-left cursor-pointer rounded-[4px] hover:bg-black/5 px-1 -mx-1 py-0.5 -my-0.5 transition-colors disabled:cursor-default ${className}`}
+      className={`group inline-flex items-center gap-1 text-left cursor-pointer rounded-[8px] hover:bg-black/5 px-1 -mx-1 py-0.5 -my-0.5 transition-colors disabled:cursor-default ${className}`}
     >
-      <span className={`${displayClassName} ${!value ? "text-muted-foreground italic" : ""}`}>
-        {value || emptyPlaceholder}
+      <span className={`${displayClassName} ${!value ? "text-muted-foreground" : ""}`}>
+        {(value && displayValue) || value || emptyPlaceholder}
       </span>
       {!disabled && (
-        <Pencil className="w-3 h-3 opacity-0 group-hover:opacity-35 transition-opacity text-muted-foreground shrink-0" />
+        <Pencil className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
       )}
     </button>
   );

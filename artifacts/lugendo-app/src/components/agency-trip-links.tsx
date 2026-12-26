@@ -77,18 +77,18 @@ export function AgencyTripLinks({ tripId, readOnly = false }: AgencyTripLinksPro
   };
 
   return (
-    <div className="bg-card border border-border rounded-[14px] shadow-sm overflow-hidden">
+    <div className="bg-card rounded-[18px] overflow-hidden">
       <div className="flex items-center justify-between px-5 py-3.5 border-b border-border">
-        <span className="text-[13px] font-medium" style={{ color: "var(--noche)" }}>
+        <span className="text-[15px] font-medium">
           Enlaces ({links?.length ?? 0})
         </span>
         {!readOnly && !showForm && (
           <button
             onClick={() => setShowForm(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] text-[12px] font-medium"
+            className="inline-flex items-center gap-1.5 px-4 min-h-10 rounded-full text-[14px] font-medium"
             style={{ background: "var(--terra)", color: "#fff" }}
           >
-            <Plus className="w-3.5 h-3.5" />
+            <Plus className="w-4 h-4" />
             Añadir enlace
           </button>
         )}
@@ -97,33 +97,31 @@ export function AgencyTripLinks({ tripId, readOnly = false }: AgencyTripLinksPro
       {showForm && (
         <div className="px-5 py-4 space-y-3 border-b border-border">
           <div>
-            <label className="text-[12px] text-muted-foreground block mb-1.5">Título</label>
+            <label className="text-[14px] text-muted-foreground block mb-1.5">Título</label>
             <input
               value={title}
               onChange={e => setTitle(e.target.value)}
               placeholder="Guía oficial del viaje"
-              className="w-full h-9 px-3 rounded-[8px] border border-border text-[13px] outline-none focus:border-[var(--indigo)]"
-              style={{ color: "var(--noche)" }}
+              className="w-full h-10 px-3 rounded-[12px] border border-border text-[15px] outline-none focus:border-[var(--indigo)]"
+             
               autoFocus
             />
           </div>
           <div>
-            <label className="text-[12px] text-muted-foreground block mb-1.5">URL</label>
+            <label className="text-[14px] text-muted-foreground block mb-1.5">URL</label>
             <input
               value={url}
               onChange={e => setUrl(e.target.value)}
               placeholder="https://..."
-              className="w-full h-9 px-3 rounded-[8px] border border-border text-[13px] outline-none focus:border-[var(--indigo)]"
-              style={{ color: "var(--noche)" }}
+              className="w-full h-10 px-3 rounded-[12px] border border-border text-[15px] outline-none focus:border-[var(--indigo)]"
+             
             />
           </div>
           <div className="flex gap-2 justify-end">
-            <Button variant="outline" size="sm" onClick={resetForm}>Cancelar</Button>
+            <Button variant="secondary" onClick={resetForm}>Cancelar</Button>
             <Button
-              size="sm"
               onClick={handleCreate}
               disabled={!title.trim() || !url.trim() || createLink.isPending}
-              style={{ background: "var(--terra)", color: "#fff" }}
             >
               {createLink.isPending ? "Guardando…" : "Guardar enlace"}
             </Button>
@@ -133,8 +131,8 @@ export function AgencyTripLinks({ tripId, readOnly = false }: AgencyTripLinksPro
 
       {isLoading ? (
         <div className="px-5 py-4 space-y-2">
-          <div className="h-14 bg-muted rounded-[10px] animate-pulse" />
-          <div className="h-14 bg-muted rounded-[10px] animate-pulse" />
+          <div className="h-14 bg-muted rounded-[12px] animate-pulse" />
+          <div className="h-14 bg-muted rounded-[12px] animate-pulse" />
         </div>
       ) : !links || links.length === 0 ? (
         <div className="px-5 py-8 text-center">
@@ -154,8 +152,8 @@ export function AgencyTripLinks({ tripId, readOnly = false }: AgencyTripLinksPro
                   href={link.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-9 h-9 rounded-[10px] flex items-center justify-center shrink-0"
-                  style={{ background: "rgba(61,47,107,0.08)" }}
+                  className="w-9 h-9 rounded-[12px] flex items-center justify-center shrink-0"
+                  style={{ background: "var(--indigo-light)" }}
                   title={platform.label}
                 >
                   <Icon className="w-4 h-4" style={{ color: "var(--indigo)" }} />
@@ -166,17 +164,17 @@ export function AgencyTripLinks({ tripId, readOnly = false }: AgencyTripLinksPro
                   rel="noopener noreferrer"
                   className="flex-1 min-w-0 group"
                 >
-                  <p className="text-[13px] font-medium truncate group-hover:underline inline-flex items-center gap-1.5" style={{ color: "var(--noche)" }}>
+                  <p className="text-[15px] font-medium truncate group-hover:underline inline-flex items-center gap-1.5">
                     {link.title}
-                    <ExternalLink className="w-3 h-3 shrink-0 text-muted-foreground" />
+                    <ExternalLink className="w-4 h-4 shrink-0 text-muted-foreground" />
                   </p>
-                  <p className="text-[11px] text-muted-foreground">{fmtDate(link.createdAt)}</p>
+                  <p className="text-[14px] text-muted-foreground">{fmtDate(link.createdAt)}</p>
                 </a>
                 {canManageLink(link) && (
                   <button
                     onClick={() => handleDelete(link)}
                     disabled={deletingId === link.id}
-                    className="p-1.5 rounded-[8px] text-muted-foreground hover:text-destructive hover:bg-accent transition-colors disabled:opacity-50"
+                    className="w-10 h-10 inline-flex items-center justify-center rounded-full text-muted-foreground hover:text-destructive hover:bg-secondary transition-colors disabled:opacity-50"
                     title="Eliminar"
                   >
                     <Trash2 className="w-4 h-4" />

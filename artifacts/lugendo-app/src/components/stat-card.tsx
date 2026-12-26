@@ -46,7 +46,7 @@ export function StatCard({ label, value, icon: Icon, sub, accent, iconColor, val
         </div>
         <div className="w-9 h-9 rounded-[10px] flex items-center justify-center flex-shrink-0"
           style={{ background: accent ?? "var(--soft)" }}>
-          <Icon className="w-4.5 h-4.5" style={{ color: iconColor ?? "var(--indigo)" }} />
+          <Icon className="w-4 h-4" style={{ color: iconColor ?? "var(--indigo)" }} />
         </div>
       </div>
     </div>

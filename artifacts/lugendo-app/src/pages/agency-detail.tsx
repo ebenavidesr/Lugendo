@@ -1,10 +1,13 @@
 import { useMemo, useState } from "react";
 import { useParams, Link, useLocation } from "wouter";
-import { ArrowLeft, Building2, Users, Settings, Trash2 } from "lucide-react";
+import { Users, Settings, Trash2 } from "lucide-react";
 import { useGetAgency, useListUsers, useDeleteAgency } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
-import { RoleBadge, ActiveBadge } from "@/pages/team";
+import { RoleBadge, StatusBadge } from "@/pages/team";
+import { AgencyMark } from "@/pages/agencies";
+import { EstadoBadge } from "@/components/estado-badge";
+import { BoAvatar, BoBack, BoEmpty, BoHeader, BoLoading, BoPage, BoRowTitle, BoTable } from "@/components/back-office";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
@@ -52,77 +55,31 @@ export default function AgencyDetail() {
   }
 
   return (
-    <div className="p-6 max-w-4xl space-y-5">
-      <Link href="/agencies" className="inline-flex items-center gap-1 text-[12px] text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="w-3.5 h-3.5" /> Todas las agencias
-      </Link>
+    <BoPage>
+      <BoBack href="/agencies">Agencias</BoBack>
+      <BoHeader
+        title={<span className="flex items-center gap-3"><AgencyMark agency={agency} size={44} />{agency.name}</span>}
+        sub={<span className="flex flex-wrap items-center gap-2 pt-1">lugendo.io/{agency.slug} <EstadoBadge tone={agency.active ? "green" : "duna"} label={agency.active ? "Activa" : "Inactiva"} /></span>}
+        actions={<>
+          <Button asChild variant="secondary"><Link href={`/agencies/${agencyId}/settings`}><Settings /> Configuración</Link></Button>
+          <Button variant="ghost" className="text-[var(--red)]" onClick={() => setConfirmingDelete(true)}><Trash2 /> Eliminar</Button>
+        </>}
+      />
 
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          {(agency.logoFileUrl ?? agency.logoUrl) ? (
-            <img src={agency.logoFileUrl ?? agency.logoUrl ?? undefined} alt={agency.name} className="w-11 h-11 rounded-full object-cover shrink-0" />
-          ) : (
-            <div className="w-11 h-11 rounded-full flex items-center justify-center shrink-0" style={{ background: agency.primaryColor ?? "#C4793A" }}>
-              <Building2 className="w-5 h-5 text-white" />
-            </div>
-          )}
-          <div>
-            <h1 className="text-xl font-medium" style={{ color: "var(--noche)" }}>{agency.name}</h1>
-            <p className="text-sm text-muted-foreground mt-0.5 font-mono">{agency.slug}</p>
-          </div>
-        </div>
-        <div className="flex items-center gap-2 shrink-0">
-          <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[12px] font-medium ${agency.active ? "bg-[var(--green-light)] text-[var(--green)]" : "bg-[var(--red-light)] text-[var(--red)]"}`}>
-            {agency.active ? "Activa" : "Inactiva"}
-          </span>
-          <Link href={`/agencies/${agencyId}/settings`}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] text-[13px] font-medium border transition-colors"
-            style={{ borderColor: "var(--lg-border)", color: "var(--text-sec)" }}>
-            <Settings className="w-3.5 h-3.5" /> Configuración
-          </Link>
-          <button
-            onClick={() => setConfirmingDelete(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] text-[13px] font-medium border transition-colors"
-            style={{ borderColor: "#F5C6C0", color: "var(--red)" }}>
-            <Trash2 className="w-3.5 h-3.5" /> Eliminar
-          </button>
-        </div>
-      </div>
-
-      <div className="bg-card border border-border rounded-[14px] shadow-sm overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-border flex items-center gap-2">
-          <Users className="w-4 h-4" style={{ color: "var(--indigo)" }} />
-          <span className="text-[13px] font-medium" style={{ color: "var(--noche)" }}>
-            Usuarios vinculados <span className="text-muted-foreground font-normal">({linkedUsers.length})</span>
-          </span>
-        </div>
-        {usersLoading ? (
-          <div className="p-8 text-center text-sm text-muted-foreground">Cargando usuarios…</div>
-        ) : !linkedUsers.length ? (
-          <div className="p-8 text-center text-sm text-muted-foreground">Ningún usuario está vinculado a esta agencia todavía</div>
-        ) : (
-          <table className="w-full text-[13px]">
-            <thead>
-              <tr>
-                {["Nombre", "Email", "Rol", "Estado"].map(h => (
-                  <th key={h} className="text-left px-5 py-2.5 text-[11px] font-medium uppercase tracking-wider border-b border-border"
-                    style={{ color: "var(--text-ter)", background: "var(--arena)" }}>{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {linkedUsers.map(u => (
-                <tr key={u.id} className="border-b border-border/60 hover:bg-[var(--duna)]/20 transition-colors">
-                  <td className="px-5 py-3 font-medium" style={{ color: "var(--noche)" }}>{u.name}</td>
-                  <td className="px-5 py-3 text-muted-foreground">{u.email}</td>
-                  <td className="px-5 py-3"><RoleBadge role={u.role} /></td>
-                  <td className="px-5 py-3"><ActiveBadge active={u.active} /></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
+      <h2 className="text-[18px] leading-6 font-medium">Personas <span className="text-muted-foreground font-normal">{linkedUsers.length}</span></h2>
+      {usersLoading ? <BoLoading label="Cargando personas" /> : !linkedUsers.length ? (
+        <BoEmpty icon={Users} title="Nadie en esta agencia">Añade personas desde Equipo.</BoEmpty>
+      ) : (
+        <BoTable label={`Personas de ${agency.name}`} minWidth={560} columns={["Persona", "Rol", "Estado"]}>
+          {linkedUsers.map(u => (
+            <tr key={u.id}>
+              <th scope="row"><BoRowTitle title={u.name} sub={u.email} media={<BoAvatar name={u.name} />} /></th>
+              <td><RoleBadge role={u.role} /></td>
+              <td><StatusBadge user={u} /></td>
+            </tr>
+          ))}
+        </BoTable>
+      )}
 
       {confirmingDelete && (
         <Dialog open onOpenChange={v => !v && setConfirmingDelete(false)}>
@@ -130,25 +87,25 @@ export default function AgencyDetail() {
             <DialogHeader>
               <DialogTitle className="text-base">Eliminar agencia</DialogTitle>
             </DialogHeader>
-            <p className="text-[13px] text-muted-foreground">
+            <p className="text-[15px] text-muted-foreground">
               ¿Seguro que quieres eliminar{" "}
-              <strong className="font-medium" style={{ color: "var(--noche)" }}>"{agency.name}"</strong>?{" "}
+              <strong className="font-medium">"{agency.name}"</strong>?{" "}
               Solo se puede eliminar si no tiene itinerarios, viajes, usuarios, hoteles ni actividades vinculados. Esta acción no se puede deshacer.
             </p>
             <DialogFooter>
-              <Button type="button" variant="outline" size="sm" onClick={() => setConfirmingDelete(false)}
+              <Button type="button" variant="secondary" onClick={() => setConfirmingDelete(false)}
                 disabled={deleteAgency.isPending}>
                 Cancelar
               </Button>
-              <Button type="button" size="sm" disabled={deleteAgency.isPending}
-                onClick={handleDelete} className="gap-1.5" style={{ background: "var(--red)", color: "white" }}>
-                <Trash2 className="w-3.5 h-3.5" />
+              <Button type="button" disabled={deleteAgency.isPending}
+                onClick={handleDelete} style={{ background: "var(--red)", color: "white" }}>
+                <Trash2 className="w-4 h-4" />
                 {deleteAgency.isPending ? "Eliminando…" : "Eliminar agencia"}
               </Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
       )}
-    </div>
+    </BoPage>
   );
 }

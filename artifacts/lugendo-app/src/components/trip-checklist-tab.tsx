@@ -201,7 +201,7 @@ export function TripChecklistTab({ tripId }: TripChecklistTabProps) {
       <div className="space-y-4">
         <div className="bg-card rounded-[22px] p-5 space-y-1">
           <div className="flex items-center gap-2">
-            <ListChecks className="w-4.5 h-4.5" style={{ color: "var(--terra)" }} />
+            <ListChecks className="w-4 h-4" style={{ color: "var(--terra)" }} />
             <p className="text-[16px] font-medium" style={{ color: "var(--noche)" }}>
               Crea tu checklist de viaje
             </p>

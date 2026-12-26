@@ -110,18 +110,18 @@ export function AgencyTripNotes({ tripId, days = [], readOnly = false }: AgencyT
   };
 
   return (
-    <div className="bg-card border border-border rounded-[14px] shadow-sm overflow-hidden">
+    <div className="bg-card rounded-[18px] overflow-hidden">
       <div className="flex items-center justify-between px-5 py-3.5 border-b border-border">
-        <span className="text-[13px] font-medium" style={{ color: "var(--noche)" }}>
+        <span className="text-[15px] font-medium">
           Notas ({notes?.length ?? 0})
         </span>
         {!readOnly && !showForm && (
           <button
             onClick={() => setShowForm(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] text-[12px] font-medium disabled:opacity-50 disabled:cursor-not-allowed"
-            style={{ background: "var(--terra)", color: "var(--arena)" }}
+            className="inline-flex items-center gap-1.5 px-4 min-h-10 rounded-full text-[14px] font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+            style={{ background: "var(--terra)", color: "#fff" }}
           >
-            <Plus className="w-3.5 h-3.5" />
+            <Plus className="w-4 h-4" />
             Nueva nota
           </button>
         )}
@@ -133,9 +133,9 @@ export function AgencyTripNotes({ tripId, days = [], readOnly = false }: AgencyT
           {days.length > 0 && (
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-[12px] text-muted-foreground block mb-1.5">Día (opcional)</label>
+                <label className="text-[14px] text-muted-foreground block mb-1.5">Día (opcional)</label>
                 <Select value={dayNumber} onValueChange={v => { setDayNumber(v); setEndDayNumber("none"); }}>
-                  <SelectTrigger className="h-8 text-[12px]">
+                  <SelectTrigger>
                     <SelectValue placeholder="Sin día específico" />
                   </SelectTrigger>
                   <SelectContent>
@@ -151,9 +151,9 @@ export function AgencyTripNotes({ tripId, days = [], readOnly = false }: AgencyT
               </div>
               {startDayNum != null && (
                 <div>
-                  <label className="text-[12px] text-muted-foreground block mb-1.5">Hasta el día (opcional)</label>
+                  <label className="text-[14px] text-muted-foreground block mb-1.5">Hasta el día (opcional)</label>
                   <Select value={endDayNumber} onValueChange={setEndDayNumber}>
-                    <SelectTrigger className="h-8 text-[12px]">
+                    <SelectTrigger>
                       <SelectValue placeholder="Solo ese día" />
                     </SelectTrigger>
                     <SelectContent>
@@ -171,12 +171,10 @@ export function AgencyTripNotes({ tripId, days = [], readOnly = false }: AgencyT
             </div>
           )}
           <div className="flex gap-2 justify-end">
-            <Button variant="outline" size="sm" onClick={resetForm}>Cancelar</Button>
+            <Button variant="secondary" onClick={resetForm}>Cancelar</Button>
             <Button
-              size="sm"
               onClick={handleCreate}
               disabled={isHtmlEmpty(content) || createNote.isPending}
-              style={{ background: "var(--terra)", color: "#fff" }}
             >
               {createNote.isPending ? "Guardando…" : "Guardar nota"}
             </Button>
@@ -186,8 +184,8 @@ export function AgencyTripNotes({ tripId, days = [], readOnly = false }: AgencyT
 
       {isLoading ? (
         <div className="px-5 py-4 space-y-2">
-          <div className="h-14 bg-muted rounded-[10px] animate-pulse" />
-          <div className="h-14 bg-muted rounded-[10px] animate-pulse" />
+          <div className="h-14 bg-muted rounded-[12px] animate-pulse" />
+          <div className="h-14 bg-muted rounded-[12px] animate-pulse" />
         </div>
       ) : !notes || notes.length === 0 ? (
         <div className="px-5 py-8 text-center">
@@ -206,14 +204,14 @@ export function AgencyTripNotes({ tripId, days = [], readOnly = false }: AgencyT
                   <div className="flex gap-2 justify-end">
                     <button
                       onClick={() => setEditingId(null)}
-                      className="p-1.5 rounded-[8px] text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+                      className="w-10 h-10 inline-flex items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
                     >
                       <X className="w-4 h-4" />
                     </button>
                     <button
                       onClick={() => handleSaveEdit(note.id)}
                       disabled={isHtmlEmpty(editContent) || updateNote.isPending}
-                      className="p-1.5 rounded-[8px] transition-colors"
+                      className="w-10 h-10 inline-flex items-center justify-center rounded-full transition-colors"
                       style={{ color: "var(--terra)" }}
                     >
                       <Check className="w-4 h-4" />
@@ -225,8 +223,8 @@ export function AgencyTripNotes({ tripId, days = [], readOnly = false }: AgencyT
                   <div className="flex-1 min-w-0">
                     {note.dayNumber != null && (
                       <span
-                        className="inline-block text-[11px] font-medium px-2 py-0.5 rounded-full mb-1.5"
-                        style={{ background: "rgba(61,47,107,0.08)", color: "var(--indigo)" }}
+                        className="inline-block text-[14px] font-medium px-2 py-0.5 rounded-full mb-1.5"
+                        style={{ background: "var(--indigo-light)", color: "var(--indigo)" }}
                       >
                         {note.endDayNumber != null && note.endDayNumber !== note.dayNumber
                           ? `Días ${note.dayNumber}–${note.endDayNumber}`
@@ -235,28 +233,28 @@ export function AgencyTripNotes({ tripId, days = [], readOnly = false }: AgencyT
                     )}
                     {/* content is sanitized server-side (sanitizeNoteHtml, allowlisted tags only) before storage */}
                     <div
-                      className="text-[13px] leading-relaxed [&_ul]:list-disc [&_ul]:pl-5 [&_strong]:font-semibold [&_b]:font-semibold"
-                      style={{ color: "var(--noche)" }}
+                      className="text-[15px] leading-relaxed [&_ul]:list-disc [&_ul]:pl-5 [&_strong]:font-medium [&_b]:font-medium"
+                     
                       dangerouslySetInnerHTML={{ __html: note.content }}
                     />
-                    <p className="text-[11px] text-muted-foreground mt-1">{fmtDate(note.createdAt)}</p>
+                    <p className="text-[14px] text-muted-foreground mt-1">{fmtDate(note.createdAt)}</p>
                   </div>
                   {canManageNote(note) && (
                     <div className="flex items-center gap-1 shrink-0">
                       <button
                         onClick={() => handleEdit(note)}
-                        className="p-1.5 rounded-[8px] text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+                        className="w-10 h-10 inline-flex items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
                         title="Editar nota"
                       >
-                        <Pencil className="w-3.5 h-3.5" />
+                        <Pencil className="w-4 h-4" />
                       </button>
                       <button
                         onClick={() => handleDelete(note.id)}
                         disabled={deleteNote.isPending}
-                        className="p-1.5 rounded-[8px] text-muted-foreground hover:text-destructive hover:bg-accent transition-colors"
+                        className="w-10 h-10 inline-flex items-center justify-center rounded-full text-muted-foreground hover:text-destructive hover:bg-secondary transition-colors"
                         title="Eliminar nota"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
                   )}

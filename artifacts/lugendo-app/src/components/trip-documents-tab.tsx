@@ -342,7 +342,7 @@ export function TripDocumentsTab({ tripId, trip }: TripDocumentsTabProps) {
                     style={{ background: "rgba(61,47,107,0.08)" }}
                     title={canPreview ? "Ver documento" : "Descargar"}
                   >
-                    <Icon className="w-4.5 h-4.5" style={{ color: "var(--indigo)" }} />
+                    <Icon className="w-4 h-4" style={{ color: "var(--indigo)" }} />
                   </button>
                   <button
                     onClick={() => handlePreview(doc)}
@@ -500,7 +500,7 @@ export function TripDocumentsTab({ tripId, trip }: TripDocumentsTabProps) {
                     style={{ background: "rgba(61,47,107,0.08)" }}
                     title={canPreview ? "Ver documento" : "Descargar"}
                   >
-                    <Icon className="w-4.5 h-4.5" style={{ color: "var(--indigo)" }} />
+                    <Icon className="w-4 h-4" style={{ color: "var(--indigo)" }} />
                   </button>
                   <button
                     onClick={() => handlePreview(doc)}

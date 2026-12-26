@@ -180,7 +180,7 @@ export function AgencyTripDocuments({ tripId, readOnly = false }: AgencyTripDocu
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center gap-1 p-1 rounded-[10px] w-fit" style={{ background: "var(--arena)" }}>
+      <div className="flex items-center gap-1 p-1 rounded-[12px] w-fit" style={{ background: "var(--arena)" }}>
         {([
           { key: "documents", label: "Documentos", icon: FileText },
           { key: "links", label: "Enlaces", icon: Link2 },
@@ -188,12 +188,12 @@ export function AgencyTripDocuments({ tripId, readOnly = false }: AgencyTripDocu
           <button
             key={t.key}
             onClick={() => setSubTab(t.key)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] text-[12px] font-medium transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 min-h-10 rounded-full text-[14px] font-medium transition-colors"
             style={subTab === t.key
               ? { background: "var(--card)", color: "var(--noche)" }
               : { color: "var(--noche)", opacity: 0.6 }}
           >
-            <t.icon className="w-3.5 h-3.5" />
+            <t.icon className="w-4 h-4" />
             {t.label}
           </button>
         ))}
@@ -201,19 +201,19 @@ export function AgencyTripDocuments({ tripId, readOnly = false }: AgencyTripDocu
 
       {subTab === "links" && <AgencyTripLinks tripId={tripId} readOnly={readOnly} />}
 
-      {subTab === "documents" && <div className="bg-card border border-border rounded-[14px] shadow-sm overflow-hidden">
+      {subTab === "documents" && <div className="bg-card rounded-[18px] overflow-hidden">
       <div className="flex items-center justify-between px-5 py-3.5 border-b border-border">
-        <span className="text-[13px] font-medium" style={{ color: "var(--noche)" }}>
+        <span className="text-[15px] font-medium">
           Documentos ({documents?.length ?? 0})
         </span>
         {!readOnly && (
           <button
             onClick={() => fileInputRef.current?.click()}
             disabled={isUploading}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] text-[12px] font-medium disabled:opacity-50 disabled:cursor-not-allowed"
-            style={{ background: "var(--terra)", color: "var(--arena)" }}
+            className="inline-flex items-center gap-1.5 px-4 min-h-10 rounded-full text-[14px] font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+            style={{ background: "var(--terra)", color: "#fff" }}
           >
-            <Upload className="w-3.5 h-3.5" />
+            <Upload className="w-4 h-4" />
             {isUploading ? "Subiendo…" : "Subir documento"}
           </button>
         )}
@@ -228,8 +228,8 @@ export function AgencyTripDocuments({ tripId, readOnly = false }: AgencyTripDocu
 
       {isLoading ? (
         <div className="px-5 py-4 space-y-2">
-          <div className="h-14 bg-muted rounded-[10px] animate-pulse" />
-          <div className="h-14 bg-muted rounded-[10px] animate-pulse" />
+          <div className="h-14 bg-muted rounded-[12px] animate-pulse" />
+          <div className="h-14 bg-muted rounded-[12px] animate-pulse" />
         </div>
       ) : !documents || documents.length === 0 ? (
         <div className="px-5 py-8 text-center">
@@ -251,8 +251,8 @@ export function AgencyTripDocuments({ tripId, readOnly = false }: AgencyTripDocu
                 className="flex items-center gap-3 px-5 py-3 hover:bg-[var(--duna)]/20"
               >
                 <div
-                  className="w-9 h-9 rounded-[10px] flex items-center justify-center shrink-0"
-                  style={{ background: "rgba(61,47,107,0.08)" }}
+                  className="w-9 h-9 rounded-[12px] flex items-center justify-center shrink-0"
+                  style={{ background: "var(--indigo-light)" }}
                 >
                   <Icon className="w-4 h-4" style={{ color: "var(--indigo)" }} />
                 </div>
@@ -267,18 +267,18 @@ export function AgencyTripDocuments({ tripId, readOnly = false }: AgencyTripDocu
                         if (e.key === "Enter") confirmRename(doc);
                         if (e.key === "Escape") cancelRename();
                       }}
-                      className="w-full text-[13px] font-medium border border-[var(--indigo)] rounded-[6px] px-2 py-0.5 outline-none bg-white"
-                      style={{ color: "var(--noche)" }}
+                      className="w-full text-[15px] font-medium border border-[var(--indigo)] rounded-[12px] px-2 py-0.5 outline-none bg-white"
+                     
                     />
                   ) : (
                     <p
-                      className="text-[13px] font-medium truncate"
-                      style={{ color: "var(--noche)" }}
+                      className="text-[15px] font-medium truncate"
+                     
                     >
                       {doc.filename}
                     </p>
                   )}
-                  <p className="text-[11px] text-muted-foreground">{fmtDate(doc.createdAt)}</p>
+                  <p className="text-[14px] text-muted-foreground">{fmtDate(doc.createdAt)}</p>
                 </div>
 
                 <div className="flex items-center gap-1 shrink-0">
@@ -287,7 +287,7 @@ export function AgencyTripDocuments({ tripId, readOnly = false }: AgencyTripDocu
                       <button
                         onClick={() => confirmRename(doc)}
                         disabled={renameDoc.isPending}
-                        className="p-1.5 rounded-[8px] hover:bg-accent transition-colors disabled:opacity-50"
+                        className="w-10 h-10 inline-flex items-center justify-center rounded-full hover:bg-secondary transition-colors disabled:opacity-50"
                         style={{ color: "var(--terra)" }}
                         title="Guardar nombre"
                       >
@@ -295,7 +295,7 @@ export function AgencyTripDocuments({ tripId, readOnly = false }: AgencyTripDocu
                       </button>
                       <button
                         onClick={cancelRename}
-                        className="p-1.5 rounded-[8px] text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+                        className="w-10 h-10 inline-flex items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
                         title="Cancelar"
                       >
                         <X className="w-4 h-4" />
@@ -306,7 +306,7 @@ export function AgencyTripDocuments({ tripId, readOnly = false }: AgencyTripDocu
                       <button
                         onClick={() => handleDownload(doc)}
                         disabled={downloadingId === doc.id}
-                        className="p-1.5 rounded-[8px] text-muted-foreground hover:text-foreground hover:bg-accent transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="w-10 h-10 inline-flex items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         title="Descargar"
                       >
                         <Download
@@ -317,7 +317,7 @@ export function AgencyTripDocuments({ tripId, readOnly = false }: AgencyTripDocu
                         <>
                           <button
                             onClick={() => startRename(doc)}
-                            className="p-1.5 rounded-[8px] text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+                            className="w-10 h-10 inline-flex items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
                             title="Renombrar"
                           >
                             <Pencil className="w-4 h-4" />
@@ -325,7 +325,7 @@ export function AgencyTripDocuments({ tripId, readOnly = false }: AgencyTripDocu
                           <button
                             onClick={() => handleDelete(doc)}
                             disabled={deletingId === doc.id}
-                            className="p-1.5 rounded-[8px] text-muted-foreground hover:text-destructive hover:bg-accent transition-colors disabled:opacity-50"
+                            className="w-10 h-10 inline-flex items-center justify-center rounded-full text-muted-foreground hover:text-destructive hover:bg-secondary transition-colors disabled:opacity-50"
                             title="Eliminar"
                           >
                             <Trash2 className="w-4 h-4" />

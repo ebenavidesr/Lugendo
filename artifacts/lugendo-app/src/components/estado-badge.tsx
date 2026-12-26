@@ -35,7 +35,7 @@ export function EstadoBadge({ label, tone, onDark = false, className }: EstadoBa
   const s = TONE_STYLES[tone];
   return (
     <span
-      className={cn("inline-flex items-center px-2.5 py-1 rounded-full text-[12px] leading-none font-medium", className)}
+      className={cn("inline-flex items-center px-2.5 py-1 rounded-full text-[14px] leading-[18px] whitespace-nowrap font-medium", className)}
       style={{ background: onDark ? s.bgOnDark : s.bg, color: onDark ? s.colorOnDark : s.color }}
     >
       {label}

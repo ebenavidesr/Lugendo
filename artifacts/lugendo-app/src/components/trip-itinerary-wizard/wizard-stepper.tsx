@@ -1,4 +1,5 @@
 import { Check } from "lucide-react";
+import { LugendoCompass } from "@/components/logo";
 
 // Shared between trip-wizard.tsx and traveler-trip-wizard.tsx — see task #142.
 
@@ -18,37 +19,30 @@ export function WizardStepper({
   const visibleCount = collapsed ? collapseFrom! : labels.length;
 
   return (
-    <div className="flex items-start gap-0 mb-8">
+    <ol aria-label="Pasos" className="flex items-start mb-7">
       {labels.slice(0, visibleCount).map((label, i) => {
         const num = i + 1;
         const done = num < current;
         const active = num === current;
         const displayLabel = collapsed && num === collapseFrom ? (collapseLabel ?? label) : label;
         return (
-          <div key={i} className="flex items-start flex-1">
-            <div className="flex flex-col items-center min-w-0">
-              <div
-                className="w-7 h-7 rounded-full flex items-center justify-center text-[12px] font-medium flex-shrink-0"
-                style={{
-                  background: done || active ? "var(--indigo)" : "var(--duna)",
-                  color: done || active ? "white" : "var(--text-sec)",
-                }}
-              >
-                {done ? <Check className="w-3.5 h-3.5" /> : num}
-              </div>
-              <div
-                className="text-[13px] mt-1 text-center whitespace-nowrap"
-                style={{ color: active ? "var(--noche)" : "var(--text-ter)", fontWeight: active ? 500 : 400 }}
-              >
-                {displayLabel}
-              </div>
-            </div>
+          <li key={i} aria-current={active ? "step" : undefined} className="relative flex-1 min-w-0 flex flex-col items-center gap-1.5 px-1 text-center">
             {num < visibleCount && (
-              <div className="flex-1 h-[2px] mt-3.5 mx-1" style={{ background: done ? "var(--indigo)" : "var(--duna)" }} />
+              <span aria-hidden="true" className="absolute top-[15px] left-[calc(50%+22px)] right-[calc(-50%+22px)] border-t-[3px]"
+                style={{ borderColor: done ? "var(--indigo)" : "var(--terra)", borderTopStyle: done ? "solid" : "dotted" }} />
             )}
-          </div>
+            {active ? <LugendoCompass size={32} variant="light" /> : (
+              <span className="w-8 h-8 rounded-full flex items-center justify-center text-[15px] font-medium"
+                style={done ? { background: "var(--indigo)", color: "#fff" } : { border: "2px dotted var(--terra)" }}>
+                {done ? <Check className="w-4 h-4" aria-hidden="true" /> : num}
+              </span>
+            )}
+            <span className={`text-[14px] leading-[18px] ${active ? "font-medium" : "text-muted-foreground hidden sm:block"}`}>
+              {displayLabel}{done && <span className="sr-only"> (hecho)</span>}
+            </span>
+          </li>
         );
       })}
-    </div>
+    </ol>
   );
 }

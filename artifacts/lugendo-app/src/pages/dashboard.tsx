@@ -1,203 +1,263 @@
-import { useGetDashboardSummary, useGetDashboardItineraries } from "@workspace/api-client-react";
+import { useState } from "react";
 import { Link } from "wouter";
-import { MapPin, Users, Plane, CalendarDays, ArrowRight, TrendingUp, Map, Trophy, CheckCircle2 } from "lucide-react";
-import type { Trip, Invitation, TripStatus } from "@workspace/api-client-react";
-import { StatCard } from "@/components/stat-card";
+import { CalendarClock, Plus, UserPlus, Users, type LucideIcon } from "lucide-react";
+import {
+  getListAgencyInquiriesQueryKey, getListUsersQueryKey,
+  useGetDashboardItineraries, useListAgencyInquiries, useListTrips, useListUsers,
+} from "@workspace/api-client-react";
+import type { Trip } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
+import { Button } from "@/components/ui/button";
+import { LugendoCompass } from "@/components/logo";
+import {
+  BoAvatar, BoCard, BoColumns, BoFigures, BoHeader, BoLink, BoLoading, BoPage, BoSegmented, Occupancy, fmtEur,
+} from "@/components/back-office";
+import { currentDayNumber, daysBetween, daysUntil, formatTripRange, isTripUnderway, parseTripDay, todayAtMidnight, tripLength } from "@/lib/trip-dates";
 
-const statusBadge: Record<TripStatus, { bg: string; color: string; label: string }> = {
-  draft:     { bg: "var(--duna)", color: "var(--text-sec)", label: "Borrador" },
-  scheduled: { bg: "var(--indigo-light)", color: "var(--indigo)", label: "Programado" },
-  active:    { bg: "var(--green-light)", color: "var(--green)", label: "Activo" },
-  finished:  { bg: "var(--lg-border)", color: "var(--text-ter)", label: "Finalizado" },
-  cancelled: { bg: "var(--red-light)", color: "var(--red)", label: "Cancelado" },
-};
+const MONTHS_SHOWN = 6;
+/** Con cuánta antelación avisamos de un viaje con plazas libres. */
+const OCCUPANCY_ALERT_DAYS = 120;
 
-function StatusBadge({ status }: { status: TripStatus }) {
-  const s = statusBadge[status] ?? statusBadge.draft;
+function endOf(trip: Trip) {
+  return parseTripDay(trip.endDate ?? trip.startDate);
+}
+
+function dayMonth(value: string) {
+  return parseTripDay(value).toLocaleDateString("es-ES", { day: "numeric", month: "long" });
+}
+
+interface TodayAlert { key: string; icon: LucideIcon; title: string; detail: string; href: string; action: string }
+
+/** Avisos calculados con los datos de los viajes: solo cosas que se pueden comprobar en su ficha. */
+function tripAlerts(trips: Trip[]): TodayAlert[] {
+  const today = todayAtMidnight();
+  const late = trips
+    .filter(t => (t.status === "draft" || t.status === "scheduled") && isTripUnderway(t))
+    .map(t => ({
+      key: `late-${t.id}`, icon: CalendarClock, href: `/trips/${t.id}`, action: "Revisar estado",
+      title: `${t.name} ya ha empezado`,
+      detail: `Salió el ${dayMonth(t.startDate)} y sigue como ${t.status === "draft" ? "borrador" : "programado"}`,
+    }));
+  const ended = trips
+    .filter(t => t.status === "active" && endOf(t) < today)
+    .map(t => ({
+      key: `ended-${t.id}`, icon: CalendarClock, href: `/trips/${t.id}`, action: "Revisar estado",
+      title: `${t.name} ya ha terminado`,
+      detail: `Acabó el ${dayMonth(t.endDate ?? t.startDate)} y sigue en curso`,
+    }));
+  const seats = trips
+    .filter(t => {
+      const wait = daysUntil(t.startDate);
+      return t.status === "scheduled" && wait > 0 && wait <= OCCUPANCY_ALERT_DAYS && !!t.maxCapacity && (t.acceptedCount ?? 0) / t.maxCapacity < 0.7;
+    })
+    .sort((a, b) => a.startDate.localeCompare(b.startDate))
+    .map(t => {
+      const wait = daysUntil(t.startDate);
+      return {
+        key: `seats-${t.id}`, icon: Users, href: `/trips/${t.id}`, action: "Ver el viaje",
+        title: `${t.name}: ${t.acceptedCount ?? 0} de ${t.maxCapacity} plazas`,
+        detail: `Sale el ${dayMonth(t.startDate)}, ${wait === 1 ? "mañana" : `en ${wait} días`}`,
+      };
+    });
+  return [...late, ...ended, ...seats];
+}
+
+function Timeline({ trips }: { trips: Trip[] }) {
+  const today = todayAtMidnight();
+  const from = new Date(today.getFullYear(), today.getMonth(), 1);
+  const to = new Date(today.getFullYear(), today.getMonth() + MONTHS_SHOWN, 1);
+  const total = daysBetween(from, to);
+  const pos = (d: Date) => Math.min(100, Math.max(0, (daysBetween(from, d) / total) * 100));
+  const now = pos(today);
+
+  const visible = trips
+    .filter(t => t.status !== "cancelled" && t.status !== "finished" && endOf(t) >= today && parseTripDay(t.startDate) < to)
+    .sort((a, b) => a.startDate.localeCompare(b.startDate))
+    .slice(0, 8);
+
+  if (!visible.length) {
+    return <p className="pt-3 text-muted-foreground">No hay viajes en los próximos {MONTHS_SHOWN} meses.</p>;
+  }
+
+  const grid = "sm:grid sm:grid-cols-[minmax(130px,170px)_minmax(0,1fr)_112px] sm:gap-3.5";
   return (
-    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium"
-      style={{ background: s.bg, color: s.color }}>
-      {s.label}
-    </span>
+    <div className="mt-2">
+      <div aria-hidden="true" className={`hidden ${grid} text-[14px] text-muted-foreground`}>
+        <span />
+        <span className="relative h-[34px]">
+          {Array.from({ length: MONTHS_SHOWN }, (_, i) => new Date(from.getFullYear(), from.getMonth() + i, 1)).map((m, i) => {
+            const x = pos(m);
+            return Math.abs(x - now) < 7 && i > 0 ? null : (
+              <span key={i} className="absolute top-2 first-letter:uppercase" style={{ left: `${x}%`, visibility: Math.abs(x - now) < 7 ? "hidden" : undefined }}>
+                {m.toLocaleDateString("es-ES", { month: "short" })}
+              </span>
+            );
+          })}
+          <span className="absolute top-0.5 -ml-[15px]" style={{ left: `${now}%` }}><LugendoCompass size={30} variant="light" /></span>
+        </span>
+        <span className="pt-2">Ocupación</span>
+      </div>
+      {visible.map(t => {
+        const start = parseTripDay(t.startDate);
+        const x = pos(start);
+        const end = endOf(t);
+        end.setDate(end.getDate() + 1);
+        const width = Math.max(pos(end) - x, 1.5);
+        const underway = isTripUnderway(t);
+        return (
+          <Link key={t.id} href={`/trips/${t.id}`} className={`group flex items-center justify-between gap-4 py-2.5 sm:py-0 sm:min-h-[56px] border-t border-border ${grid} sm:items-center`}>
+            <span className="min-w-0">
+              <span className="block font-medium underline-offset-4 group-hover:underline">{t.name}</span>
+              <span className="block text-[14px] leading-[19px] text-muted-foreground">
+                {underway ? `Día ${currentDayNumber(t.startDate)} de ${tripLength(t)}` : formatTripRange(t.startDate, t.endDate)}
+              </span>
+            </span>
+            <span aria-hidden="true" className="relative hidden sm:block h-[56px]">
+              <span className="absolute inset-y-0 border-l-2" style={{ left: `${now}%`, borderColor: "var(--indigo)" }} />
+              <span className="absolute top-[21px] h-3.5 rounded-full overflow-hidden border-2" style={{ left: `${x}%`, width: `${width}%`, background: "#E3B184", borderColor: "var(--terra)" }} />
+              {underway && now > x && (
+                <span className="absolute top-[21px] h-3.5 rounded-l-full" style={{ left: `${x}%`, width: `${now - x}%`, background: "var(--indigo)" }} />
+              )}
+            </span>
+            <span className="shrink-0 w-[112px]"><Occupancy accepted={t.acceptedCount ?? 0} capacity={t.maxCapacity} /></span>
+          </Link>
+        );
+      })}
+    </div>
   );
 }
 
-function fmt(date: string) {
-  return new Date(date).toLocaleDateString("es-ES", { day: "2-digit", month: "short", year: "numeric" });
-}
-
-function fmtEur(n: number) {
-  return new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(n);
+function inquiryWhen(iso: string) {
+  const d = new Date(iso);
+  return d.toDateString() === new Date().toDateString()
+    ? d.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })
+    : d.toLocaleDateString("es-ES", { day: "numeric", month: "short" });
 }
 
 export default function Dashboard() {
-  const { data, isLoading } = useGetDashboardSummary();
-  const { data: itinStats } = useGetDashboardItineraries();
   const { user } = useAuth();
-  const revenueSub = user?.role === "admin" ? "Estimación a 10€/viajero" : "Estimación: viajeros × precio desde";
+  const isAdmin = user?.role === "admin";
+  // Las solicitudes de acceso solo las resuelve el admin (ver Equipo).
+  const canManage = isAdmin || user?.role === "manager" || user?.role === "advisor";
+  const { data: trips, isLoading, isError } = useListTrips();
+  const { data: itinStats } = useGetDashboardItineraries();
+  const { data: inquiries } = useListAgencyInquiries({ query: { queryKey: getListAgencyInquiriesQueryKey(), enabled: canManage } });
+  const { data: users } = useListUsers({ query: { queryKey: getListUsersQueryKey(), enabled: isAdmin } });
+  const [ranking, setRanking] = useState<"revenue" | "travelers">("revenue");
 
-  if (isLoading) {
-    return (
-      <div className="p-8 space-y-6">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {[...Array(4)].map((_, i) => (
-            <div key={i} className="bg-card border border-border rounded-[14px] p-5 h-28 animate-pulse" />
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  const s = data?.tripsByStatus;
+  const list = trips ?? [];
+  const waiting = (users ?? []).filter(u => u.status === "pending").length;
+  const alerts: TodayAlert[] = [
+    ...(waiting ? [{
+      key: "team", icon: UserPlus, href: "/team", action: "Ver solicitudes",
+      title: waiting === 1 ? "1 persona espera aprobación" : `${waiting} personas esperan aprobación`,
+      detail: "No pueden entrar hasta que alguien las apruebe",
+    }] : []),
+    ...tripAlerts(list),
+  ];
+  const shownAlerts = alerts.slice(0, 5);
+  const unread = (inquiries ?? []).filter(i => i.status === "pending");
+  const top = (ranking === "revenue" ? itinStats?.topByRevenue : itinStats?.topByTravelers)
+    ?.filter(it => (ranking === "revenue" ? it.revenue : it.travelerCount) > 0) ?? [];
+  const seatsTaken = list.filter(t => t.status !== "cancelled").reduce((n, t) => n + (t.acceptedCount ?? 0), 0);
+  const today = new Date().toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
 
   return (
-    <div className="p-6 space-y-6 max-w-6xl">
-      <div>
-        <h1 className="text-xl font-medium" style={{ color: "var(--noche)" }}>Centro de Control</h1>
-        <p className="text-sm text-muted-foreground mt-0.5">Resumen de operaciones de la agencia</p>
-      </div>
+    <BoPage>
+      <BoHeader
+        title="Centro de control"
+        sub={<span className="inline-block first-letter:uppercase">{today}</span>}
+        actions={<Button asChild className="hidden lg:inline-flex"><Link href="/trips/new"><Plus /> Nuevo viaje</Link></Button>}
+      />
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard label="Viajes activos" value={s?.active ?? 0} icon={Plane} accent="var(--green-light)" />
-        <StatCard label="Programados" value={s?.scheduled ?? 0} icon={CalendarDays} accent="var(--indigo-light)" />
-        <StatCard label="Total viajeros" value={data?.totalTravelers ?? 0} icon={Users} accent="var(--terra-light)" />
-        <StatCard label="Próximos viajes" value={data?.upcomingTrips?.length ?? 0} icon={TrendingUp} accent="var(--duna)" />
-      </div>
+      {isLoading ? <BoLoading label="Cargando el centro de control" /> : isError ? (
+        <BoCard title="No hemos podido cargar los viajes">
+          <p className="mt-1 text-muted-foreground">Revisa la conexión y vuelve a cargar la página.</p>
+        </BoCard>
+      ) : (
+        <BoColumns
+          aside={<>
+            {canManage && (
+              <BoCard title="Consultas nuevas" action={<BoLink href="/inquiries">Ver todas</BoLink>}>
+                {!unread.length ? <p className="pt-2 text-muted-foreground">No hay consultas sin leer.</p> : (
+                  <ul className="mt-1">
+                    {unread.slice(0, 4).map(i => (
+                      <li key={i.id} className="border-t border-border first:border-t-0">
+                        <Link href="/inquiries" className="group flex items-center gap-3 py-2.5">
+                          <BoAvatar name={i.travelerName ?? "?"} />
+                          <span className="flex-1 min-w-0">
+                            <span className="block font-medium truncate underline-offset-4 group-hover:underline">{i.travelerName}</span>
+                            <span className="block text-[14px] leading-[19px] text-muted-foreground truncate">{i.itineraryName ?? "Consulta general"}</span>
+                          </span>
+                          <span className="text-[14px] text-muted-foreground">{inquiryWhen(i.createdAt)}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </BoCard>
+            )}
+            <BoCard title="En cifras">
+              <BoFigures items={[
+                ["Viajes en curso", list.filter(t => t.status === "active").length],
+                ["Viajes programados", list.filter(t => t.status === "scheduled").length],
+                ["Plazas confirmadas", seatsTaken],
+                ["Itinerarios activos", itinStats?.activeItineraries ?? "—"],
+                ["Ingresos estimados", itinStats ? fmtEur(itinStats.totalRevenue) : "—"],
+              ]} />
+              <p className="text-[14px] leading-[19px] text-muted-foreground">
+                {isAdmin ? "Ingresos calculados a 10 € por viajero." : "Ingresos calculados como viajeros por precio desde de cada itinerario."}
+              </p>
+            </BoCard>
+          </>}
+        >
+          <BoCard title="Para hoy">
+            {!shownAlerts.length ? (
+              <p className="pt-2 text-muted-foreground">Nada pendiente. Aquí verás los viajes con plazas libres y los que necesitan un cambio de estado.</p>
+            ) : (
+              <ul>
+                {shownAlerts.map(({ key, icon: Icon, title, detail, href, action }) => (
+                  <li key={key} className="flex flex-wrap items-center gap-3 py-3 border-t border-border first:border-t-0">
+                    <span className="w-[38px] h-[38px] shrink-0 rounded-full flex items-center justify-center" style={{ background: "var(--amber-light)", color: "var(--amber)" }}>
+                      <Icon className="w-5 h-5" strokeWidth={1.7} />
+                    </span>
+                    <div className="flex-1 basis-[200px] min-w-0">
+                      <p className="font-medium">{title}</p>
+                      <p className="text-[14px] leading-[19px] text-muted-foreground">{detail}</p>
+                    </div>
+                    <Button asChild variant="secondary"><Link href={href}>{action}</Link></Button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {alerts.length > shownAlerts.length && <p className="pt-1 text-[14px] text-muted-foreground">Y {alerts.length - shownAlerts.length} más en Viajes.</p>}
+          </BoCard>
 
-      <div className="grid lg:grid-cols-3 gap-5">
-        <div className="lg:col-span-2 bg-card border border-border rounded-[14px] shadow-sm overflow-hidden">
-          <div className="flex items-center justify-between px-5 py-3.5 border-b border-border">
-            <span className="text-[13px] font-medium" style={{ color: "var(--noche)" }}>Próximos viajes</span>
-            <Link href="/trips" className="text-[12px] font-medium flex items-center gap-1" style={{ color: "var(--terra)" }}>
-              Ver todos <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-          {!data?.upcomingTrips?.length ? (
-            <div className="px-5 py-10 text-center text-sm text-muted-foreground">No hay viajes próximos</div>
-          ) : (
-            <table className="w-full text-[13px]">
-              <thead>
-                <tr>
-                  {["Nombre", "Inicio", "Estado", "Viajeros"].map(h => (
-                    <th key={h} className="text-left px-5 py-2.5 text-[11px] font-medium uppercase tracking-wider border-b border-border"
-                      style={{ color: "var(--text-ter)", background: "var(--arena)" }}>{h}</th>
+          <BoCard title="Próximos meses" action={<BoLink href="/trips">Todos los viajes</BoLink>}>
+            <Timeline trips={list} />
+          </BoCard>
+
+          {!!itinStats?.tripCount && (
+            <BoCard
+              title="Itinerarios que mejor funcionan"
+              action={<BoSegmented label="Ordenar itinerarios" value={ranking} onChange={setRanking}
+                options={[{ value: "revenue", label: "Ingresos" }, { value: "travelers", label: "Viajeros" }]} />}
+            >
+              {!top.length ? <p className="pt-2 text-muted-foreground">Todavía no hay datos.</p> : (
+                <ol className="mt-2">
+                  {top.map((it, i) => (
+                    <li key={it.id} className="flex items-center gap-3 py-2.5 border-t border-border">
+                      <span className="w-5 text-muted-foreground tabular-nums">{i + 1}</span>
+                      <Link href={`/itineraries/${it.id}`} className="flex-1 min-w-0 font-medium underline-offset-4 hover:underline">{it.name}</Link>
+                      <span className="tabular-nums">{ranking === "revenue" ? fmtEur(it.revenue) : it.travelerCount}</span>
+                    </li>
                   ))}
-                </tr>
-              </thead>
-              <tbody>
-                {data.upcomingTrips.map((trip: Trip) => (
-                  <tr key={trip.id} className="border-b border-border/60 hover:bg-[var(--duna)]/20 transition-colors">
-                    <td className="px-5 py-3">
-                      <Link href={`/trips/${trip.id}`} className="font-medium hover:underline" style={{ color: "var(--noche)" }}>
-                        {trip.name}
-                      </Link>
-                      {trip.itineraryName && <div className="text-[11px] text-muted-foreground mt-0.5">{trip.itineraryName}</div>}
-                    </td>
-                    <td className="px-5 py-3 text-muted-foreground">{fmt(trip.startDate)}</td>
-                    <td className="px-5 py-3"><StatusBadge status={trip.status} /></td>
-                    <td className="px-5 py-3 text-muted-foreground">
-                      {trip.acceptedCount ?? 0}{trip.maxCapacity ? `/${trip.maxCapacity}` : ""}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                </ol>
+              )}
+            </BoCard>
           )}
-        </div>
-
-        <div className="bg-card border border-border rounded-[14px] shadow-sm overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-border">
-            <span className="text-[13px] font-medium" style={{ color: "var(--noche)" }}>Últimas invitaciones</span>
-          </div>
-          {!data?.recentInvitations?.length ? (
-            <div className="px-5 py-10 text-center text-sm text-muted-foreground">Sin invitaciones recientes</div>
-          ) : (
-            <ul className="divide-y divide-border/60">
-              {data.recentInvitations.slice(0, 8).map((inv: Invitation) => (
-                <li key={inv.id} className="px-5 py-3 flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="text-[13px] font-medium truncate" style={{ color: "var(--noche)" }}>
-                      {inv.travelerName ?? inv.email}
-                    </p>
-                    <p className="text-[11px] text-muted-foreground truncate">{inv.email}</p>
-                  </div>
-                  <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium shrink-0 ${
-                    inv.status === "accepted"
-                      ? "text-[var(--green)]"
-                      : inv.status === "rejected"
-                      ? "text-[var(--red)]"
-                      : "text-[var(--indigo)]"
-                  }`} style={{
-                    background: inv.status === "accepted" ? "var(--green-light)" : inv.status === "rejected" ? "var(--red-light)" : "var(--indigo-light)"
-                  }}>
-                    {inv.status === "accepted" ? "Aceptada" : inv.status === "rejected" ? "Rechazada" : "Pendiente"}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </div>
-
-      <div className="space-y-4">
-        <div>
-          <h2 className="text-[15px] font-medium" style={{ color: "var(--noche)" }}>Itinerarios</h2>
-          <p className="text-xs text-muted-foreground mt-0.5">Rendimiento agregado de los itinerarios de la agencia</p>
-        </div>
-
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatCard label="Itinerarios activos" value={itinStats?.activeItineraries ?? 0} icon={CheckCircle2} accent="var(--duna)" />
-          <StatCard label="Viajes creados" value={itinStats?.tripCount ?? 0} icon={Map} accent="var(--indigo-light)" />
-          <StatCard label="Total viajeros" value={itinStats?.totalTravelers ?? 0} icon={Users} accent="var(--terra-light)" />
-          <StatCard label="Ingresos totales" value={fmtEur(itinStats?.totalRevenue ?? 0)}
-            sub={revenueSub} icon={Trophy} accent="var(--green-light)" />
-        </div>
-
-        {!itinStats?.tripCount ? (
-          <div className="bg-card border border-border rounded-[14px] shadow-sm px-5 py-10 text-center text-sm text-muted-foreground">
-            Todavía no hay viajes creados a partir de itinerarios
-          </div>
-        ) : (
-          <div className="grid lg:grid-cols-2 gap-5">
-            <div className="bg-card border border-border rounded-[14px] shadow-sm overflow-hidden">
-              <div className="px-5 py-3.5 border-b border-border">
-                <span className="text-[13px] font-medium" style={{ color: "var(--noche)" }}>Top itinerarios por ingresos</span>
-              </div>
-              <ul className="divide-y divide-border/60">
-                {itinStats.topByRevenue.map((it, i) => (
-                  <li key={it.id} className="px-5 py-3 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <span className="text-[11px] text-muted-foreground w-4 shrink-0">{i + 1}</span>
-                      <Link href={`/itineraries/${it.id}`} className="text-[13px] font-medium truncate hover:underline"
-                        style={{ color: "var(--noche)" }}>{it.name}</Link>
-                    </div>
-                    <span className="text-[13px] font-medium shrink-0" style={{ color: "var(--terra)" }}>{fmtEur(it.revenue)}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="bg-card border border-border rounded-[14px] shadow-sm overflow-hidden">
-              <div className="px-5 py-3.5 border-b border-border">
-                <span className="text-[13px] font-medium" style={{ color: "var(--noche)" }}>Top itinerarios por viajeros</span>
-              </div>
-              <ul className="divide-y divide-border/60">
-                {itinStats.topByTravelers.map((it, i) => (
-                  <li key={it.id} className="px-5 py-3 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <span className="text-[11px] text-muted-foreground w-4 shrink-0">{i + 1}</span>
-                      <Link href={`/itineraries/${it.id}`} className="text-[13px] font-medium truncate hover:underline"
-                        style={{ color: "var(--noche)" }}>{it.name}</Link>
-                    </div>
-                    <span className="text-[13px] font-medium shrink-0" style={{ color: "var(--indigo)" }}>{it.travelerCount}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
+        </BoColumns>
+      )}
+    </BoPage>
   );
 }

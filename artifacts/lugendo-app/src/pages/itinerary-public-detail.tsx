@@ -30,7 +30,7 @@ function DayCard({ day, expanded, onToggle }: { day: PublicItineraryDay; expande
             <span className="block text-[17px] leading-[22px]">{dayTitle(day)}</span>
             {transportOpt && (
               <span className="block text-[15px] leading-5 font-sans font-normal tracking-normal" style={{ color: "var(--text-sec)" }}>
-                <span aria-hidden="true">{transportOpt.icon}</span> {transportOpt.label}
+                <transportOpt.icon aria-hidden="true" className="inline w-4 h-4 align-[-3px]" /> {transportOpt.label}
               </span>
             )}
           </span>

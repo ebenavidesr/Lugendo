@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Plus, Star, Pencil, Search, Globe, Trash2, Loader2 } from "lucide-react";
+import { Bed, Plus, Power, Star, Pencil, Search, Globe, Trash2, Loader2 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -11,6 +11,7 @@ import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
@@ -18,15 +19,7 @@ import { useAutoDescription } from "@/hooks/use-auto-description";
 import { DeleteConfirmDialog } from "@/components/delete-confirm-dialog";
 import { CountrySelect } from "@/components/country-select";
 import { EstadoBadge } from "@/components/estado-badge";
-
-function Stars({ n }: { n: number | null | undefined }) {
-  if (!n) return <span className="text-muted-foreground text-[12px]">—</span>;
-  return (
-    <span className="flex items-center gap-0.5">
-      {[...Array(n)].map((_, i) => <Star key={i} className="w-3 h-3 fill-current" style={{ color: "var(--terra)" }} />)}
-    </span>
-  );
-}
+import { BoEmpty, BoError, BoHeader, BoLoading, BoPage, BoRowMenu, BoRowTitle, BoSearch, BoTable } from "@/components/back-office";
 
 const schema = z.object({
   name: z.string().min(2, "Nombre requerido"),
@@ -129,9 +122,9 @@ function HotelForm({
 
             {/* ── Web search (creation only) ─────────────────────────────── */}
             {isNew && (
-              <div className="rounded-[10px] border border-border p-3 space-y-2" style={{ background: "#F8F6FC" }}>
-                <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide" style={{ color: "var(--indigo)" }}>
-                  <Globe className="w-3.5 h-3.5" /> Buscar en internet
+              <div className="rounded-[16px] p-3.5 space-y-2.5" style={{ background: "var(--indigo-light)" }}>
+                <div className="flex items-center gap-1.5 text-[15px] font-medium" style={{ color: "var(--indigo)" }}>
+                  <Globe className="w-4 h-4" /> Buscar en internet
                 </div>
                 <div className="flex gap-2">
                   <Input
@@ -139,25 +132,25 @@ function HotelForm({
                     value={lookupQ}
                     onChange={e => setLookupQ(e.target.value)}
                     onKeyDown={e => e.key === "Enter" && (e.preventDefault(), handleLookup())}
-                    className="h-8 text-[13px]"
+                    className="bg-card"
+                    aria-label="Buscar en internet"
                   />
                   <Button
                     type="button"
-                    size="sm"
-                    className="h-8 gap-1.5 shrink-0"
+                    className="shrink-0"
                     style={{ background: "var(--indigo)", color: "white" }}
                     disabled={lookupLoading || !lookupQ.trim()}
                     onClick={handleLookup}
                   >
-                    <Search className="w-3.5 h-3.5" />
+                    <Search />
                     {lookupLoading ? "Buscando…" : "Buscar"}
                   </Button>
                 </div>
 
                 {lookupResults.length > 0 && (
-                  <div className="space-y-0.5 border border-border rounded-[8px] overflow-hidden" style={{ background: "white" }}>
-                    <p className="text-[10px] text-muted-foreground px-2 pt-1.5 pb-0.5">
-                      Haz clic en un resultado para rellenar el formulario
+                  <div className="space-y-0.5 rounded-[18px] overflow-hidden bg-card">
+                    <p className="text-[15px] text-muted-foreground px-3 pt-2 pb-1">
+                      Elige un resultado para rellenar el formulario
                     </p>
                     {lookupResults.map((r, i) => (
                       <button
@@ -167,17 +160,17 @@ function HotelForm({
                         className="w-full text-left px-3 py-2 hover:bg-[var(--arena)] transition-colors flex items-start justify-between gap-3 border-t border-border/40 first:border-t-0"
                       >
                         <div>
-                          <p className="text-[13px] font-medium" style={{ color: "var(--noche)" }}>{r.name}</p>
-                          {r.address && <p className="text-[11px] text-muted-foreground truncate max-w-[280px]">{r.address}</p>}
+                          <p className="text-[15px] font-medium">{r.name}</p>
+                          {r.address && <p className="text-[14px] text-muted-foreground truncate max-w-[280px]">{r.address}</p>}
                         </div>
-                        <span className="text-[11px] text-muted-foreground shrink-0 mt-0.5">{r.city}{r.country ? `, ${r.country}` : ""}</span>
+                        <span className="text-[14px] text-muted-foreground shrink-0 mt-0.5">{r.city}{r.country ? `, ${r.country}` : ""}</span>
                       </button>
                     ))}
                   </div>
                 )}
 
                 {lookupDone && lookupResults.length === 0 && (
-                  <p className="text-[12px] text-muted-foreground text-center py-1">
+                  <p className="text-[14px] text-muted-foreground text-center py-1">
                     Sin resultados — rellena el formulario manualmente
                   </p>
                 )}
@@ -188,7 +181,7 @@ function HotelForm({
             {isNew && (
               <div className="flex items-center gap-2">
                 <div className="flex-1 h-px bg-border" />
-                <span className="text-[11px] text-muted-foreground">o introduce los datos manualmente</span>
+                <span className="text-[14px] text-muted-foreground">o introduce los datos manualmente</span>
                 <div className="flex-1 h-px bg-border" />
               </div>
             )}
@@ -252,8 +245,8 @@ function HotelForm({
                 <div className="flex items-center justify-between">
                   <FormLabel>Descripción (opcional)</FormLabel>
                   {descLoading && (
-                    <span className="flex items-center gap-1 text-[11px]" style={{ color: "var(--indigo)" }}>
-                      <Loader2 className="w-3 h-3 animate-spin" /> Generando…
+                    <span className="flex items-center gap-1 text-[14px]" style={{ color: "var(--indigo)" }}>
+                      <Loader2 className="w-4 h-4 animate-spin" /> Generando…
                     </span>
                   )}
                 </div>
@@ -285,22 +278,17 @@ function HotelForm({
               <FormField control={form.control} name="active" render={({ field }) => (
                 <FormItem>
                   <FormLabel>Estado</FormLabel>
-                  <div className="flex items-center gap-3 pt-1">
-                    <button type="button" onClick={() => field.onChange(!field.value)} className="transition-opacity hover:opacity-75">
-                      <EstadoBadge tone={field.value ? "green" : "duna"} label={field.value ? "Activo" : "Inactivo"} />
-                    </button>
-                    <span className="text-[11px] text-muted-foreground">
-                      Haz clic para cambiar el estado
-                    </span>
+                  <div className="flex items-center gap-3 min-h-10">
+                    <FormControl><Switch checked={!!field.value} onCheckedChange={field.onChange} /></FormControl>
+                    <span className="text-[14px] text-muted-foreground">Inactivo no aparece al asignar hoteles, pero sigue en los viajes que ya lo usan</span>
                   </div>
                 </FormItem>
               )} />
             )}
 
             <DialogFooter className="pt-2">
-              <Button type="button" variant="outline" onClick={onCancel}>Cancelar</Button>
-              <Button type="submit" disabled={isPending}
-                style={{ background: "var(--terra)", color: "var(--arena)" }}>
+              <Button type="button" variant="secondary" onClick={onCancel}>Cancelar</Button>
+              <Button type="submit" disabled={isPending}>
                 {isPending ? "Guardando…" : "Guardar hotel"}
               </Button>
             </DialogFooter>
@@ -312,11 +300,12 @@ function HotelForm({
 }
 
 export default function Hotels() {
+  const [query, setQuery] = useState("");
   const [createOpen, setCreateOpen] = useState(false);
   const [editHotel, setEditHotel] = useState<Hotel | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<{ id: number; name: string } | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
-  const { data: hotels, isLoading } = useListHotels();
+  const { data: hotels, isLoading, isError, refetch } = useListHotels();
   const create = useCreateHotel();
   const update = useUpdateHotel();
   const qc = useQueryClient();
@@ -402,84 +391,54 @@ export default function Hotels() {
     });
   };
 
-  return (
-    <div className="p-6 max-w-6xl space-y-5">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-medium" style={{ color: "var(--noche)" }}>Hoteles</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">Catálogo de alojamientos de la agencia</p>
-        </div>
-        <button onClick={() => setCreateOpen(true)}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-[8px] text-[13px] font-medium transition-colors"
-          style={{ background: "var(--terra)", color: "var(--arena)" }}
-          onMouseOver={e => (e.currentTarget.style.background = "var(--ocre)")}
-          onMouseOut={e => (e.currentTarget.style.background = "var(--terra)")}>
-          <Plus className="w-4 h-4" /> Nuevo hotel
-        </button>
-      </div>
+  const toggleActive = (h: Hotel) => update.mutate(
+    { hotelId: h.id, data: { active: !h.active } },
+    {
+      onSuccess: () => {
+        qc.invalidateQueries({ queryKey: ["/api/hotels"] });
+        toast({ title: h.active ? "Hotel desactivado" : "Hotel activado" });
+      },
+      onError: () => toast({ variant: "destructive", title: "Error al cambiar estado" }),
+    }
+  );
 
-      <div className="bg-card border border-border rounded-[14px] shadow-sm overflow-hidden">
-        {isLoading ? (
-          <div className="p-8 text-center text-sm text-muted-foreground">Cargando hoteles…</div>
-        ) : !hotels?.length ? (
-          <div className="p-12 text-center">
-            <p className="text-sm text-muted-foreground mb-3">No hay hoteles en el catálogo</p>
-            <button onClick={() => setCreateOpen(true)} className="text-[13px] font-medium" style={{ color: "var(--terra)" }}>
-              Añade el primer hotel →
-            </button>
-          </div>
-        ) : (
-          <table className="w-full text-[13px]">
-            <thead>
-              <tr>
-                {["Hotel", "Ciudad", "País", "Estrellas", "Estado", ""].map(h => (
-                  <th key={h} className="text-left px-5 py-2.5 text-[11px] font-medium uppercase tracking-wider border-b border-border"
-                    style={{ color: "var(--text-ter)", background: "var(--arena)" }}>{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {hotels.map((h: Hotel) => (
-                <tr key={h.id} className="border-b border-border/60 hover:bg-[var(--duna)]/20 transition-colors group">
-                  <td className="px-5 py-3">
-                    <span className="font-medium" style={{ color: "var(--noche)" }}>{h.name}</span>
-                    {h.address && <div className="text-[11px] text-muted-foreground mt-0.5 truncate max-w-[180px]">{h.address}</div>}
-                  </td>
-                  <td className="px-5 py-3 text-muted-foreground">{h.city}</td>
-                  <td className="px-5 py-3 text-muted-foreground">{h.country}</td>
-                  <td className="px-5 py-3"><Stars n={h.stars} /></td>
-                  <td className="px-5 py-3">
-                    <button
-                      onClick={() => update.mutate(
-                        { hotelId: h.id, data: { active: !h.active } },
-                        { onSuccess: () => qc.invalidateQueries({ queryKey: ["/api/hotels"] }),
-                          onError: () => toast({ variant: "destructive", title: "Error al cambiar estado" }) }
-                      )}
-                      title={h.active ? "Haz clic para desactivar" : "Haz clic para activar"}
-                      className="transition-opacity hover:opacity-75 cursor-pointer">
-                      <EstadoBadge tone={h.active ? "green" : "duna"} label={h.active ? "Activo" : "Inactivo"} />
-                    </button>
-                  </td>
-                  <td className="px-5 py-3 text-right">
-                    <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <button onClick={() => setEditHotel(h)}
-                        className="p-1 rounded-[6px] text-muted-foreground hover:text-foreground hover:bg-muted transition-colors">
-                        <Pencil className="w-3.5 h-3.5" />
-                      </button>
-                      {canDelete && (
-                        <button onClick={() => setDeleteTarget({ id: h.id, name: h.name })}
-                          className="p-1 rounded-[6px] text-muted-foreground hover:text-red-500 hover:bg-red-50 transition-colors">
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
+  const q = query.trim().toLowerCase();
+  const visible = (hotels ?? []).filter(h => !q || [h.name, h.city, h.country].some(v => v.toLowerCase().includes(q)));
+
+  return (
+    <BoPage>
+      <BoHeader title="Hoteles" sub="Alojamientos que podéis asignar a cada día"
+        actions={<Button onClick={() => setCreateOpen(true)}><Plus /> Añadir hotel</Button>} />
+
+      {!!hotels?.length && <div className="flex"><BoSearch label="Buscar por hotel, ciudad o país" value={query} onChange={setQuery} /></div>}
+
+      {isLoading ? <BoLoading label="Cargando hoteles" /> : isError ? <BoError onRetry={() => refetch()} /> : !hotels?.length ? (
+        <BoEmpty icon={Bed} title="Aún no hay hoteles" action={<Button onClick={() => setCreateOpen(true)}>Añadir el primero</Button>}>
+          Los hoteles que añadas aquí se podrán asignar a cualquier itinerario o viaje.
+        </BoEmpty>
+      ) : !visible.length ? (
+        <BoEmpty title="Ningún hotel coincide" action={<Button variant="secondary" onClick={() => setQuery("")}>Ver todos</Button>} />
+      ) : (
+        <BoTable label="Hoteles del catálogo" minWidth={700} columns={["Hotel", "Estrellas", "Teléfono", "Estado", ""]}>
+          {visible.map((h: Hotel) => (
+            <tr key={h.id}>
+              <th scope="row" className="min-w-[240px]">
+                <BoRowTitle title={h.name} onClick={() => setEditHotel(h)} sub={[h.city, h.country].filter(Boolean).join(", ")} />
+              </th>
+              <td>{h.stars ? <span aria-label={`${h.stars} estrellas`} className="inline-flex items-center gap-1">{h.stars} <Star aria-hidden="true" className="w-4 h-4 fill-current" style={{ color: "var(--terra)" }} /></span> : "—"}</td>
+              <td className="whitespace-nowrap">{h.phone || "—"}</td>
+              <td><EstadoBadge tone={h.active ? "green" : "duna"} label={h.active ? "Activo" : "Inactivo"} /></td>
+              <td className="text-right">
+                <BoRowMenu name={h.name} items={[
+                  { label: "Editar", icon: Pencil, onSelect: () => setEditHotel(h) },
+                  { label: h.active ? "Desactivar" : "Activar", icon: Power, onSelect: () => toggleActive(h) },
+                  ...(canDelete ? [{ label: "Eliminar", icon: Trash2, destructive: true, onSelect: () => setDeleteTarget({ id: h.id, name: h.name }) }] : []),
+                ]} />
+              </td>
+            </tr>
+          ))}
+        </BoTable>
+      )}
 
       {createOpen && (
         <HotelForm
@@ -524,6 +483,6 @@ export default function Hotels() {
           isPendingDeactivate={update.isPending}
         />
       )}
-    </div>
+    </BoPage>
   );
 }

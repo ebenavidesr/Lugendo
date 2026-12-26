@@ -1,6 +1,8 @@
 import { useState, useRef, Fragment, useEffect } from "react";
 import { useLocation } from "wouter";
-import { Check, Upload, FileText, X, Plane, Hotel, ChevronRight, Zap, Plus, Loader2 } from "lucide-react";
+import { Check, Hotel, Loader2, Map as MapIcon, PencilLine, Plane, Plus, Upload, X, Zap, type LucideIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { BoBack, BoHeader, BoPage } from "@/components/back-office";
 import {
   useListItineraries,
   useListItineraryDays,
@@ -25,7 +27,7 @@ import { TransportSelect } from "@/components/transport-select";
 import { useAutoDescription } from "@/hooks/use-auto-description";
 import { getApiErrorMessage } from "@/lib/utils";
 import { WizardStepper } from "@/components/trip-itinerary-wizard/wizard-stepper";
-import { ItineraryModePicker, ItineraryUploadPanel } from "@/components/trip-itinerary-wizard/itinerary-upload-panel";
+import { ItineraryUploadPanel } from "@/components/trip-itinerary-wizard/itinerary-upload-panel";
 import { useItineraryImport } from "@/components/trip-itinerary-wizard/use-itinerary-import";
 import { useHotelAssignment, useActivityAssignment } from "@/components/trip-itinerary-wizard/use-day-assignment";
 import { HotelInlineCreatePanel } from "@/components/trip-itinerary-wizard/hotel-inline-panel";
@@ -59,6 +61,19 @@ interface WizardData {
 }
 
 const STEP_LABELS = ["Origen", "Programa", "Datos del viaje", "Crear"];
+
+/** Tarjeta de elección del primer paso. */
+function OptionCard({ icon: Icon, title, text, selected, onClick }: { icon: LucideIcon; title: string; text: string; selected: boolean; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} aria-pressed={selected}
+      className="p-[18px] rounded-[18px] border-2 text-left transition-colors hover:bg-[var(--indigo-light)]"
+      style={{ borderColor: selected ? "var(--indigo)" : "hsl(var(--border))", background: selected ? "var(--indigo-light)" : undefined }}>
+      <span className="w-11 h-11 rounded-full flex items-center justify-center mb-3" style={{ background: "var(--soft)" }}><Icon className="w-[22px] h-[22px]" /></span>
+      <span className="block text-[17px] leading-6 font-medium">{title}</span>
+      <span className="block text-muted-foreground mt-0.5">{text}</span>
+    </button>
+  );
+}
 
 // ── Main component ───────────────────────────────────────────────────────────
 
@@ -304,30 +319,16 @@ export default function TripWizard() {
         return (
           <div className="space-y-4">
             <div>
-              <h2 className="text-[17px] font-medium mb-1" style={{ color: "var(--noche)" }}>¿Cómo quieres crear el viaje?</h2>
-              <p className="text-[13px] text-muted-foreground">Parte de un itinerario ya creado o crea uno nuevo ahora.</p>
+              <h2 className="text-[17px] font-medium mb-1">¿Cómo quieres crear el viaje?</h2>
+              <p className="text-[15px] text-muted-foreground">Parte de un itinerario ya creado o crea uno nuevo ahora.</p>
             </div>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <button
-                onClick={() => { set({ origin: "existing" }); nextStep(); }}
-                className="p-5 rounded-[14px] border-2 text-left transition-all hover:shadow-md"
-                style={{ borderColor: data.origin === "existing" ? "var(--indigo)" : "var(--lg-border)", background: data.origin === "existing" ? "var(--indigo-light)" : "white" }}>
-                <div className="w-10 h-10 rounded-[10px] flex items-center justify-center mb-3" style={{ background: "var(--indigo-light)" }}>
-                  <FileText className="w-5 h-5" style={{ color: "var(--indigo)" }} />
-                </div>
-                <div className="text-[14px] font-medium mb-1" style={{ color: "var(--noche)" }}>Partir de un itinerario</div>
-                <div className="text-[12px] text-muted-foreground">Selecciona un itinerario existente de tu catálogo y crea el viaje sobre él.</div>
-              </button>
-              <button
-                onClick={() => { set({ origin: "new" }); nextStep(); }}
-                className="p-5 rounded-[14px] border-2 text-left transition-all hover:shadow-md"
-                style={{ borderColor: data.origin === "new" ? "var(--terra)" : "var(--lg-border)", background: data.origin === "new" ? "var(--terra-light)" : "white" }}>
-                <div className="w-10 h-10 rounded-[10px] flex items-center justify-center mb-3" style={{ background: "var(--terra-light)" }}>
-                  <Upload className="w-5 h-5" style={{ color: "var(--terra)" }} />
-                </div>
-                <div className="text-[14px] font-medium mb-1" style={{ color: "var(--noche)" }}>Crear itinerario nuevo</div>
-                <div className="text-[12px] text-muted-foreground">Crea el itinerario desde cero o extráelo automáticamente de un PDF o archivo.</div>
-              </button>
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+              <OptionCard icon={MapIcon} title="Desde un itinerario" text="Elige una ruta de tu catálogo y ponle fechas."
+                selected={data.origin === "existing"} onClick={() => { set({ origin: "existing" }); nextStep(); }} />
+              <OptionCard icon={Upload} title="Desde un archivo" text="Sube el programa o pega el texto y la IA saca los días."
+                selected={data.origin === "new" && data.newMode === "pdf"} onClick={() => { set({ origin: "new", newMode: "pdf", selectedItineraryId: null }); nextStep(); }} />
+              <OptionCard icon={PencilLine} title="Desde cero" text="Escribe tú los datos y añade los días a tu ritmo."
+                selected={data.origin === "new" && data.newMode === "scratch"} onClick={() => { set({ origin: "new", newMode: "scratch", selectedItineraryId: null, parsedItinerary: null }); nextStep(); }} />
             </div>
           </div>
         );
@@ -338,10 +339,10 @@ export default function TripWizard() {
           return (
             <div className="space-y-4">
               <div>
-                <h2 className="text-[17px] font-medium mb-1" style={{ color: "var(--noche)" }}>Selecciona un itinerario</h2>
-                <p className="text-[13px] text-muted-foreground">Elige el itinerario base para este viaje.</p>
+                <h2 className="text-[17px] font-medium mb-1">Elige el itinerario</h2>
+                <p className="text-[15px] text-muted-foreground">Elige el itinerario base para este viaje.</p>
               </div>
-              <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
+              <div className="space-y-2">
                 {itineraries?.filter(it => it.active !== false).map(it => (
                   <button key={it.id}
                     onClick={() => set({
@@ -353,27 +354,27 @@ export default function TripWizard() {
                     })}
                     className="w-full p-4 rounded-[12px] border-2 text-left transition-all"
                     style={{
-                      borderColor: data.selectedItineraryId === it.id ? "var(--terra)" : "var(--lg-border)",
-                      background: data.selectedItineraryId === it.id ? "var(--terra-light)" : "white",
+                      borderColor: data.selectedItineraryId === it.id ? "var(--indigo)" : "var(--lg-border)",
+                      background: data.selectedItineraryId === it.id ? "var(--indigo-light)" : "white",
                     }}>
                     <div className="flex items-start justify-between">
                       <div>
-                        <div className="text-[13px] font-medium" style={{ color: "var(--noche)" }}>{it.name}</div>
-                        <div className="text-[11px] text-muted-foreground mt-0.5">
+                        <div className="text-[15px] font-medium">{it.name}</div>
+                        <div className="text-[14px] text-muted-foreground mt-0.5">
                           {it.numDays} días {it.countries?.length ? `· ${it.countries.join(", ")}` : ""}
                         </div>
                       </div>
                       {data.selectedItineraryId === it.id && (
-                        <div className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: "var(--terra)" }}>
-                          <Check className="w-3 h-3 text-white" />
+                        <div className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: "var(--indigo)" }}>
+                          <Check className="w-4 h-4 text-white" />
                         </div>
                       )}
                     </div>
                   </button>
                 ))}
                 {!itineraries?.filter(it => it.active !== false).length && (
-                  <div className="p-6 text-center text-[13px] text-muted-foreground">
-                    No hay itinerarios. <button onClick={() => { set({ origin: "new" }); }} className="font-medium" style={{ color: "var(--terra)" }}>Crea uno nuevo</button>
+                  <div className="p-6 text-center text-[15px] text-muted-foreground">
+                    No hay itinerarios. <button onClick={() => { set({ origin: "new", newMode: "scratch" }); }} className="font-medium" style={{ color: "var(--terra)" }}>Crea uno nuevo</button>
                   </div>
                 )}
               </div>
@@ -384,31 +385,30 @@ export default function TripWizard() {
         return (
           <div className="space-y-4">
             <div>
-              <h2 className="text-[17px] font-medium mb-1" style={{ color: "var(--noche)" }}>Crear itinerario</h2>
-              <p className="text-[13px] text-muted-foreground">¿Cómo quieres definir el itinerario?</p>
+              <h2 className="text-[17px] font-medium mb-1">{data.newMode === "pdf" ? "Sube el programa" : "Datos de la ruta"}</h2>
+              <p className="text-[15px] text-muted-foreground">{data.newMode === "pdf" ? "La IA extrae los días, los hoteles y las actividades. Lo revisas antes de crear el viaje." : "Los días se añaden después, desde la ficha del viaje."}</p>
             </div>
 
-            <ItineraryModePicker mode={data.newMode} onChange={mode => set({ newMode: mode })} />
 
             {data.newMode === "scratch" && (
               <div className="space-y-3 pt-2 border-t border-border">
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-[12px] font-medium block mb-1" style={{ color: "var(--noche)" }}>Nombre del itinerario *</label>
+                    <label className="text-[14px] font-medium block mb-1">Nombre del itinerario *</label>
                     <Input placeholder="Marruecos Imperial" value={data.scratchName} onChange={e => set({ scratchName: e.target.value, tripName: e.target.value })} />
                   </div>
                   <div>
-                    <label className="text-[12px] font-medium block mb-1" style={{ color: "var(--noche)" }}>Número de días *</label>
+                    <label className="text-[14px] font-medium block mb-1">Número de días *</label>
                     <Input type="number" placeholder="8" value={data.scratchNumDays} onChange={e => set({ scratchNumDays: e.target.value })} />
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-[12px] font-medium block mb-1" style={{ color: "var(--noche)" }}>Países</label>
+                    <label className="text-[14px] font-medium block mb-1">Países</label>
                     <Input placeholder="Marruecos, España" value={data.scratchCountries} onChange={e => set({ scratchCountries: e.target.value })} />
                   </div>
                   <div>
-                    <label className="text-[12px] font-medium block mb-1" style={{ color: "var(--noche)" }}>Dificultad</label>
+                    <label className="text-[14px] font-medium block mb-1">Dificultad</label>
                     <Select value={data.scratchDifficulty} onValueChange={v => set({ scratchDifficulty: v })}>
                       <SelectTrigger><SelectValue placeholder="Seleccionar" /></SelectTrigger>
                       <SelectContent>
@@ -421,7 +421,7 @@ export default function TripWizard() {
                   </div>
                 </div>
                 <div>
-                  <label className="text-[12px] font-medium block mb-1" style={{ color: "var(--noche)" }}>Descripción</label>
+                  <label className="text-[14px] font-medium block mb-1">Descripción</label>
                   <Textarea placeholder="Descripción del itinerario…" rows={2} value={data.scratchDescription} onChange={e => set({ scratchDescription: e.target.value })} />
                 </div>
               </div>
@@ -447,16 +447,16 @@ export default function TripWizard() {
         return (
           <div className="space-y-4">
             <div>
-              <h2 className="text-[17px] font-medium mb-1" style={{ color: "var(--noche)" }}>Datos del viaje</h2>
-              <p className="text-[13px] text-muted-foreground">Nombre, fechas y capacidad del grupo.</p>
+              <h2 className="text-[17px] font-medium mb-1">Datos del viaje</h2>
+              <p className="text-[15px] text-muted-foreground">Nombre, fechas y capacidad del grupo.</p>
             </div>
             <div>
-              <label className="text-[12px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>Nombre del viaje *</label>
-              <Input placeholder="Marruecos Imperial Junio 2026" value={data.tripName} onChange={e => set({ tripName: e.target.value })} className="text-[15px]" />
+              <label className="text-[14px] font-medium block mb-1.5">Nombre del viaje *</label>
+              <Input placeholder="Marruecos Imperial Junio 2026" value={data.tripName} onChange={e => set({ tripName: e.target.value })} />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="text-[12px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>Fecha de salida *</label>
+                <label className="text-[14px] font-medium block mb-1.5">Fecha de salida *</label>
                 <Input
                   type="date"
                   value={data.startDate}
@@ -464,27 +464,27 @@ export default function TripWizard() {
                   onBlur={() => setStartDateTouched(true)}
                 />
                 {startDateTouched && !data.startDate && (
-                  <p className="text-[11px] mt-1" style={{ color: "var(--red)" }}>
+                  <p className="text-[14px] mt-1" style={{ color: "var(--red)" }}>
                     La fecha no se guardó — revisa que día, mes y año estén completos y vuelve a introducirla.
                   </p>
                 )}
               </div>
               <div>
-                <label className="text-[12px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>Fecha de regreso</label>
+                <label className="text-[14px] font-medium block mb-1.5">Fecha de regreso</label>
                 <Input type="date" value={data.endDate} onChange={e => set({ endDate: e.target.value })} min={data.startDate} />
               </div>
             </div>
             <div>
-              <label className="text-[12px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>Capacidad máxima</label>
+              <label className="text-[14px] font-medium block mb-1.5">Plazas</label>
               <Input type="number" placeholder="20 viajeros" value={data.maxCapacity} onChange={e => set({ maxCapacity: e.target.value })} />
-              <p className="text-[11px] mt-1 text-muted-foreground">El semáforo de ocupación se calcula sobre este valor.</p>
+              <p className="text-[14px] mt-1 text-muted-foreground">Sirve para ver la ocupación del viaje.</p>
             </div>
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-[12px] font-medium" style={{ color: "var(--noche)" }}>Descripción (opcional)</label>
+                <label className="text-[14px] font-medium">Descripción (opcional)</label>
                 {tripDescLoading && (
-                  <span className="flex items-center gap-1 text-[11px]" style={{ color: "var(--indigo)" }}>
-                    <Loader2 className="w-3 h-3 animate-spin" /> Generando…
+                  <span className="flex items-center gap-1 text-[14px]" style={{ color: "var(--indigo)" }}>
+                    <Loader2 className="w-4 h-4 animate-spin" /> Generando…
                   </span>
                 )}
               </div>
@@ -503,17 +503,17 @@ export default function TripWizard() {
         return (
           <div className="space-y-5">
             <div>
-              <h2 className="text-[17px] font-medium mb-1" style={{ color: "var(--noche)" }}>Itinerario y confirmación</h2>
-              <p className="text-[13px] text-muted-foreground">Hoteles, actividades e invitaciones. Todo opcional — puedes completarlo después.</p>
+              <h2 className="text-[17px] font-medium mb-1">Itinerario y confirmación</h2>
+              <p className="text-[15px] text-muted-foreground">Hoteles, actividades e invitaciones. Todo opcional — puedes completarlo después.</p>
             </div>
             {!hasDays ? (
               <div className="p-6 rounded-[12px] border border-border text-center" style={{ background: "var(--arena)" }}>
                 <Hotel className="w-8 h-8 mx-auto mb-2 text-muted-foreground" />
-                <div className="text-[13px] font-medium mb-1" style={{ color: "var(--noche)" }}>Sin días definidos</div>
-                <div className="text-[12px] text-muted-foreground">Los días se configuran desde el detalle del viaje.</div>
+                <div className="text-[15px] font-medium mb-1">Sin días definidos</div>
+                <div className="text-[14px] text-muted-foreground">Los días se configuran desde el detalle del viaje.</div>
               </div>
             ) : (
-              <div className="space-y-2 max-h-[440px] overflow-y-auto pr-1">
+              <div className="space-y-2">
                 {days.map((day, idx) => {
                   const dayDate = data.startDate ? new Date(data.startDate + "T00:00:00") : null;
                   if (dayDate) dayDate.setDate(dayDate.getDate() + (day.dayNumber - 1));
@@ -536,19 +536,19 @@ export default function TripWizard() {
                     <div className="rounded-[12px] border border-border overflow-hidden" style={{ background: "white" }}>
                       {/* Header */}
                       <div className="flex items-center gap-3 px-3 pt-3 pb-2">
-                        <div className="w-8 h-8 rounded-[8px] flex items-center justify-center flex-shrink-0 text-[12px] font-semibold"
+                        <div className="w-8 h-8 rounded-[12px] flex items-center justify-center flex-shrink-0 text-[14px] font-medium"
                           style={{ background: "var(--terra-light)", color: "var(--terra)" }}>
                           {day.dayNumber}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <div className="text-[12px] font-medium truncate" style={{ color: "var(--noche)" }}>
+                          <div className="text-[14px] font-medium truncate">
                             {day.cityTo ?? day.cityFrom ?? `Día ${day.dayNumber}`}
                           </div>
-                          {dateStr && <div className="text-[11px] capitalize" style={{ color: "var(--text-ter)" }}>{dateStr}</div>}
+                          {dateStr && <div className="text-[14px] capitalize">{dateStr}</div>}
                         </div>
                         {day.meals && (
-                          <span className="flex-shrink-0 text-[10px] px-1.5 py-0.5 rounded-[5px]" style={{ background: "var(--green-light)", color: "var(--green)" }}>
-                            🍽 {day.meals}
+                          <span className="flex-shrink-0 text-[14px] px-1.5 py-0.5 rounded-[12px]" style={{ background: "var(--green-light)", color: "var(--green)" }}>
+                            {day.meals}
                           </span>
                         )}
                       </div>
@@ -557,17 +557,17 @@ export default function TripWizard() {
                       {(day.hotel || (day.dayNotes?.length ?? 0) > 0) && (
                         <div className="px-3 pb-2 space-y-1">
                           {day.hotel && (
-                            <div className="flex flex-wrap items-center gap-1 text-[11px]">
-                              <span className="px-1.5 py-0.5 rounded-[5px]" style={{ background: "var(--terra-light)", color: "var(--ocre)" }}>
-                                🏨 Detectado: {day.hotel.name}{day.hotel.guaranteed === false ? " (o similar)" : ""}
+                            <div className="flex flex-wrap items-center gap-1 text-[14px]">
+                              <span className="px-1.5 py-0.5 rounded-[12px]" style={{ background: "var(--terra-light)", color: "var(--ocre)" }}>
+                                Detectado: {day.hotel.name}{day.hotel.guaranteed === false ? " (o similar)" : ""}
                               </span>
                               {day.hotel.reviewManually && (
-                                <span className="px-1.5 py-0.5 rounded-[5px] font-medium" style={{ background: "var(--red-light)", color: "var(--red)" }}>
-                                  ⚠ Revisar manualmente
+                                <span className="px-1.5 py-0.5 rounded-[12px] font-medium" style={{ background: "var(--red-light)", color: "var(--red)" }}>
+                                  Revisar manualmente
                                 </span>
                               )}
                               {(day.hotel.alternatives?.length ?? 0) > 0 && (
-                                <span className="text-[10px]" style={{ color: "var(--text-ter)" }}>
+                                <span className="text-[14px]">
                                   Alternativas: {day.hotel.alternatives!.join(", ")}
                                 </span>
                               )}
@@ -576,8 +576,8 @@ export default function TripWizard() {
                           {(day.dayNotes?.length ?? 0) > 0 && (
                             <div className="space-y-0.5">
                               {day.dayNotes!.map((n, i) => (
-                                <div key={i} className="text-[10px] px-1.5 py-0.5 rounded-[5px]" style={{ background: "#FFF3E0", color: "var(--ocre)" }}>
-                                  📌 {n}
+                                <div key={i} className="text-[14px] px-1.5 py-0.5 rounded-[12px]" style={{ background: "var(--amber-light)", color: "var(--amber)" }}>
+                                  {n}
                                 </div>
                               ))}
                             </div>
@@ -587,17 +587,17 @@ export default function TripWizard() {
 
                       {/* Hotel row */}
                       <div className="px-3 pb-2 flex items-center gap-2 border-t border-border/50 pt-2">
-                        <Hotel className="w-3.5 h-3.5 flex-shrink-0" style={{ color: "var(--text-ter)" }} />
+                        <Hotel className="w-4 h-4 flex-shrink-0" />
                         <div className="flex-1 min-w-0">
                           {isTransit ? (
-                            <span className="inline-flex items-center gap-1 text-[11px] px-1.5 py-0.5 rounded-full font-medium" style={{ background: "var(--indigo-light)", color: "var(--indigo)" }}>
-                              <Plane className="w-3 h-3" /> Noche en transporte
+                            <span className="inline-flex items-center gap-1 text-[14px] px-1.5 py-0.5 rounded-full font-medium" style={{ background: "var(--indigo-light)", color: "var(--indigo)" }}>
+                              <Plane className="w-4 h-4" /> Noche en transporte
                             </span>
                           ) : (
                             <Select
                               value={assignedHotel || "none"}
                               onValueChange={v => set({ dayHotels: { ...data.dayHotels, [day.dayNumber]: v === "none" ? "" : v } })}>
-                              <SelectTrigger className="text-[12px] h-7 border-0 bg-transparent px-0 focus:ring-0 shadow-none w-full">
+                              <SelectTrigger className="border-0 bg-transparent px-0 focus:ring-0 shadow-none w-full">
                                 <SelectValue placeholder="Sin hotel asignado" />
                               </SelectTrigger>
                               <SelectContent>
@@ -611,21 +611,21 @@ export default function TripWizard() {
                         </div>
                         {!isTransit && (
                           <button
-                            className="flex-shrink-0 text-[11px] font-medium flex items-center gap-0.5 px-2 py-1 rounded-[6px] transition-colors"
+                            className="flex-shrink-0 text-[14px] font-medium flex items-center gap-0.5 px-3 min-h-9 rounded-full transition-colors"
                             style={{ color: "var(--terra)", background: isHotelOpen ? "var(--terra-light)" : "transparent" }}
                             onClick={() => {
                               if (isHotelOpen) { hotelAssignment.close(); return; }
                               activityAssignment.close();
                               hotelAssignment.open(day.dayNumber, { city: day.cityTo ?? day.cityFrom ?? "" });
                             }}>
-                            <Plus className="w-3 h-3" />{isHotelOpen ? "Cerrar" : "Nuevo"}
+                            <Plus className="w-4 h-4" />{isHotelOpen ? "Cerrar" : "Nuevo"}
                           </button>
                         )}
                         <button
-                          className="flex-shrink-0 text-[11px] font-medium flex items-center gap-1 px-2 py-1 rounded-[6px] transition-colors"
+                          className="flex-shrink-0 text-[14px] font-medium flex items-center gap-1 px-3 min-h-9 rounded-full transition-colors"
                           style={isTransit
-                            ? { background: "var(--indigo)", color: "var(--arena)" }
-                            : { background: "#F0EEF7", color: "var(--indigo)" }}
+                            ? { background: "var(--indigo)", color: "#fff" }
+                            : { background: "var(--indigo-light)", color: "var(--indigo)" }}
                           title="Marcar este día como noche en transporte (tren nocturno, vuelo, ferry…)"
                           onClick={() => {
                             const next = !isTransit;
@@ -635,35 +635,35 @@ export default function TripWizard() {
                             });
                             if (next && isHotelOpen) hotelAssignment.close();
                           }}>
-                          <Plane className="w-3 h-3" />
+                          <Plane className="w-4 h-4" />
                           Noche en transporte
                         </button>
                       </div>
 
                       {/* Activities row */}
                       <div className="px-3 pb-3 flex items-start gap-2">
-                        <Zap className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" style={{ color: "var(--text-ter)" }} />
+                        <Zap className="w-4 h-4 flex-shrink-0 mt-0.5" />
                         <div className="flex-1 flex flex-wrap gap-1 items-center">
                           {dayActs.map(a => (
-                            <span key={a.id} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium"
-                              style={{ background: "#EDE9F8", color: "var(--indigo)" }}>
+                            <span key={a.id} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[14px] font-medium"
+                              style={{ background: "var(--indigo-light)", color: "var(--indigo)" }}>
                               {a.name}
                               <button
                                 onClick={() => set({ dayActivities: { ...data.dayActivities, [day.dayNumber]: (data.dayActivities[day.dayNumber] ?? []).filter(id => id !== a.id) } })}
                                 className="opacity-60 hover:opacity-100 ml-0.5">
-                                <X className="w-2.5 h-2.5" />
+                                <X className="w-4 h-4" />
                               </button>
                             </span>
                           ))}
                           <button
-                            className="text-[11px] font-medium flex items-center gap-0.5 px-2 py-0.5 rounded-full transition-colors"
-                            style={{ color: "var(--indigo)", background: isActOpen ? "#EDE9F8" : "#F5F3FB" }}
+                            className="text-[14px] font-medium flex items-center gap-0.5 px-3 min-h-9 rounded-full transition-colors"
+                            style={{ color: "var(--indigo)", background: isActOpen ? "var(--indigo-light)" : "var(--indigo-light)" }}
                             onClick={() => {
                               if (isActOpen) { activityAssignment.close(); return; }
                               hotelAssignment.close();
                               activityAssignment.open(day.dayNumber);
                             }}>
-                            <Plus className="w-3 h-3" /> Actividad
+                            <Plus className="w-4 h-4" /> Actividad
                           </button>
                         </div>
                       </div>
@@ -724,7 +724,7 @@ export default function TripWizard() {
                           value={dayTransports[days[idx + 1].dayNumber] ?? ""}
                           onChange={v => setDayTransports(prev => ({ ...prev, [days[idx + 1].dayNumber]: v }))}
                           placeholder="Sin transporte"
-                          className="h-7 text-[11px] w-48 border-dashed"
+                          className="w-48 border-dashed"
                         />
                         <div className="flex-1 h-px" style={{ background: "var(--duna)" }} />
                       </div>
@@ -736,34 +736,34 @@ export default function TripWizard() {
             )}
 
             <div>
-              <label className="text-[12px] font-medium block mb-1.5" style={{ color: "var(--noche)" }}>Emails de viajeros (opcional)</label>
+              <label className="text-[14px] font-medium block mb-1.5">Emails de viajeros (opcional)</label>
               <Textarea
                 placeholder={"viajero1@email.com\nviajero2@email.com\nviajero3@email.com"}
                 rows={4}
                 value={data.emails}
                 onChange={e => set({ emails: e.target.value })}
-                className="font-mono text-[12px]"
+                className="font-mono"
               />
-              <p className="text-[11px] mt-1 text-muted-foreground">Uno por línea o separados por coma. Recibirán un enlace de invitación.</p>
+              <p className="text-[14px] mt-1 text-muted-foreground">Uno por línea o separados por coma. Recibirán un enlace de invitación.</p>
             </div>
 
             <div className="p-4 rounded-[12px] border border-border space-y-1.5" style={{ background: "var(--arena)" }}>
-              <div className="text-[11px] font-medium uppercase tracking-wide" style={{ color: "var(--text-ter)" }}>Resumen final</div>
-              <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-[12px]">
+              <div className="text-[14px] font-medium">Resumen final</div>
+              <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-[14px]">
                 <span className="text-muted-foreground">Itinerario</span>
-                <span style={{ color: "var(--noche)" }}>
+                <span>
                   {data.origin === "existing" ? (selectedItinerary?.name ?? "—") : (data.scratchName || data.parsedItinerary?.name || "Nuevo")}
                 </span>
                 <span className="text-muted-foreground">Nombre</span>
-                <span style={{ color: "var(--noche)" }}>{data.tripName || "—"}</span>
+                <span>{data.tripName || "—"}</span>
                 <span className="text-muted-foreground">Salida</span>
-                <span style={{ color: "var(--noche)" }}>{data.startDate || "—"}</span>
+                <span>{data.startDate || "—"}</span>
                 <span className="text-muted-foreground">Regreso</span>
-                <span style={{ color: "var(--noche)" }}>{data.endDate || "—"}</span>
-                <span className="text-muted-foreground">Capacidad</span>
-                <span style={{ color: "var(--noche)" }}>{data.maxCapacity ? `${data.maxCapacity} viajeros` : "—"}</span>
+                <span>{data.endDate || "—"}</span>
+                <span className="text-muted-foreground">Plazas</span>
+                <span>{data.maxCapacity ? `${data.maxCapacity} viajeros` : "—"}</span>
                 <span className="text-muted-foreground">Invitaciones</span>
-                <span style={{ color: "var(--noche)" }}>
+                <span>
                   {data.emails.trim() ? `${data.emails.split(/[\n,]+/).filter(e => e.trim()).length} invitación(es)` : "sin invitaciones"}
                 </span>
               </div>
@@ -788,54 +788,23 @@ export default function TripWizard() {
   };
 
   return (
-    <div className="p-6 max-w-2xl">
-      <div className="flex items-center gap-2 mb-5">
-        <button onClick={() => navigate("/trips")} className="text-[12px] text-muted-foreground hover:text-foreground">
-          ← Volver a viajes
-        </button>
-      </div>
-
-      <h1 className="text-xl font-medium mb-1" style={{ color: "var(--noche)" }}>Nuevo viaje</h1>
-      <p className="text-sm text-muted-foreground mb-6">Sigue los pasos para configurar el viaje completo.</p>
-
-      <div className="bg-card border border-border rounded-[14px] shadow-sm p-6">
+    <BoPage className="max-w-[900px]">
+      <BoBack href="/trips">Viajes</BoBack>
+      <BoHeader title="Nuevo viaje" sub="Podrás cambiarlo todo después." />
+      <div className="bg-card rounded-[22px] p-4 sm:p-6">
         <WizardStepper labels={STEP_LABELS} current={step} />
-
-        <div className="min-h-[260px]">
-          {renderStep()}
-        </div>
-
-        <div className="flex items-center justify-between pt-5 mt-5 border-t border-border">
-          <button onClick={prevStep} disabled={step === 1}
-            className="px-4 py-2 rounded-[8px] text-[13px] font-medium border transition-colors disabled:opacity-30"
-            style={{ borderColor: "var(--lg-border)", color: "var(--text-sec)" }}>
-            ← Anterior
-          </button>
-          <div className="flex items-center gap-2">
-            {step < 4 && (
-              <button
-                onClick={nextStep}
-                disabled={!canProceed()}
-                className="px-5 py-2 rounded-[8px] text-[13px] font-medium transition-colors disabled:opacity-40 flex items-center gap-1.5"
-                style={{ background: "var(--terra)", color: "var(--arena)" }}
-                onMouseOver={e => { if (canProceed()) (e.currentTarget as HTMLButtonElement).style.background = "var(--ocre)"; }}
-                onMouseOut={e => (e.currentTarget as HTMLButtonElement).style.background = "var(--terra)"}>
-                Siguiente <ChevronRight className="w-4 h-4" />
-              </button>
-            )}
-            {step === 4 && (
-              <button
-                onClick={handleCreate}
-                disabled={isCreating || !data.tripName || !data.startDate}
-                className="px-5 py-2 rounded-[8px] text-[13px] font-medium transition-colors disabled:opacity-40 flex items-center gap-1.5"
-                style={{ background: "var(--terra)", color: "var(--arena)" }}>
-                {isCreating ? "Creando viaje…" : "Crear viaje"}
-                {!isCreating && <Check className="w-4 h-4" />}
-              </button>
-            )}
-          </div>
+        <div className="min-h-[240px]">{renderStep()}</div>
+        <div className="flex items-center justify-between gap-3 pt-5 mt-6 border-t border-border">
+          {step > 1 ? <Button type="button" variant="secondary" onClick={prevStep}>Atrás</Button> : <span />}
+          {step < 4 ? (
+            <Button type="button" onClick={nextStep} disabled={!canProceed()}>Continuar</Button>
+          ) : (
+            <Button type="button" onClick={handleCreate} disabled={isCreating || !data.tripName || !data.startDate}>
+              {isCreating && <Loader2 className="animate-spin" />}{isCreating ? "Creando viaje…" : "Crear viaje"}
+            </Button>
+          )}
         </div>
       </div>
-    </div>
+    </BoPage>
   );
 }
