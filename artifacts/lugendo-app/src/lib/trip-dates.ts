@@ -52,11 +52,13 @@ export function daysUntil(startDate: string): number {
 export function formatTripRange(startDate: string, endDate?: string | null): string {
   const start = parseTripDay(startDate);
   const thisYear = new Date().getFullYear();
+  // Un viaje que cruza de año siempre lleva los dos: "28 dic 2025 – 6 ene 2026".
+  const crossesYear = !!endDate && startDate.slice(0, 4) !== endDate.slice(0, 4);
   const full = (d: Date) =>
     d.toLocaleDateString("es-ES", {
       day: "numeric",
       month: "short",
-      ...(d.getFullYear() !== thisYear ? { year: "numeric" } : {}),
+      ...(crossesYear || d.getFullYear() !== thisYear ? { year: "numeric" } : {}),
     });
   if (!endDate || endDate.slice(0, 10) === startDate.slice(0, 10)) return full(start);
   const end = parseTripDay(endDate);

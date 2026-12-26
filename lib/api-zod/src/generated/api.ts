@@ -3504,6 +3504,92 @@ export const ParseItineraryPdfResponse = zod.object({
 
 
 /**
+ * @summary Compare a new document against a trip and propose changes (saves nothing)
+ */
+export const PreviewTripDocumentUpdateParams = zod.object({
+  "tripId": zod.coerce.number()
+})
+
+export const PreviewTripDocumentUpdateBody = zod.object({
+  "fileBase64": zod.string().describe('Base64-encoded PDF or text file content'),
+  "fileName": zod.string()
+})
+
+export const PreviewTripDocumentUpdateResponse = zod.object({
+  "changes": zod.array(zod.object({
+  "id": zod.string(),
+  "dayNumber": zod.number().nullable().describe('Null for changes to the whole trip (dates, flights)'),
+  "title": zod.string(),
+  "before": zod.string().nullable(),
+  "after": zod.string().nullable(),
+  "selected": zod.boolean().describe('Whether the change should be offered as already checked'),
+  "change": zod.record(zod.string(), zod.unknown()).describe('Opaque payload, sent back as is to the apply endpoint')
+})),
+  "missingDays": zod.array(zod.number()).describe('Existing days the document does not mention (never removed)'),
+  "documentDays": zod.number()
+})
+
+
+/**
+ * @summary Apply the selected document changes to a trip
+ */
+export const ApplyTripDocumentUpdateParams = zod.object({
+  "tripId": zod.coerce.number()
+})
+
+export const ApplyTripDocumentUpdateBody = zod.object({
+  "changes": zod.array(zod.record(zod.string(), zod.unknown()))
+})
+
+export const ApplyTripDocumentUpdateResponse = zod.object({
+  "applied": zod.number()
+})
+
+
+/**
+ * @summary Compare a new document against an itinerary and propose changes (saves nothing)
+ */
+export const PreviewItineraryDocumentUpdateParams = zod.object({
+  "itineraryId": zod.coerce.number()
+})
+
+export const PreviewItineraryDocumentUpdateBody = zod.object({
+  "fileBase64": zod.string().describe('Base64-encoded PDF or text file content'),
+  "fileName": zod.string()
+})
+
+export const PreviewItineraryDocumentUpdateResponse = zod.object({
+  "changes": zod.array(zod.object({
+  "id": zod.string(),
+  "dayNumber": zod.number().nullable().describe('Null for changes to the whole trip (dates, flights)'),
+  "title": zod.string(),
+  "before": zod.string().nullable(),
+  "after": zod.string().nullable(),
+  "selected": zod.boolean().describe('Whether the change should be offered as already checked'),
+  "change": zod.record(zod.string(), zod.unknown()).describe('Opaque payload, sent back as is to the apply endpoint')
+})),
+  "missingDays": zod.array(zod.number()).describe('Existing days the document does not mention (never removed)'),
+  "documentDays": zod.number()
+})
+
+
+/**
+ * @summary Apply the selected document changes to an itinerary
+ */
+export const ApplyItineraryDocumentUpdateParams = zod.object({
+  "itineraryId": zod.coerce.number()
+})
+
+export const ApplyItineraryDocumentUpdateBody = zod.object({
+  "changes": zod.array(zod.record(zod.string(), zod.unknown()))
+})
+
+export const ApplyItineraryDocumentUpdateResponse = zod.object({
+  "applied": zod.number()
+})
+
+
+/**
  * @summary List activities linked to an itinerary day
  */
 export const ListDayActivitiesParams = zod.object({

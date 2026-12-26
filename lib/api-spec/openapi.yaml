@@ -3486,6 +3486,106 @@ paths:
               schema:
                 $ref: "#/components/schemas/ParsedItinerary"
 
+  /trips/{tripId}/document-update/preview:
+    post:
+      operationId: previewTripDocumentUpdate
+      tags: [trips]
+      summary: Compare a new document against a trip and propose changes (saves nothing)
+      parameters:
+        - name: tripId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ParsePdfInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentUpdatePreview"
+
+  /trips/{tripId}/document-update/apply:
+    post:
+      operationId: applyTripDocumentUpdate
+      tags: [trips]
+      summary: Apply the selected document changes to a trip
+      parameters:
+        - name: tripId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DocumentUpdateApplyInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentUpdateResult"
+
+  /itineraries/{itineraryId}/document-update/preview:
+    post:
+      operationId: previewItineraryDocumentUpdate
+      tags: [itineraries]
+      summary: Compare a new document against an itinerary and propose changes (saves nothing)
+      parameters:
+        - name: itineraryId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ParsePdfInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentUpdatePreview"
+
+  /itineraries/{itineraryId}/document-update/apply:
+    post:
+      operationId: applyItineraryDocumentUpdate
+      tags: [itineraries]
+      summary: Apply the selected document changes to an itinerary
+      parameters:
+        - name: itineraryId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DocumentUpdateApplyInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentUpdateResult"
+
   /itineraries/{itineraryId}/days/{dayId}/activities:
     get:
       operationId: listDayActivities
@@ -6334,6 +6434,62 @@ components:
           description: Base64-encoded PDF or text file content
         fileName:
           type: string
+
+    DocumentChange:
+      type: object
+      required: [id, dayNumber, title, before, after, selected, change]
+      properties:
+        id:
+          type: string
+        dayNumber:
+          type: ["integer", "null"]
+          description: Null for changes to the whole trip (dates, flights)
+        title:
+          type: string
+        before:
+          type: ["string", "null"]
+        after:
+          type: ["string", "null"]
+        selected:
+          type: boolean
+          description: Whether the change should be offered as already checked
+        change:
+          type: object
+          additionalProperties: true
+          description: Opaque payload, sent back as is to the apply endpoint
+
+    DocumentUpdatePreview:
+      type: object
+      required: [changes, missingDays, documentDays]
+      properties:
+        changes:
+          type: array
+          items:
+            $ref: "#/components/schemas/DocumentChange"
+        missingDays:
+          type: array
+          description: Existing days the document does not mention (never removed)
+          items:
+            type: integer
+        documentDays:
+          type: integer
+
+    DocumentUpdateApplyInput:
+      type: object
+      required: [changes]
+      properties:
+        changes:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+
+    DocumentUpdateResult:
+      type: object
+      required: [applied]
+      properties:
+        applied:
+          type: integer
 
     ParsedItinerary:
       type: object

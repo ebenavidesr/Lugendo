@@ -19,6 +19,7 @@ import {
 import type { ItineraryDetail as ItineraryDetailType } from "@workspace/api-client-react";
 import { matchOrCreateActivityIds, matchOrCreateHotelId } from "@/lib/pdf-day-autofill";
 import { DayListPanel } from "@/components/day-list-panel";
+import { DocumentUpdateDialog } from "@/components/document-update-dialog";
 import type { ParsedItinerary } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
@@ -118,11 +119,9 @@ const diffLabel: Record<string, string> = {
 // ── PDF Fill Dialog ───────────────────────────────────────────────────────────
 function PdfFillDialog({
   itineraryId,
-  existingDaysCount,
   onClose,
 }: {
   itineraryId: number;
-  existingDaysCount: number;
   onClose: () => void;
 }) {
   const { toast } = useToast();
@@ -251,9 +250,6 @@ function PdfFillDialog({
         <div className="space-y-4">
           <p className="text-[15px] text-muted-foreground">
             Sube un archivo con el programa y la IA extraerá los días, ciudades y descripciones.
-            {existingDaysCount > 0 && (
-              <span className="font-medium"> El itinerario ya tiene {existingDaysCount} días. Los nuevos se añadirán al final.</span>
-            )}
           </p>
 
           <input ref={fileInputRef} type="file" accept=".pdf,.txt,.doc,.docx,.md,.xlsx" className="hidden" onChange={handleFile} />
@@ -421,7 +417,9 @@ export default function ItineraryDetail() {
           {itinerary.active === false && <EstadoBadge tone="duna" label="Inactivo" />}
         </span>}
         actions={<>
-          <Button type="button" variant="secondary" onClick={() => setPdfFillOpen(true)}><FileUp /> Rellenar desde archivo</Button>
+          <Button type="button" variant="secondary" disabled={daysLoading} onClick={() => setPdfFillOpen(true)}>
+            <FileUp /> {days?.length ? "Actualizar con un documento" : "Rellenar desde archivo"}
+          </Button>
           <Button asChild><Link href="/trips/new"><Plus /> Crear viaje</Link></Button>
           {canManage && (
             <BoRowMenu name={itinerary.name} items={[
@@ -449,13 +447,9 @@ export default function ItineraryDetail() {
         />
       </BoColumns>
 
-      {pdfFillOpen && (
-        <PdfFillDialog
-          itineraryId={itineraryId}
-          existingDaysCount={days?.length ?? 0}
-          onClose={() => setPdfFillOpen(false)}
-        />
-      )}
+      {pdfFillOpen && (days?.length
+        ? <DocumentUpdateDialog target={{ type: "itinerary", id: itineraryId }} onClose={() => setPdfFillOpen(false)} />
+        : <PdfFillDialog itineraryId={itineraryId} onClose={() => setPdfFillOpen(false)} />)}
 
       {deleteConfirmOpen && (
         <Dialog open onOpenChange={v => !v && setDeleteConfirmOpen(false)}>

@@ -2131,6 +2131,46 @@ export interface ParsePdfInput {
   fileName: string;
 }
 
+/**
+ * Opaque payload, sent back as is to the apply endpoint
+ */
+export type DocumentChangeChange = { [key: string]: unknown };
+
+export interface DocumentChange {
+  id: string;
+  /**
+     * Null for changes to the whole trip (dates, flights)
+     * @nullable
+     */
+  dayNumber: number | null;
+  title: string;
+  /** @nullable */
+  before: string | null;
+  /** @nullable */
+  after: string | null;
+  /** Whether the change should be offered as already checked */
+  selected: boolean;
+  /** Opaque payload, sent back as is to the apply endpoint */
+  change: DocumentChangeChange;
+}
+
+export interface DocumentUpdatePreview {
+  changes: DocumentChange[];
+  /** Existing days the document does not mention (never removed) */
+  missingDays: number[];
+  documentDays: number;
+}
+
+export type DocumentUpdateApplyInputChangesItem = { [key: string]: unknown };
+
+export interface DocumentUpdateApplyInput {
+  changes: DocumentUpdateApplyInputChangesItem[];
+}
+
+export interface DocumentUpdateResult {
+  applied: number;
+}
+
 export interface ParsedHotel {
   name: string;
   guaranteed?: boolean;

@@ -4,13 +4,14 @@ import {
   useListMyTrips, useGetMyTrip, getGetMyTripQueryKey,
   useDeleteTrip, useLeaveTrip, useDismissTrip,
 } from "@workspace/api-client-react";
-import type { TravelerTrip, TravelerTripStatus } from "@workspace/api-client-react";
+import type { TravelerTrip } from "@workspace/api-client-react";
 import { AlertTriangle, BedDouble, ChevronDown, ChevronRight, LogOut, MoreHorizontal, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LugendoCompass } from "@/components/logo";
-import { EstadoBadge, type EstadoTone } from "@/components/estado-badge";
+import { EstadoBadge } from "@/components/estado-badge";
 import { CoverScrim, DayProgress, TripCover } from "@/components/trip-scene";
 import { currentDayNumber, daysUntil, formatTripRange, isTripUnderway, nowHHMM, tripLength } from "@/lib/trip-dates";
+import { travelerTripStatus } from "@/lib/trip-status";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
@@ -22,14 +23,6 @@ import {
   AlertDialogContent, AlertDialogDescription, AlertDialogFooter,
   AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-
-const STATUS: Record<TravelerTripStatus, { tone: EstadoTone; label: string }> = {
-  draft:     { tone: "duna", label: "Próximamente" },
-  scheduled: { tone: "indigo", label: "Programado" },
-  active:    { tone: "green", label: "En curso" },
-  finished:  { tone: "duna", label: "Finalizado" },
-  cancelled: { tone: "red", label: "Cancelado" },
-};
 
 type TripAction =
   | { type: "delete"; trip: TravelerTrip }
@@ -119,7 +112,7 @@ function TripCard({ trip, isOwner, onAction }: { trip: TravelerTrip; isOwner: bo
   const isCancelled = trip.status === "cancelled";
   // Un viaje cancelado por quien lo organiza ya no se abre: solo se puede quitar de la lista.
   const isClosed = isCancelled && !isOwner;
-  const s = STATUS[trip.status] ?? STATUS.draft;
+  const s = travelerTripStatus(trip);
   const wait = daysUntil(trip.startDate);
   const soon = !isCancelled && trip.status !== "finished" && wait > 0 && wait <= 120;
 

@@ -6,6 +6,26 @@ Marca cada ítem a medida que lo pruebes. Actualiza este archivo cuando una feat
 
 ## Sprint actual
 
+### #183 — Actualizar un itinerario o viaje con un documento nuevo (2026-12-26)
+> Lo marcado se comprobó con datos inventados en memoria y una API simulada. La lectura con la IA real no se pudo probar en local: la clave de OpenAI de `artifacts/api-server/.env` da error 401.
+- [x] Permisos: personal de la agencia en sus viajes e itinerarios, y quien creó un viaje personal; invitados y compartidos, no
+- [x] Comparar no guarda nada; se guardan solo los cambios marcados y repetir la petición no duplica
+- [x] Fechas, vuelos (conserva el localizador), ciudades, transporte, descripciones, comidas, hoteles, actividades nuevas, movidas y con otra hora, días nuevos
+- [x] Las actividades por libre no se comparan ni se tocan; los días que faltan en el documento no se borran
+- [x] Un hotel del catálogo común no se modifica: se guarda una copia con los datos nuevos
+- [x] Pantallas en móvil y escritorio: subir, pegar texto, revisar, error y sin cambios
+- [ ] Con un documento real, viajero: menú "…" del viaje → "Actualizar con un documento"
+- [ ] Con un documento real, agencia: en la ficha de un viaje y en la de un itinerario con días
+- [ ] Los viajeros de un viaje de agencia reciben un solo email al guardar
+- [ ] El alta con documento ("Nuevo viaje" y "Rellenar desde archivo") sigue funcionando
+
+### Fix: estado y sección de los viajes del viajero (2026-12-26)
+- [x] Un viaje cuya fecha ya pasó muestra "Finalizado", no "Próximamente" ni "Programado"
+- [x] Al cambiar las fechas, el viaje pasa solo a Próximos o a Realizados; los compartidos no se mueven
+- [x] Un viaje programado pasa a Realizados al terminar, salvo que se guarde a mano en Programado después
+- [x] Los viajes que cruzan de año muestran los dos años
+- [ ] Corregir las fechas de Uganda y de Senegal y ver que cada uno cambia de sección
+
 ### #182 — Rediseño visual, fase 2: back office (2026-12-26)
 > Rama `feat/rediseno-web-backoffice`, que parte de `feat/rediseno-web-viajero`; sin fusionar. Solo frontend. Lo marcado como visto se comprobó con una API simulada de solo lectura, no con datos reales.
 - [x] `typecheck` y build del frontend correctos

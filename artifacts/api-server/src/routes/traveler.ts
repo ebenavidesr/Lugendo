@@ -40,7 +40,7 @@ import { repositionDay, shiftTripNotesForReposition } from "../lib/day-renumberi
 import { sendTripShareInvitationEmail } from "../lib/email";
 import { PUBLIC_APP_URL } from "../lib/publicUrl";
 import {
-  defaultDateBasedClassification, ensureTripClassification,
+  currentClassification, defaultDateBasedClassification, ensureTripClassification, reclassifyTripByDates,
   ensureTripClassificationByDates, getTripClassification, setTripClassification,
 } from "../lib/trip-classification";
 import { tripClassificationsTable } from "@workspace/db";
@@ -80,7 +80,7 @@ const COLD_INVITE_TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const router: IRouter = Router();
 
 // ─── Helper: copy itinerary_days + activities + hotels → trip_days ────────────
-async function copyItineraryDaysToTrip(tripId: number, itineraryId: number, creatorUserId: number): Promise<Array<typeof tripDaysTable.$inferSelect>> {
+export async function copyItineraryDaysToTrip(tripId: number, itineraryId: number, creatorUserId: number): Promise<Array<typeof tripDaysTable.$inferSelect>> {
   // Guard: return existing trip_days if already migrated
   const existing = await db
     .select()
@@ -152,7 +152,7 @@ function serializeDayHotel(r: {
   return { id: r.id, hotelId: r.hotelId, hotelName: r.hotelName, hotelCity: r.hotelCity, hotelAddress: r.hotelAddress, hotelPhone: r.hotelPhone, hotelWebsite: r.hotelWebsite, segment: r.segment, createdAt: r.createdAt.toISOString() };
 }
 
-async function getTravelerDayHotelMap(dayIds: number[], kind: "trip" | "itinerary") {
+export async function getTravelerDayHotelMap(dayIds: number[], kind: "trip" | "itinerary") {
   if (dayIds.length === 0) return {} as Record<number, ReturnType<typeof serializeDayHotel>[]>;
   const table = kind === "trip" ? tripDayHotelsTable : itineraryDayHotelsTable;
   const idCol = kind === "trip" ? tripDayHotelsTable.tripDayId : itineraryDayHotelsTable.itineraryDayId;
@@ -281,7 +281,7 @@ async function getTripDayActivityMap(dayIds: number[], currentUserId: number, tr
 // activity's startTime (matched by activityId + day_number). This handles the
 // common case where the admin adds/edits data on the itinerary AFTER the trip
 // was already created and copied.
-async function mergeItineraryFallbacks(
+export async function mergeItineraryFallbacks(
   itineraryId: number | null,
   tripDays: Array<typeof tripDaysTable.$inferSelect>,
   hotelMap: Record<number, ReturnType<typeof serializeDayHotel>[]>,
@@ -510,10 +510,10 @@ router.get("/me/trips", requireRoles("traveler"), async (req, res): Promise<void
     ));
 
   const classificationRows = await db
-    .select({ tripId: tripClassificationsTable.tripId, classification: tripClassificationsTable.classification })
+    .select({ tripId: tripClassificationsTable.tripId, classification: tripClassificationsTable.classification, updatedAt: tripClassificationsTable.updatedAt })
     .from(tripClassificationsTable)
     .where(eq(tripClassificationsTable.userId, userId));
-  const classificationByTripId = new Map(classificationRows.map(r => [r.tripId, r.classification]));
+  const classificationByTripId = new Map(classificationRows.map(r => [r.tripId, r]));
 
   const trips = [];
 
@@ -526,7 +526,7 @@ router.get("/me/trips", requireRoles("traveler"), async (req, res): Promise<void
       agencyName: null,
       agencyLogoUrl: null,
       countries: [],
-      classification: classificationByTripId.get(row.id) ?? defaultDateBasedClassification(row.startDate, row.endDate),
+      classification: currentClassification(classificationByTripId.get(row.id), row.startDate, row.endDate) ?? defaultDateBasedClassification(row.startDate, row.endDate),
       createdAt: row.createdAt.toISOString(),
     });
   }
@@ -544,7 +544,7 @@ router.get("/me/trips", requireRoles("traveler"), async (req, res): Promise<void
       agencyLogoUrl: row.agencyLogoUrl ?? null,
       // A "member" share defaults to date-based classification if none was recorded yet
       // (agency invite or #141 Miembro); a "guest" always defaults to "compartido" (#140).
-      classification: classificationByTripId.get(row.id)
+      classification: currentClassification(classificationByTripId.get(row.id), row.startDate, row.endDate)
         ?? (memberType === "member" ? defaultDateBasedClassification(row.startDate, row.endDate) : "compartido"),
       createdAt: row.createdAt.toISOString(),
     });
@@ -747,7 +747,7 @@ router.get("/me/trips/:tripId", requireRoles("traveler"), async (req, res): Prom
     }
   }
 
-  const classification = (await getTripClassification(userId, tripId))
+  const classification = currentClassification(await getTripClassification(userId, tripId), row.startDate, row.endDate)
     ?? (ownedTrip || myMemberType === "member" ? defaultDateBasedClassification(row.startDate, row.endDate) : "compartido");
 
   res.json({
@@ -841,6 +841,7 @@ router.patch("/me/trips/:tripId", requireRoles("traveler"), validate(PersonalTri
   }
 
   await db.update(tripsTable).set(updateData).where(eq(tripsTable.id, tripId));
+  if (startDate !== undefined || endDate !== undefined) await reclassifyTripByDates(tripId);
 
   // Return updated detail
   const [updated] = await db

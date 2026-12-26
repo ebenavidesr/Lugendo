@@ -1,6 +1,6 @@
 import { useState, useCallback, type ReactNode } from "react";
 import { Link, useParams, useLocation, useSearch } from "wouter";
-import { BedDouble, ChevronLeft, ChevronRight, FileText, ListChecks, Luggage, Plus, ShieldCheck, Sparkles, StickyNote, Users, type LucideIcon } from "lucide-react";
+import { BedDouble, ChevronLeft, ChevronRight, FileText, FileUp, ListChecks, Luggage, Plus, ShieldCheck, Sparkles, StickyNote, Users, type LucideIcon } from "lucide-react";
 import {
   useGetMyTrip, useUpdateMyTrip, useUpdateTripDay, useCreateTripDay, useDeleteTripDay,
   useGetMyTripChecklist, useListTripDocuments, useUpdateMyTripClassification, useUseSharedTripAsTemplate,
@@ -8,6 +8,7 @@ import {
 import type { TravelerTripDetailStatus, TransportMode, TravelerTripClassification } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
 import { TripDetailHeader } from "@/components/trip-detail-header";
+import { DocumentUpdateDialog } from "@/components/document-update-dialog";
 import { TripDayCard, type DayEditData } from "@/components/trip-day-card";
 import { TripTravelersTab, TripPhotoSharesSection } from "@/components/trip-travelers-tab";
 import { TripCompanionsList } from "@/components/trip-companions-list";
@@ -117,6 +118,7 @@ export default function TravelerTrip() {
     if (!options?.replace) window.scrollTo(0, 0);
   }, [navigate, tripId]);
   const [editMode, setEditMode] = useState(false);
+  const [documentUpdateOpen, setDocumentUpdateOpen] = useState(false);
 
   const isOwner = !!(trip && user && trip.ownerId === user.id);
   // Un viaje de agencia solo lo edita la agencia, aunque la invitación lleve permiso completo.
@@ -313,8 +315,10 @@ export default function TravelerTrip() {
         onEditClick={() => { setEditMode(v => !v); if (view !== "ruta") setView("ruta"); }}
         onOpenTravelers={() => setView("viajeros")}
         onOpenMap={() => setView("mapa")}
+        onUpdateFromDocument={isOwner && trip.isPersonal ? () => setDocumentUpdateOpen(true) : undefined}
         onClassificationChange={handleClassificationChange}
       />
+      {documentUpdateOpen && <DocumentUpdateDialog target={{ type: "trip", id: tripId }} onClose={() => setDocumentUpdateOpen(false)} />}
 
       <div className="px-4 py-5 lg:px-8 lg:pb-10 max-w-[1080px] space-y-5">
         <nav aria-label="Secciones del viaje" className="flex w-full sm:max-w-[420px] p-1 rounded-full" style={{ background: "var(--duna)" }}>
@@ -363,7 +367,12 @@ export default function TravelerTrip() {
         {/* Inline edit panel for personal trips */}
         {canEditPersonal && editMode && (
           <div className="rounded-[22px] bg-card p-5 space-y-4">
-            <h2 className="text-[20px] leading-[25px] font-medium">Datos del viaje</h2>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-[20px] leading-[25px] font-medium">Datos del viaje</h2>
+              {isOwner && (
+                <Button variant="secondary" className="min-h-11" onClick={() => setDocumentUpdateOpen(true)}><FileUp /> Actualizar con un documento</Button>
+              )}
+            </div>
 
             <div className="space-y-3">
               <div>

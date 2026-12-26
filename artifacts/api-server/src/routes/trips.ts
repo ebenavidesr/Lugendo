@@ -25,6 +25,7 @@ import { buildAdvisoryUrl } from "../lib/travel-advisory-scraper";
 import { geocodeCity } from "../lib/geocoding";
 import { PUBLIC_APP_URL } from "../lib/publicUrl";
 import { closeDayGap, repositionDay, shiftTripNotesForDayRemoval, shiftTripNotesForReposition } from "../lib/day-renumbering";
+import { reclassifyTripByDates } from "../lib/trip-classification";
 import { sanitizeNoteHtml } from "../lib/sanitize";
 
 const objectStorage = new ObjectStorageService();
@@ -34,7 +35,7 @@ const router: IRouter = Router();
 // Fire-and-forget notification to every traveler who has accepted an invitation to this
 // trip, whenever agency staff (not a traveler self-editing their own personal trip) changes
 // dates, hotels, or activities. No-op for trips without an agency (personal trips).
-async function notifyTripUpdated(tripId: number, changeDescription: string, onError: (err: unknown) => void): Promise<void> {
+export async function notifyTripUpdated(tripId: number, changeDescription: string, onError: (err: unknown) => void): Promise<void> {
   try {
     const [tripRow] = await db
       .select({ name: tripsTable.name, agencyId: tripsTable.agencyId })
@@ -190,7 +191,7 @@ function isAgencyStaffRole(role: string | undefined): boolean {
 // narrower tier than verifyTripDayAccess's broad "can reach this trip day" check -- it
 // deliberately excludes accepted invitations and trip_shares (even permission="full"), per the
 // #151 decision that a full-permission share does not grant rights over included activities.
-function isTripCreator(
+export function isTripCreator(
   trip: { agencyId: number | null; ownerId: number | null },
   session: { userId: number; role: string | undefined; agencyId: number | null | undefined },
 ): boolean {
@@ -1351,6 +1352,7 @@ router.patch("/trips/:tripId", requireRoles("admin", "manager", "agent", "adviso
   const [before] = await db.select({ startDate: tripsTable.startDate, endDate: tripsTable.endDate }).from(tripsTable).where(eq(tripsTable.id, id));
   const [trip] = await db.update(tripsTable).set(fields).where(eq(tripsTable.id, id)).returning();
   if (!trip) { res.status(404).json({ error: "Not found" }); return; }
+  if (fields.startDate !== undefined || fields.endDate !== undefined) await reclassifyTripByDates(id);
   res.json(serializeTrip({ ...trip, itineraryName: null, invitedCount: 0, acceptedCount: 0 }));
 
   const changes: string[] = [];

@@ -604,3 +604,47 @@ export const TravelProfileVisibilityUpdateSchema = z.object({
 export const TravelerTagInputSchema = z.object({
   tagId: z.number().int().positive(),
 });
+
+// ─── Actualizar con un documento (#183) ─────────────────────────────────────
+
+export const DocumentUpdatePreviewSchema = z.object({
+  fileBase64: z.string().min(1),
+  fileName: z.string().min(1).max(255),
+});
+
+const docDay = z.number().int().min(1).max(366);
+const docName = z.string().trim().min(1).max(300);
+const docText = z.string().max(10000).nullable().optional();
+const docShort = z.string().max(300).nullable().optional();
+const docIsoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const docTime = z.string().regex(/^\d{2}:\d{2}$/).nullable().optional();
+
+const docRoute = { cityFrom: docShort, cityTo: docShort, cityFromCountry: docShort, cityToCountry: docShort };
+const docHotel = {
+  name: docName, address: docShort, phone: docShort,
+  guaranteed: z.boolean().optional(), alternatives: z.array(z.string().max(300)).max(20).optional(), reviewManually: z.boolean().optional(),
+};
+const docActivity = { name: docName, startTime: docTime, notes: docText, activityType: docShort };
+
+export const DocumentUpdateOpSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("dates"), startDate: docIsoDate, endDate: docIsoDate }),
+  z.object({ type: z.literal("flights"), direction: z.enum(["outbound", "return"]), legs: z.array(FlightLegSchema).min(1).max(20) }),
+  z.object({
+    type: z.literal("addDay"), dayNumber: docDay, ...docRoute,
+    transport: TransportModeSchema, description: docText, meals: docShort,
+    hotel: z.object(docHotel).nullable().optional(), activities: z.array(z.object(docActivity)).max(50),
+  }),
+  z.object({ type: z.literal("route"), dayNumber: docDay, ...docRoute }),
+  z.object({ type: z.literal("transport"), dayNumber: docDay, value: TransportModeSchema.unwrap().unwrap() }),
+  z.object({ type: z.literal("description"), dayNumber: docDay, value: z.string().min(1).max(10000) }),
+  z.object({ type: z.literal("meals"), dayNumber: docDay, value: z.string().min(1).max(300) }),
+  z.object({ type: z.literal("hotel"), dayNumber: docDay, ...docHotel, replaces: z.array(z.string().max(300)).max(10) }),
+  z.object({ type: z.literal("addActivity"), dayNumber: docDay, ...docActivity }),
+  z.object({ type: z.literal("updateActivity"), dayNumber: docDay, name: docName, startTime: docTime, notes: docText }),
+  z.object({ type: z.literal("moveActivity"), dayNumber: docDay, fromDay: docDay, name: docName, startTime: docTime }),
+  z.object({ type: z.literal("removeActivity"), dayNumber: docDay, name: docName }),
+]);
+
+export const DocumentUpdateApplySchema = z.object({
+  changes: z.array(DocumentUpdateOpSchema).min(1, "Marca al menos un cambio").max(1000),
+});

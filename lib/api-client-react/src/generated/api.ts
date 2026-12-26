@@ -54,6 +54,9 @@ import type {
   DeleteTripResult,
   DestinationDescribeInput,
   DestinationDescribeResult,
+  DocumentUpdateApplyInput,
+  DocumentUpdatePreview,
+  DocumentUpdateResult,
   ForgotPasswordInput,
   GetMyTripMap200,
   GetTripDocumentDownloadUrl200,
@@ -11606,6 +11609,294 @@ export const useParseItineraryPdf = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getParseItineraryPdfMutationOptions(options));
+    }
+
+export const getPreviewTripDocumentUpdateUrl = (tripId: number,) => {
+
+
+
+
+  return `/api/trips/${tripId}/document-update/preview`
+}
+
+/**
+ * @summary Compare a new document against a trip and propose changes (saves nothing)
+ */
+export const previewTripDocumentUpdate = async (tripId: number,
+    parsePdfInput: ParsePdfInput, options?: RequestInit): Promise<DocumentUpdatePreview> => {
+
+  return customFetch<DocumentUpdatePreview>(getPreviewTripDocumentUpdateUrl(tripId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      parsePdfInput,)
+  }
+);}
+
+
+
+
+export const getPreviewTripDocumentUpdateMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof previewTripDocumentUpdate>>, TError,{tripId: number;data: BodyType<ParsePdfInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof previewTripDocumentUpdate>>, TError,{tripId: number;data: BodyType<ParsePdfInput>}, TContext> => {
+
+const mutationKey = ['previewTripDocumentUpdate'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof previewTripDocumentUpdate>>, {tripId: number;data: BodyType<ParsePdfInput>}> = (props) => {
+          const {tripId,data} = props ?? {};
+
+          return  previewTripDocumentUpdate(tripId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PreviewTripDocumentUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof previewTripDocumentUpdate>>>
+    export type PreviewTripDocumentUpdateMutationBody = BodyType<ParsePdfInput>
+    export type PreviewTripDocumentUpdateMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Compare a new document against a trip and propose changes (saves nothing)
+ */
+export const usePreviewTripDocumentUpdate = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof previewTripDocumentUpdate>>, TError,{tripId: number;data: BodyType<ParsePdfInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof previewTripDocumentUpdate>>,
+        TError,
+        {tripId: number;data: BodyType<ParsePdfInput>},
+        TContext
+      > => {
+      return useMutation(getPreviewTripDocumentUpdateMutationOptions(options));
+    }
+
+export const getApplyTripDocumentUpdateUrl = (tripId: number,) => {
+
+
+
+
+  return `/api/trips/${tripId}/document-update/apply`
+}
+
+/**
+ * @summary Apply the selected document changes to a trip
+ */
+export const applyTripDocumentUpdate = async (tripId: number,
+    documentUpdateApplyInput: DocumentUpdateApplyInput, options?: RequestInit): Promise<DocumentUpdateResult> => {
+
+  return customFetch<DocumentUpdateResult>(getApplyTripDocumentUpdateUrl(tripId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      documentUpdateApplyInput,)
+  }
+);}
+
+
+
+
+export const getApplyTripDocumentUpdateMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof applyTripDocumentUpdate>>, TError,{tripId: number;data: BodyType<DocumentUpdateApplyInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof applyTripDocumentUpdate>>, TError,{tripId: number;data: BodyType<DocumentUpdateApplyInput>}, TContext> => {
+
+const mutationKey = ['applyTripDocumentUpdate'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof applyTripDocumentUpdate>>, {tripId: number;data: BodyType<DocumentUpdateApplyInput>}> = (props) => {
+          const {tripId,data} = props ?? {};
+
+          return  applyTripDocumentUpdate(tripId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ApplyTripDocumentUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof applyTripDocumentUpdate>>>
+    export type ApplyTripDocumentUpdateMutationBody = BodyType<DocumentUpdateApplyInput>
+    export type ApplyTripDocumentUpdateMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Apply the selected document changes to a trip
+ */
+export const useApplyTripDocumentUpdate = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof applyTripDocumentUpdate>>, TError,{tripId: number;data: BodyType<DocumentUpdateApplyInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof applyTripDocumentUpdate>>,
+        TError,
+        {tripId: number;data: BodyType<DocumentUpdateApplyInput>},
+        TContext
+      > => {
+      return useMutation(getApplyTripDocumentUpdateMutationOptions(options));
+    }
+
+export const getPreviewItineraryDocumentUpdateUrl = (itineraryId: number,) => {
+
+
+
+
+  return `/api/itineraries/${itineraryId}/document-update/preview`
+}
+
+/**
+ * @summary Compare a new document against an itinerary and propose changes (saves nothing)
+ */
+export const previewItineraryDocumentUpdate = async (itineraryId: number,
+    parsePdfInput: ParsePdfInput, options?: RequestInit): Promise<DocumentUpdatePreview> => {
+
+  return customFetch<DocumentUpdatePreview>(getPreviewItineraryDocumentUpdateUrl(itineraryId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      parsePdfInput,)
+  }
+);}
+
+
+
+
+export const getPreviewItineraryDocumentUpdateMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof previewItineraryDocumentUpdate>>, TError,{itineraryId: number;data: BodyType<ParsePdfInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof previewItineraryDocumentUpdate>>, TError,{itineraryId: number;data: BodyType<ParsePdfInput>}, TContext> => {
+
+const mutationKey = ['previewItineraryDocumentUpdate'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof previewItineraryDocumentUpdate>>, {itineraryId: number;data: BodyType<ParsePdfInput>}> = (props) => {
+          const {itineraryId,data} = props ?? {};
+
+          return  previewItineraryDocumentUpdate(itineraryId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PreviewItineraryDocumentUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof previewItineraryDocumentUpdate>>>
+    export type PreviewItineraryDocumentUpdateMutationBody = BodyType<ParsePdfInput>
+    export type PreviewItineraryDocumentUpdateMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Compare a new document against an itinerary and propose changes (saves nothing)
+ */
+export const usePreviewItineraryDocumentUpdate = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof previewItineraryDocumentUpdate>>, TError,{itineraryId: number;data: BodyType<ParsePdfInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof previewItineraryDocumentUpdate>>,
+        TError,
+        {itineraryId: number;data: BodyType<ParsePdfInput>},
+        TContext
+      > => {
+      return useMutation(getPreviewItineraryDocumentUpdateMutationOptions(options));
+    }
+
+export const getApplyItineraryDocumentUpdateUrl = (itineraryId: number,) => {
+
+
+
+
+  return `/api/itineraries/${itineraryId}/document-update/apply`
+}
+
+/**
+ * @summary Apply the selected document changes to an itinerary
+ */
+export const applyItineraryDocumentUpdate = async (itineraryId: number,
+    documentUpdateApplyInput: DocumentUpdateApplyInput, options?: RequestInit): Promise<DocumentUpdateResult> => {
+
+  return customFetch<DocumentUpdateResult>(getApplyItineraryDocumentUpdateUrl(itineraryId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      documentUpdateApplyInput,)
+  }
+);}
+
+
+
+
+export const getApplyItineraryDocumentUpdateMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof applyItineraryDocumentUpdate>>, TError,{itineraryId: number;data: BodyType<DocumentUpdateApplyInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof applyItineraryDocumentUpdate>>, TError,{itineraryId: number;data: BodyType<DocumentUpdateApplyInput>}, TContext> => {
+
+const mutationKey = ['applyItineraryDocumentUpdate'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof applyItineraryDocumentUpdate>>, {itineraryId: number;data: BodyType<DocumentUpdateApplyInput>}> = (props) => {
+          const {itineraryId,data} = props ?? {};
+
+          return  applyItineraryDocumentUpdate(itineraryId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ApplyItineraryDocumentUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof applyItineraryDocumentUpdate>>>
+    export type ApplyItineraryDocumentUpdateMutationBody = BodyType<DocumentUpdateApplyInput>
+    export type ApplyItineraryDocumentUpdateMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Apply the selected document changes to an itinerary
+ */
+export const useApplyItineraryDocumentUpdate = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof applyItineraryDocumentUpdate>>, TError,{itineraryId: number;data: BodyType<DocumentUpdateApplyInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof applyItineraryDocumentUpdate>>,
+        TError,
+        {itineraryId: number;data: BodyType<DocumentUpdateApplyInput>},
+        TContext
+      > => {
+      return useMutation(getApplyItineraryDocumentUpdateMutationOptions(options));
     }
 
 export const getListDayActivitiesUrl = (itineraryId: number,

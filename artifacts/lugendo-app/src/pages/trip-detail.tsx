@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useParams } from "wouter";
-import { Hotel, UserPlus, Users } from "lucide-react";
+import { FileUp, Hotel, UserPlus, Users } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -9,6 +9,7 @@ import {
   useGetTripTravelAdvisories,
 } from "@workspace/api-client-react";
 import type { TripDetailStatus, InvitationStatus } from "@workspace/api-client-react";
+import { DocumentUpdateDialog } from "@/components/document-update-dialog";
 import { DayListPanel } from "@/components/day-list-panel";
 import { DayHotelPanel } from "@/components/day-hotel-panel";
 import { AgencyTripDocuments } from "@/components/agency-trip-documents";
@@ -96,6 +97,7 @@ export default function TripDetail() {
   const params = useParams<{ id: string }>();
   const tripId = parseInt(params.id ?? "0");
   const [tab, setTab] = useState<Tab>("program");
+  const [documentUpdateOpen, setDocumentUpdateOpen] = useState(false);
   const [hotelBulkOpen, setHotelBulkOpen] = useState(false);
   const { data: trip, isLoading } = useGetTrip(tripId);
   const { data: advisories, isLoading: isLoadingAdvisories } = useGetTripTravelAdvisories(tripId);
@@ -200,9 +202,12 @@ export default function TripDetail() {
             <SelectTrigger aria-label="Estado del viaje" className="h-10 w-auto min-w-[150px] rounded-full px-4 text-[15px]"><SelectValue /></SelectTrigger>
             <SelectContent>{TRIP_STATUS_OPTIONS.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent>
           </Select>
+          <Button type="button" variant="secondary" onClick={() => setDocumentUpdateOpen(true)}><FileUp /> Actualizar con un documento</Button>
           <Button type="button" onClick={goToInvite}><UserPlus /> Invitar viajeros</Button>
         </>}
       />
+
+      {documentUpdateOpen && <DocumentUpdateDialog target={{ type: "trip", id: tripId }} notifiesTravelers={trip.agencyId != null} onClose={() => setDocumentUpdateOpen(false)} />}
 
       <BoSegmented label="Secciones del viaje" value={tab} onChange={setTab} options={TABS} />
 

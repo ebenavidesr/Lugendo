@@ -1,4 +1,4 @@
-import { eq, and, sql } from "drizzle-orm";
+import { eq, and, inArray, sql } from "drizzle-orm";
 import { db, tripClassificationsTable, tripsTable, type TripClassificationValue } from "@workspace/db";
 
 // Default classification for a trip the user owns or was invited to by an agency:
@@ -58,10 +58,40 @@ export async function setTripClassification(userId: number, tripId: number, clas
     });
 }
 
-export async function getTripClassification(userId: number, tripId: number): Promise<TripClassificationValue | null> {
+// Al cambiar las fechas de un viaje, lo que cada persona tuviera guardado como programado o
+// realizado puede haber dejado de ser verdad. "compartido" no depende de las fechas.
+export async function reclassifyTripByDates(tripId: number): Promise<void> {
+  const [trip] = await db
+    .select({ startDate: tripsTable.startDate, endDate: tripsTable.endDate })
+    .from(tripsTable)
+    .where(eq(tripsTable.id, tripId));
+  if (!trip) return;
+  await db
+    .update(tripClassificationsTable)
+    .set({ classification: defaultDateBasedClassification(trip.startDate, trip.endDate), updatedAt: new Date() })
+    .where(and(
+      eq(tripClassificationsTable.tripId, tripId),
+      inArray(tripClassificationsTable.classification, ["programado", "realizado"]),
+    ));
+}
+
+export interface StoredClassification { classification: TripClassificationValue; updatedAt: Date }
+
+// Lo guardado como "programado" caduca cuando el viaje termina. Si alguien lo eligió después de
+// esa fecha, lo hizo a propósito desde "Guardar este viaje en", y se respeta.
+export function currentClassification(
+  stored: StoredClassification | null | undefined, startDate: string, endDate: string | null,
+): TripClassificationValue | null {
+  if (!stored) return null;
+  if (stored.classification !== "programado") return stored.classification;
+  const chosenAfterEnd = stored.updatedAt.toISOString().slice(0, 10) > (endDate ?? startDate).slice(0, 10);
+  return chosenAfterEnd ? "programado" : defaultDateBasedClassification(startDate, endDate);
+}
+
+export async function getTripClassification(userId: number, tripId: number): Promise<StoredClassification | null> {
   const [row] = await db
-    .select({ classification: tripClassificationsTable.classification })
+    .select({ classification: tripClassificationsTable.classification, updatedAt: tripClassificationsTable.updatedAt })
     .from(tripClassificationsTable)
     .where(and(eq(tripClassificationsTable.userId, userId), eq(tripClassificationsTable.tripId, tripId)));
-  return row?.classification ?? null;
+  return row ?? null;
 }

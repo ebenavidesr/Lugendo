@@ -1,26 +1,19 @@
-import { ChevronLeft, ChevronRight, Map as MapIcon, MoreHorizontal, Pencil, Share2, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, FileUp, Map as MapIcon, MoreHorizontal, Pencil, Share2, X } from "lucide-react";
 import { Link } from "wouter";
-import type { TravelerTripDetail, TravelerTripDetailStatus, TravelerTripClassification } from "@workspace/api-client-react";
+import type { TravelerTripDetail, TravelerTripClassification } from "@workspace/api-client-react";
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger,
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { EstadoBadge, type EstadoTone } from "@/components/estado-badge";
+import { EstadoBadge } from "@/components/estado-badge";
 import { CoverScrim, DayProgress, TripCover } from "@/components/trip-scene";
 import { currentDayNumber, daysUntil, formatTripRange, isTripUnderway, tripLength } from "@/lib/trip-dates";
+import { travelerTripStatus } from "@/lib/trip-status";
 import { cn } from "@/lib/utils";
 
 const CLASSIFICATION_LABELS: Record<TravelerTripClassification, string> = {
   programado: "Programado",
   realizado: "Realizado",
   compartido: "Compartido",
-};
-
-const STATUS: Record<TravelerTripDetailStatus, { tone: EstadoTone; label: string }> = {
-  draft:     { tone: "duna", label: "Próximamente" },
-  scheduled: { tone: "indigo", label: "Programado" },
-  active:    { tone: "green", label: "En curso" },
-  finished:  { tone: "duna", label: "Finalizado" },
-  cancelled: { tone: "red", label: "Cancelado" },
 };
 
 const roundButton = "inline-flex items-center justify-center gap-2 h-11 min-w-11 rounded-full text-[15px] font-medium text-white bg-[rgba(30,21,56,0.55)] hover:bg-[rgba(30,21,56,0.75)] transition-colors";
@@ -33,17 +26,19 @@ interface TripDetailHeaderProps {
   onEditClick: () => void;
   onOpenTravelers: () => void;
   onOpenMap: () => void;
+  /** Solo para quien creó un viaje personal. */
+  onUpdateFromDocument?: () => void;
   onClassificationChange: (classification: TravelerTripClassification) => void;
 }
 
 export function TripDetailHeader({
-  trip, canEdit, isOwner, editMode, onEditClick, onOpenTravelers, onOpenMap, onClassificationChange,
+  trip, canEdit, isOwner, editMode, onEditClick, onOpenTravelers, onOpenMap, onUpdateFromDocument, onClassificationChange,
 }: TripDetailHeaderProps) {
   const underway = isTripUnderway(trip);
   const day = currentDayNumber(trip.startDate);
   const total = tripLength(trip);
   const wait = daysUntil(trip.startDate);
-  const status = STATUS[trip.status] ?? STATUS.draft;
+  const status = travelerTripStatus(trip);
   const photo = (underway && trip.days.find(d => d.dayNumber === day)?.photoUrl) || trip.days.find(d => d.photoUrl)?.photoUrl;
   const travelers = trip.travelerCount ?? 1;
 
@@ -80,6 +75,14 @@ export function TripDetailHeader({
               <button className={roundButton} aria-label="Más opciones"><MoreHorizontal className="w-5 h-5" /></button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="rounded-[16px] p-1.5 min-w-[220px]">
+              {onUpdateFromDocument && (
+                <>
+                  <DropdownMenuItem className="min-h-11 text-[16px] gap-2.5 rounded-[12px]" onSelect={onUpdateFromDocument}>
+                    <FileUp className="w-4 h-4" /> Actualizar con un documento
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                </>
+              )}
               <DropdownMenuLabel className="text-[14px] font-normal" style={{ color: "var(--text-sec)" }}>Guardar este viaje en</DropdownMenuLabel>
               <DropdownMenuRadioGroup value={trip.classification} onValueChange={v => onClassificationChange(v as TravelerTripClassification)}>
                 {(Object.keys(CLASSIFICATION_LABELS) as TravelerTripClassification[]).map(key => (
