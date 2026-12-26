@@ -101,7 +101,7 @@ export function DocumentUpdateDialog({ target, notifiesTravelers = false, onClos
       setResult(preview);
       setSelected(new Set(preview.changes.filter(c => c.selected).map(c => c.id)));
     } catch (err) {
-      setError(getApiErrorMessage(err, "No se ha podido leer el documento. Vuelve a intentarlo."));
+      setError(getApiErrorMessage(err, "El servidor no ha respondido a tiempo. Vuelve a intentarlo o pega el texto del itinerario."));
     } finally {
       setBusy(null);
     }

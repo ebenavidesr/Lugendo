@@ -175,7 +175,9 @@ export function diffDocument(current: CurrentProgram, doc: ParsedDocument): { ch
     const start = isoDate(doc.startDate) ?? currentStart;
     const lastDay = addDays(start, numbers[numbers.length - 1] - 1);
     // Sin fecha de vuelta en el documento, solo se recalcula si cambia la salida o no caben los días.
-    const end = isoDate(doc.endDate) ?? (start !== currentStart || (currentEnd && lastDay > currentEnd) ? lastDay : currentEnd);
+    // Una vuelta anterior a la salida es una errata (p. ej. el año): como si no viniera.
+    const docEnd = isoDate(doc.endDate);
+    const end = (docEnd && docEnd >= start ? docEnd : null) ?? (start !== currentStart || (currentEnd && lastDay > currentEnd) ? lastDay : currentEnd);
     if (end && end >= start && (start !== currentStart || end !== currentEnd)) {
       const range = (s: string, e: string | null) => (e ? `${formatDate(s)} – ${formatDate(e)}` : formatDate(s));
       changes.push({

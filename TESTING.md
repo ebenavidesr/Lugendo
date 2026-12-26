@@ -14,6 +14,8 @@ Marca cada ítem a medida que lo pruebes. Actualiza este archivo cuando una feat
 - [x] Las actividades por libre no se comparan ni se tocan; los días que faltan en el documento no se borran
 - [x] Un hotel del catálogo común no se modifica: se guarda una copia con los datos nuevos
 - [x] Pantallas en móvil y escritorio: subir, pegar texto, revisar, error y sin cambios
+- [x] Si falla la lectura, el mensaje distingue la causa (clave o saldo de la IA, saturación, conexión, documento largo) con un código
+- [x] Una fecha de vuelta anterior a la salida (errata del documento) no impide actualizar las fechas
 - [ ] Con un documento real, viajero: menú "…" del viaje → "Actualizar con un documento"
 - [ ] Con un documento real, agencia: en la ficha de un viaje y en la de un itinerario con días
 - [ ] Los viajeros de un viaje de agencia reciben un solo email al guardar

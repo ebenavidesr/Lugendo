@@ -1,6 +1,6 @@
 import mammoth from "mammoth";
 import ExcelJS from "exceljs";
-import { openai } from "@workspace/integrations-openai-ai-server";
+import { openai, OpenAI } from "@workspace/integrations-openai-ai-server";
 
 // Lectura de un documento de viaje (PDF, Word, Excel o texto) con IA. La usan el alta de
 // itinerarios (parse-pdf) y la actualización de uno ya creado (#183).
@@ -85,6 +85,31 @@ function worksheetToMarkdownTable(worksheet: ExcelJS.Worksheet): string {
     `| ${header.map(() => "---").join(" | ")} |`,
     ...body.map(r => `| ${r.join(" | ")} |`),
   ].join("\n");
+}
+
+class TruncatedResponseError extends Error {}
+
+// Qué ha fallado, sin el detalle: ese queda en el registro, porque puede llevar datos de la
+// cuenta de OpenAI. El código entre paréntesis permite saber la causa sin abrir el registro.
+function readingError(err: unknown): { status: number; error: string } {
+  if (err instanceof TruncatedResponseError) {
+    return { status: 422, error: "El documento es demasiado largo para leerlo entero. Sube solo las páginas del itinerario o pega el texto. (IA-largo)" };
+  }
+  // Antes que APIError: los errores de conexión y de tiempo también lo son.
+  if (err instanceof OpenAI.APIConnectionError) {
+    return { status: 503, error: "El servicio que lee los documentos no responde. Prueba de nuevo en unos minutos. (IA-conexión)" };
+  }
+  if (err instanceof OpenAI.APIError) {
+    const code = typeof err.code === "string" ? err.code : "";
+    if (err.status === 401 || err.status === 403 || err.status === 404 || code === "insufficient_quota") {
+      return { status: 503, error: `La lectura de documentos no está disponible ahora mismo. No es un problema de tu archivo. (IA-${code === "insufficient_quota" ? "saldo" : err.status})` };
+    }
+    if (err.status === 429 || (err.status ?? 0) >= 500) {
+      return { status: 503, error: `El servicio que lee los documentos está saturado. Prueba de nuevo en unos minutos. (IA-${err.status})` };
+    }
+    return { status: 422, error: `No se ha podido leer este archivo. Prueba a pegar el texto del itinerario. (IA-${err.status ?? "error"})` };
+  }
+  return { status: 500, error: "No se ha podido leer el documento. Vuelve a intentarlo. (IA-respuesta)" };
 }
 
 export async function parseItineraryDocument(
@@ -245,7 +270,7 @@ Normaliza: "D" → "Desayuno"; "CE" o "C" → "Cena"; "D, CE" → "Desayuno y ce
 
 ## Otros
 - transport: mapea avión→plane, tren→train, ferry→ferry, barco→ship, autobús→bus, coche→self_drive, etc.
-- startDate/endDate: fechas explícitas del documento ("4 de agosto, 2026" → "2026-08-04"); null si no hay.
+- startDate/endDate: fechas explícitas del documento ("4 de agosto, 2026" → "2026-08-04"); null si no hay. Si el documento se contradice, manda el programa día a día con fechas sobre la portada, el contrato o el formulario.
 
 ## Validación final (antes de responder, verifica)
 - ¿numDays coincide con la duración declarada y con days.length?
@@ -278,6 +303,7 @@ Devuelve SOLO el objeto JSON, sin markdown ni explicaciones.`;
           },
         ],
       });
+      if (response.status === "incomplete") throw new TruncatedResponseError(response.incomplete_details?.reason);
       content = response.output_text || "{}";
     } else {
       const completion = await openai.chat.completions.create({
@@ -289,6 +315,7 @@ Devuelve SOLO el objeto JSON, sin markdown ni explicaciones.`;
           { role: "user", content: `Extrae el itinerario de este documento de viaje:\n\n${trimmedText}` },
         ],
       });
+      if (completion.choices[0]?.finish_reason === "length") throw new TruncatedResponseError("length");
       content = completion.choices[0]?.message?.content ?? "{}";
     }
 
@@ -312,7 +339,6 @@ Devuelve SOLO el objeto JSON, sin markdown ni explicaciones.`;
     return { ok: true, parsed };
   } catch (err) {
     log.error({ err }, "OpenAI parse error");
-    // El detalle queda en el registro: puede llevar datos de la cuenta de OpenAI.
-    return { ok: false, status: 500, error: "No se ha podido leer el documento. Vuelve a intentarlo." };
+    return { ok: false, ...readingError(err) };
   }
 }
