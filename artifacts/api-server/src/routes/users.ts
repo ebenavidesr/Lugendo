@@ -21,6 +21,12 @@ function serialize(u: typeof usersTable.$inferSelect, agencyIds?: number[]) {
   };
 }
 
+// Un usuario sin agencia no comparte agencia con nadie: sin la comprobación de nulo, dos
+// cuentas con agencyId null (p. ej. dos viajeros) contarían como "de la misma agencia".
+function isSameAgency(target: { agencyId: number | null }, sessionAgencyId: number | null | undefined): boolean {
+  return sessionAgencyId != null && target.agencyId === sessionAgencyId;
+}
+
 router.get("/users", requireAuth, async (req, res): Promise<void> => {
   const { role, agencyId } = req.session;
   let rows: (typeof usersTable.$inferSelect)[];
@@ -61,6 +67,10 @@ router.get("/users", requireAuth, async (req, res): Promise<void> => {
 
 router.post("/users", requireRoles("admin", "manager", "advisor"), validate(UserInputSchema), async (req, res): Promise<void> => {
   const { email, name, role, agencyId, password } = req.body;
+  if (req.session.role !== "admin" && role === "admin") {
+    res.status(403).json({ error: "Solo un administrador puede crear administradores" });
+    return;
+  }
   const targetAgencyId = req.session.role === "admin" ? (agencyId ?? req.session.agencyId) : req.session.agencyId;
   if (role !== "traveler" && !targetAgencyId) {
     res.status(400).json({ error: "agencyId es obligatorio para roles de agencia" });
@@ -100,7 +110,7 @@ router.get("/users/:userId", requireAuth, async (req, res): Promise<void> => {
   const id = parseInt(Array.isArray(req.params.userId) ? req.params.userId[0] : req.params.userId, 10);
   const [user] = await db.select().from(usersTable).where(eq(usersTable.id, id));
   if (!user) { res.status(404).json({ error: "Not found" }); return; }
-  if (req.session.role !== "admin" && user.agencyId !== req.session.agencyId) {
+  if (req.session.role !== "admin" && user.id !== req.session.userId && !isSameAgency(user, req.session.agencyId)) {
     res.status(403).json({ error: "Forbidden" }); return;
   }
   res.json(serialize(user));
@@ -109,6 +119,24 @@ router.get("/users/:userId", requireAuth, async (req, res): Promise<void> => {
 router.patch("/users/:userId", requireRoles("admin", "manager", "advisor"), validate(UserUpdateSchema), async (req, res): Promise<void> => {
   const id = parseInt(Array.isArray(req.params.userId) ? req.params.userId[0] : req.params.userId, 10);
   const { name, email, role, agencyId, active, status, password } = req.body;
+
+  if (req.session.role !== "admin") {
+    const [target] = await db
+      .select({ role: usersTable.role, agencyId: usersTable.agencyId })
+      .from(usersTable)
+      .where(eq(usersTable.id, id));
+    if (!target) { res.status(404).json({ error: "Not found" }); return; }
+    if (!isSameAgency(target, req.session.agencyId) || target.role === "admin") {
+      res.status(403).json({ error: "Forbidden" });
+      return;
+    }
+    // Con el email o la contraseña de otra persona se puede entrar en su cuenta, y la
+    // aprobación de registros es cosa del admin: esos campos no los toca nadie más.
+    if (role === "admin" || email !== undefined || password !== undefined || status !== undefined) {
+      res.status(403).json({ error: "Solo un administrador puede cambiar el email, la contraseña, la aprobación o dar el rol de administrador" });
+      return;
+    }
+  }
 
   const updateFields: Partial<typeof usersTable.$inferInsert> = {};
   if (name) updateFields.name = name;

@@ -1,19 +1,25 @@
 import { Router, type IRouter } from "express";
-import { eq, and, sql, gte } from "drizzle-orm";
+import { eq, and, sql, type SQL } from "drizzle-orm";
 import { db } from "@workspace/db";
 import {
   tripsTable, tripSharesTable, itinerariesTable, usersTable,
 } from "@workspace/db";
+import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { requireRoles } from "../middlewares/auth";
 import { getTripStatsForItineraries, summarizeTripStats, revenueModeForRole } from "../lib/itinerary-stats";
 
 const router: IRouter = Router();
 
+// Solo el admin ve todas las agencias. Cualquier otro rol ve la suya, y si no tiene
+// ninguna asignada no ve nada (antes, sin agencia se quedaba sin filtro y lo veía todo).
+function agencyScope(column: AnyPgColumn, role: string | undefined, agencyId: number | null | undefined): SQL | undefined {
+  if (role === "admin") return undefined;
+  return agencyId ? eq(column, agencyId) : sql`false`;
+}
+
 router.get("/dashboard/summary", requireRoles("admin", "manager", "agent", "advisor"), async (req, res): Promise<void> => {
   const { agencyId, role } = req.session;
-  const whereTrip = role === "admin" || !agencyId
-    ? undefined
-    : eq(tripsTable.agencyId, agencyId);
+  const whereTrip = agencyScope(tripsTable.agencyId, role, agencyId);
 
   const statusCounts = await db
     .select({
@@ -34,9 +40,10 @@ router.get("/dashboard/summary", requireRoles("admin", "manager", "agent", "advi
   }
 
   const [travelerCount] = await db
-    .select({ count: sql<number>`count(distinct shared_with_user_id)::int` })
+    .select({ count: sql<number>`count(distinct ${tripSharesTable.sharedWithUserId})::int` })
     .from(tripSharesTable)
-    .where(eq(tripSharesTable.origin, "agency"));
+    .innerJoin(tripsTable, eq(tripsTable.id, tripSharesTable.tripId))
+    .where(and(eq(tripSharesTable.origin, "agency"), whereTrip));
   const totalTravelers = travelerCount?.count ?? 0;
 
   const today = new Date().toISOString().slice(0, 10);
@@ -95,7 +102,8 @@ router.get("/dashboard/summary", requireRoles("admin", "manager", "agent", "advi
       acceptedAt: tripSharesTable.acceptedAt,
     })
     .from(tripSharesTable)
-    .where(eq(tripSharesTable.origin, "agency"))
+    .innerJoin(tripsTable, eq(tripsTable.id, tripSharesTable.tripId))
+    .where(and(eq(tripSharesTable.origin, "agency"), whereTrip))
     .orderBy(sql`${tripSharesTable.createdAt} desc`)
     .limit(10);
 
@@ -116,9 +124,7 @@ router.get("/dashboard/summary", requireRoles("admin", "manager", "agent", "advi
 
 router.get("/dashboard/itineraries", requireRoles("admin", "manager", "agent", "advisor"), async (req, res): Promise<void> => {
   const { agencyId, role } = req.session;
-  const whereItinerary = role === "admin" || !agencyId
-    ? undefined
-    : eq(itinerariesTable.agencyId, agencyId);
+  const whereItinerary = agencyScope(itinerariesTable.agencyId, role, agencyId);
 
   const itineraries = await db
     .select({ id: itinerariesTable.id, name: itinerariesTable.name, active: itinerariesTable.active })
