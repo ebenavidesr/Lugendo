@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
+import { OfflineNotice } from "@/components/offline-banner";
+import { useOffline } from "@/lib/offline";
 import { useGetMyTripMap } from "@workspace/api-client-react";
 import { Map as MapIcon, AlertTriangle } from "lucide-react";
 
@@ -56,6 +58,7 @@ export function TripMapTab({ tripId, onNavigateToDay }: TripMapTabProps) {
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const markersRef = useRef<mapboxgl.Marker[]>([]);
   const [mapReady, setMapReady] = useState(false);
+  const offline = useOffline();
 
   const waypoints = (data?.waypoints ?? []) as Waypoint[];
 
@@ -150,6 +153,8 @@ export function TripMapTab({ tripId, onNavigateToDay }: TripMapTabProps) {
   if (isLoading) {
     return <div className="h-[420px] bg-card border border-border rounded-[14px] animate-pulse" />;
   }
+
+  if (offline) return <OfflineNotice>El mapa necesita conexión. Las direcciones de cada día están en la ruta.</OfflineNotice>;
 
   if (!MAPBOX_TOKEN) {
     return (

@@ -11104,6 +11104,88 @@ export function useGetTripDocumentDownloadUrl<TData = Awaited<ReturnType<typeof 
 
 
 
+export const getGetTripDocumentContentUrl = (tripId: number,
+    documentId: number,) => {
+
+
+
+
+  return `/api/me/trips/${tripId}/documents/${documentId}/content`
+}
+
+/**
+ * @summary Stream a trip document from this same origin, so it can be saved for offline use
+ */
+export const getTripDocumentContent = async (tripId: number,
+    documentId: number, options?: RequestInit): Promise<Blob> => {
+
+  return customFetch<Blob>(getGetTripDocumentContentUrl(tripId,documentId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetTripDocumentContentQueryKey = (tripId: number,
+    documentId: number,) => {
+    return [
+    `/api/me/trips/${tripId}/documents/${documentId}/content`
+    ] as const;
+    }
+
+
+export const getGetTripDocumentContentQueryOptions = <TData = Awaited<ReturnType<typeof getTripDocumentContent>>, TError = ErrorType<void>>(tripId: number,
+    documentId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getTripDocumentContent>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetTripDocumentContentQueryKey(tripId,documentId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getTripDocumentContent>>> = ({ signal }) => getTripDocumentContent(tripId,documentId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(tripId && documentId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTripDocumentContent>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetTripDocumentContentQueryResult = NonNullable<Awaited<ReturnType<typeof getTripDocumentContent>>>
+export type GetTripDocumentContentQueryError = ErrorType<void>
+
+
+/**
+ * @summary Stream a trip document from this same origin, so it can be saved for offline use
+ */
+
+export function useGetTripDocumentContent<TData = Awaited<ReturnType<typeof getTripDocumentContent>>, TError = ErrorType<void>>(
+ tripId: number,
+    documentId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getTripDocumentContent>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetTripDocumentContentQueryOptions(tripId,documentId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
 export const getRequestUploadUrlUrl = () => {
 
 

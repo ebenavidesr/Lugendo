@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation, Link } from "wouter";
 import {
   useListMyTrips, useGetMyTrip, getGetMyTripQueryKey,
@@ -15,6 +15,7 @@ import { travelerTripStatus } from "@/lib/trip-status";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
+import { saveTripData } from "@/lib/offline";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -174,6 +175,14 @@ export default function TravelerHome() {
   const done = (trips?.filter(t => t.classification === "realizado") ?? [])
     .sort((a, b) => b.startDate.localeCompare(a.startDate));
   const [showDone, setShowDone] = useState(false);
+
+  // Los viajes en curso y los que salen en 30 días se guardan solos para verlos sin red (#184).
+  useEffect(() => {
+    for (const t of trips ?? []) {
+      const soon = isTripUnderway(t) || (daysUntil(t.startDate) > 0 && daysUntil(t.startDate) <= 30);
+      if (t.classification !== "realizado" && t.status !== "cancelled" && soon) void saveTripData(t.id);
+    }
+  }, [trips]);
 
   const handleAction = (action: TripAction) => {
     setPendingAction(action);

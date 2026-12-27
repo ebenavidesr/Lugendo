@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -45,8 +45,10 @@ export function TripScene({ seed = 0, className }: { seed?: number; className?: 
 
 /** Foto del viaje si la hay; si no, un paisaje de marca. */
 export function TripCover({ photoUrl, seed, className }: { photoUrl?: string | null; seed?: number; className?: string }) {
-  return photoUrl
-    ? <img src={photoUrl} alt="" className={cn("block w-full h-full object-cover", className)} />
+  // Sin red, una foto que no está guardada deja paso a la ilustración.
+  const [brokenUrl, setBrokenUrl] = useState<string | null>(null);
+  return photoUrl && photoUrl !== brokenUrl
+    ? <img src={photoUrl} alt="" onError={() => setBrokenUrl(photoUrl)} className={cn("block w-full h-full object-cover", className)} />
     : <TripScene seed={seed} className={className} />;
 }
 

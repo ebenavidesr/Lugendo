@@ -1,4 +1,4 @@
-import { useState, useCallback, type ReactNode } from "react";
+import { useEffect, useState, useCallback, type ReactNode } from "react";
 import { Link, useParams, useLocation, useSearch } from "wouter";
 import { BedDouble, ChevronLeft, ChevronRight, FileText, FileUp, ListChecks, Luggage, Plus, ShieldCheck, Sparkles, StickyNote, Users, type LucideIcon } from "lucide-react";
 import {
@@ -7,6 +7,7 @@ import {
 } from "@workspace/api-client-react";
 import type { TravelerTripDetailStatus, TransportMode, TravelerTripClassification } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
+import { saveTripData, useOffline } from "@/lib/offline";
 import { TripDetailHeader } from "@/components/trip-detail-header";
 import { DocumentUpdateDialog } from "@/components/document-update-dialog";
 import { TripDayCard, type DayEditData } from "@/components/trip-day-card";
@@ -123,7 +124,11 @@ export default function TravelerTrip() {
   const isOwner = !!(trip && user && trip.ownerId === user.id);
   // Un viaje de agencia solo lo edita la agencia, aunque la invitación lleve permiso completo.
   const hasFullPermission = trip?.myPermission === "full";
-  const canEdit = isOwner || (hasFullPermission && !!trip?.isPersonal);
+  const offline = useOffline();
+  // Sin red el viaje se consulta, pero no se cambia.
+  const canEdit = !offline && (isOwner || (hasFullPermission && !!trip?.isPersonal));
+  const loadedTripId = trip?.id;
+  useEffect(() => { if (loadedTripId) void saveTripData(loadedTripId); }, [loadedTripId]);
   const canEditPersonal = canEdit && !!trip?.isPersonal;
 
   // Con el viaje en curso se abre en el día de hoy; antes y después, con todos los días a la vista.
@@ -267,8 +272,8 @@ export default function TravelerTrip() {
       <div className="min-h-[70vh] flex flex-col items-center justify-center gap-5 p-6 text-center">
         <LugendoCompass size={64} variant="light" />
         <div className="space-y-2">
-          <h1 className="text-[24px] leading-[30px] font-medium">No encontramos este viaje</h1>
-          <p className="text-[17px]" style={{ color: "var(--text-sec)" }}>Puede que se haya eliminado o que ya no tengas acceso.</p>
+          <h1 className="text-[24px] leading-[30px] font-medium">{offline ? "Este viaje no está guardado aquí" : "No encontramos este viaje"}</h1>
+          <p className="text-[17px]" style={{ color: "var(--text-sec)" }}>{offline ? "Ábrelo una vez con conexión para poder verlo después sin red." : "Puede que se haya eliminado o que ya no tengas acceso."}</p>
         </div>
         <Button asChild size="lg"><Link href="/traveler">Ver mis viajes</Link></Button>
       </div>

@@ -1,4 +1,6 @@
-import { defineConfig } from "vite";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import path from "path";
@@ -15,12 +17,47 @@ if (rawPort && (Number.isNaN(port) || (port ?? 0) <= 0)) {
 // BASE_PATH must be "/" in production; default to it when not provided.
 const basePath = process.env.BASE_PATH ?? "/";
 
+// Archivos de public/ que la web necesita también sin red.
+const OFFLINE_PUBLIC_FILES = ["/favicon.svg", "/icon-192.png", "/manifest.webmanifest"];
+
+/**
+ * Publica sw.js (#184) con la lista de archivos de esta compilación. La versión sale de su
+ * contenido: si nada cambia, los navegadores no vuelven a descargar la web.
+ */
+function serviceWorker(): Plugin {
+  return {
+    name: "lugendo-service-worker",
+    apply: "build",
+    enforce: "post",
+    generateBundle: {
+      order: "post",
+      handler(_options, bundle) {
+        const template = readFileSync(path.resolve(import.meta.dirname, "sw/sw.js"), "utf8");
+        const html = bundle["index.html"];
+        if (html?.type !== "asset") this.error("No se ha encontrado index.html para sw.js");
+        const files = Object.keys(bundle).filter((f) => /^assets\/.+\.(m?js|css)$/.test(f)).sort();
+        const assets = ["/", ...files.map((f) => `/${f}`), ...OFFLINE_PUBLIC_FILES];
+        const version = createHash("sha256")
+          .update(template).update(html.source).update(assets.join()).digest("hex").slice(0, 12);
+        this.emitFile({
+          type: "asset",
+          fileName: "sw.js",
+          source: template
+            .replace('"__VERSION__"', () => JSON.stringify(version))
+            .replace("= __ASSETS__", () => `= ${JSON.stringify(assets)}`),
+        });
+      },
+    },
+  };
+}
+
 export default defineConfig({
   base: basePath,
   plugins: [
     react(),
     tailwindcss(),
     runtimeErrorOverlay(),
+    serviceWorker(),
     ...(process.env.NODE_ENV !== "production" &&
     process.env.REPL_ID !== undefined
       ? [

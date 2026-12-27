@@ -5,6 +5,8 @@ import { LugendoCompass } from "@/components/logo";
 import { getListAgencyInquiriesQueryKey, useListAgencyInquiries, useLogout } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
+import { OfflineBanner } from "@/components/offline-banner";
+import { forgetEverything } from "@/lib/offline";
 import { cn } from "@/lib/utils";
 import { BoAvatar } from "@/components/back-office";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -30,7 +32,8 @@ export function BackOfficeLayout({ children }: { children: ReactNode }) {
 
   const handleLogout = () => {
     logout.mutate(undefined, {
-      onSuccess: () => {
+      onSuccess: async () => {
+        await forgetEverything();
         queryClient.clear();
         setLocation("/login");
       }
@@ -122,6 +125,7 @@ export function BackOfficeLayout({ children }: { children: ReactNode }) {
       </aside>
 
       <main className="flex-1 flex flex-col min-w-0">
+        <OfflineBanner />
         <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between gap-3 px-3 py-2 bg-background">
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
             <SheetTrigger asChild>

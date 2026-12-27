@@ -1,6 +1,6 @@
-import { useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import {
-  FileText, FileImage, File, Upload, Trash2, Download, Plane, Building2, Eye, X, ExternalLink, Users, Link2,
+  FileText, FileImage, File, Upload, Trash2, Download, Plane, Building2, Eye, ExternalLink, Users, Link2,
 } from "lucide-react";
 import {
   useListTripDocuments, useCreateTripDocument, useDeleteTripDocument,
@@ -12,6 +12,9 @@ import type { TripDocument, TravelerTripDetail } from "@workspace/api-client-rea
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
+import { OfflineDocumentsCard } from "@/components/offline-documents-card";
+import { OfflineNotice } from "@/components/offline-banner";
+import { offlineSupported, readSavedDocument, savedDocumentIds, useOffline } from "@/lib/offline";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -22,6 +25,11 @@ import {
 } from "@/components/ui/dialog";
 import { ResourceSharePanel } from "@/components/resource-share-panel";
 import { TripLinksSection } from "@/components/trip-links-section";
+
+const PdfViewer = lazy(() => import("@/components/pdf-viewer"));
+
+// En un ordenador, el visor del navegador (buscar, imprimir); en táctiles, el nuestro.
+const hasNativePdfViewer = navigator.pdfViewerEnabled === true && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
 function getMimeIcon(mimeType: string) {
   if (mimeType.startsWith("image/")) return FileImage;
@@ -89,6 +97,8 @@ interface TripDocumentsTabProps {
 interface PreviewState {
   doc: TripDocument;
   url: string;
+  /** Presente cuando se abre la copia guardada en el dispositivo. */
+  file?: Blob;
 }
 
 export function TripDocumentsTab({ tripId, trip }: TripDocumentsTabProps) {
@@ -106,6 +116,19 @@ export function TripDocumentsTab({ tripId, trip }: TripDocumentsTabProps) {
   const [subTab, setSubTab] = useState<"documents" | "links">("documents");
 
   const { data: documents, isLoading } = useListTripDocuments(tripId);
+  const offline = useOffline();
+  const [savedIds, setSavedIds] = useState<Set<number>>(new Set());
+  const refreshSaved = useCallback(
+    () => savedDocumentIds(tripId).then(setSavedIds).catch(() => {}),
+    [tripId],
+  );
+  // También al cambiar la lista: lo que ya no está en ella se borra del dispositivo.
+  useEffect(() => { void refreshSaved(); }, [refreshSaved, documents]);
+
+  // La copia guardada se enseña con una URL temporal que hay que liberar al cerrar.
+  const previewUrl = preview?.file ? preview.url : null;
+  useEffect(() => (previewUrl ? () => URL.revokeObjectURL(previewUrl) : undefined), [previewUrl]);
+
   const createDoc = useCreateTripDocument();
   const deleteDoc = useDeleteTripDocument();
   const addShares = useAddTripDocumentShares();
@@ -207,16 +230,18 @@ export function TripDocumentsTab({ tripId, trip }: TripDocumentsTabProps) {
   const handleDownload = async (doc: TripDocument) => {
     setDownloadingId(doc.id);
     try {
-      const { signedUrl } = await getTripDocumentDownloadUrl(tripId, doc.id);
+      const file = await readSavedDocument(doc);
+      const href = file ? URL.createObjectURL(file) : (await getTripDocumentDownloadUrl(tripId, doc.id)).signedUrl;
+      if (file) setTimeout(() => URL.revokeObjectURL(href), 60_000);
       const a = document.createElement("a");
-      a.href = signedUrl;
+      a.href = href;
       a.download = doc.filename;
-      a.target = "_blank";
+      if (!file) a.target = "_blank";
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
     } catch {
-      toast({ variant: "destructive", title: "No se pudo obtener el enlace de descarga" });
+      toast({ variant: "destructive", title: offline ? "Este documento no está guardado en este dispositivo" : "No se pudo obtener el enlace de descarga" });
     } finally {
       setDownloadingId(null);
     }
@@ -228,10 +253,12 @@ export function TripDocumentsTab({ tripId, trip }: TripDocumentsTabProps) {
     }
     setPreviewingId(doc.id);
     try {
+      const file = await readSavedDocument(doc);
+      if (file) { setPreview({ doc, url: URL.createObjectURL(file), file }); return; }
       const { signedUrl } = await getTripDocumentDownloadUrl(tripId, doc.id);
       setPreview({ doc, url: signedUrl });
     } catch {
-      toast({ variant: "destructive", title: "No se pudo abrir la vista previa" });
+      toast({ variant: "destructive", title: offline ? "Este documento no está guardado en este dispositivo" : "No se pudo abrir la vista previa" });
     } finally {
       setPreviewingId(null);
     }
@@ -320,6 +347,10 @@ export function TripDocumentsTab({ tripId, trip }: TripDocumentsTabProps) {
         </div>
       )}
 
+      {offlineSupported && import.meta.env.PROD && !!documents?.length && (
+        <OfflineDocumentsCard tripId={tripId} documents={documents} savedIds={savedIds} onChange={refreshSaved} />
+      )}
+
       {/* Agency-uploaded documents */}
       {!isLoading && agencyDocs.length > 0 && (
         <div className="space-y-2">
@@ -360,7 +391,7 @@ export function TripDocumentsTab({ tripId, trip }: TripDocumentsTabProps) {
                         Agencia
                       </span>
                     </div>
-                    <p className="text-[13px] text-muted-foreground">{fmtDate(doc.createdAt)}</p>
+                    <p className="text-[13px] text-muted-foreground">{fmtDate(doc.createdAt)}{savedIds.has(doc.id) && " · Guardado"}</p>
                   </button>
                   <div className="flex items-center gap-1 shrink-0">
                     {canPreview && (
@@ -411,7 +442,7 @@ export function TripDocumentsTab({ tripId, trip }: TripDocumentsTabProps) {
             <Button
               size="sm"
               onClick={() => fileInputRef.current?.click()}
-              disabled={isUploading}
+              disabled={isUploading || offline}
               style={{ background: "var(--terra)", color: "#fff" }}
               className="h-11 gap-1.5 text-[15px]"
             >
@@ -465,6 +496,8 @@ export function TripDocumentsTab({ tripId, trip }: TripDocumentsTabProps) {
             <div className="h-14 bg-card rounded-[22px] animate-pulse" />
             <div className="h-14 bg-card rounded-[22px] animate-pulse" />
           </div>
+        ) : !documents && offline ? (
+          <OfflineNotice>La lista de documentos no está guardada en este dispositivo. La verás al recuperar la red.</OfflineNotice>
         ) : travelerDocs.length === 0 ? (
           <div
             className="bg-card rounded-[22px] p-8 text-center"
@@ -477,7 +510,7 @@ export function TripDocumentsTab({ tripId, trip }: TripDocumentsTabProps) {
             <Button
               size="sm"
               onClick={() => fileInputRef.current?.click()}
-              disabled={isUploading}
+              disabled={isUploading || offline}
               style={{ background: "var(--terra)", color: "#fff" }}
             >
               <Upload className="w-3.5 h-3.5 mr-1.5" />
@@ -510,7 +543,7 @@ export function TripDocumentsTab({ tripId, trip }: TripDocumentsTabProps) {
                     <p className="text-[15px] font-medium truncate" style={{ color: "var(--noche)" }}>
                       {doc.filename}
                     </p>
-                    <p className="text-[13px] text-muted-foreground">{fmtDate(doc.createdAt)}</p>
+                    <p className="text-[13px] text-muted-foreground">{fmtDate(doc.createdAt)}{savedIds.has(doc.id) && " · Guardado"}</p>
                   </button>
                   <div className="flex items-center gap-1 shrink-0">
                     {canPreview && (
@@ -574,7 +607,7 @@ export function TripDocumentsTab({ tripId, trip }: TripDocumentsTabProps) {
             <DialogTitle className="text-[16px] font-medium truncate pr-4" style={{ color: "var(--noche)" }}>
               {preview?.doc.filename}
             </DialogTitle>
-            <div className="flex items-center gap-1 shrink-0">
+            <div className="flex items-center gap-1 shrink-0 pr-10">
               <Button
                 size="sm"
                 variant="ghost"
@@ -585,17 +618,16 @@ export function TripDocumentsTab({ tripId, trip }: TripDocumentsTabProps) {
                 <Download className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Descargar</span>
               </Button>
-              <button
-                onClick={() => setPreview(null)}
-                className="p-2.5 rounded-full text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
-              >
-                <X className="w-4 h-4" />
-              </button>
             </div>
           </DialogHeader>
 
-          <div className="overflow-auto flex-1" style={{ maxHeight: "calc(90svh - 57px)" }}>
-            {preview?.doc.mimeType === "application/pdf" && (
+          <div data-pdf-scroll className="overflow-auto flex-1" style={{ maxHeight: "calc(90svh - 57px)" }}>
+            {preview?.file && preview.doc.mimeType === "application/pdf" && !hasNativePdfViewer && (
+              <Suspense fallback={<p role="status" className="p-8 text-center text-[17px]">Abriendo el documento…</p>}>
+                <PdfViewer file={preview.file} />
+              </Suspense>
+            )}
+            {preview?.doc.mimeType === "application/pdf" && (!preview.file || hasNativePdfViewer) && (
               <>
                 {/* Desktop: inline iframe */}
                 <iframe

@@ -1,11 +1,13 @@
 import { Switch, Route, Router as WouterRouter } from "wouter";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MutationCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import { BackOfficeLayout } from "@/components/layout/back-office-layout";
 import { LoadingScreen } from "@/components/loading-screen";
 import { TravelerLayout } from "@/components/layout/traveler-layout";
+import { toast } from "@/hooks/use-toast";
+import { isOffline, watchConnection } from "@/lib/offline";
 
 // Pages
 import NotFound from "@/pages/not-found";
@@ -42,9 +44,25 @@ import AgencyInquiries from "@/pages/agency-inquiries";
 import TravelerAgencyInquiries from "@/pages/traveler-agency-inquiries";
 
 const queryClient = new QueryClient({
+  mutationCache: new MutationCache({
+    onError: () => {
+      if (!isOffline()) return;
+      // Tras el aviso propio de cada pantalla ("No se pudo guardar"): aquí se dice por qué.
+      setTimeout(() => toast({
+        variant: "destructive",
+        title: "Sin conexión",
+        description: "El cambio no se ha guardado. Vuelve a hacerlo cuando tengas red.",
+      }), 50);
+    },
+  }),
   defaultOptions: {
+    // Sin red (#184) las consultas llegan al service worker, que responde con lo guardado, y los
+    // cambios fallan al momento en lugar de quedarse esperando sin decir nada.
+    mutations: { networkMode: "always" },
     queries: {
+      networkMode: "always",
       retry: (failureCount, error: unknown) => {
+        if (isOffline()) return false;
         const status = (error as { status?: number })?.status;
         if (status === 401 || status === 403) return false;
         return failureCount < 2;
@@ -53,6 +71,8 @@ const queryClient = new QueryClient({
     },
   },
 });
+
+watchConnection(() => void queryClient.invalidateQueries());
 
 function ProtectedBackOffice({ children }: { children: React.ReactNode }) {
   const { user, isLoading } = useAuth();

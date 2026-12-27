@@ -3359,6 +3359,15 @@ export const GetTripDocumentDownloadUrlResponse = zod.object({
 
 
 /**
+ * @summary Stream a trip document from this same origin, so it can be saved for offline use
+ */
+export const GetTripDocumentContentParams = zod.object({
+  "tripId": zod.coerce.number(),
+  "documentId": zod.coerce.number()
+})
+
+
+/**
  * @summary Request a presigned URL for file upload
  */
 export const requestUploadUrlBodyVisibilityDefault = `private`;

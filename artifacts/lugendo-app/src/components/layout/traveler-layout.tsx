@@ -3,6 +3,7 @@ import { Link, useLocation } from "wouter";
 import { Compass, LogOut, Luggage, MessageCircle, User } from "lucide-react";
 import { AuthUserRole, AuthUserStatus } from "@workspace/api-client-react";
 import { LugendoCompass, LugendoWordmark } from "@/components/logo";
+import { OfflineBanner } from "@/components/offline-banner";
 import { useAuth } from "@/hooks/use-auth";
 import { useLogoutAndExit } from "@/hooks/use-logout-and-exit";
 import { cn } from "@/lib/utils";
@@ -98,7 +99,7 @@ export function TravelerLayout({ children, bleed = false }: TravelerLayoutProps)
         </button>
       </aside>
 
-      <main className="flex-1 min-w-0 pb-[calc(72px+env(safe-area-inset-bottom))] lg:pb-0">{content}</main>
+      <main className="flex-1 min-w-0 pb-[calc(72px+env(safe-area-inset-bottom))] lg:pb-0"><OfflineBanner />{content}</main>
 
       <nav
         aria-label="Secciones"

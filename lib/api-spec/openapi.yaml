@@ -3349,6 +3349,35 @@ paths:
         "404":
           description: Document not found
 
+  /me/trips/{tripId}/documents/{documentId}/content:
+    get:
+      operationId: getTripDocumentContent
+      tags: [traveler]
+      summary: Stream a trip document from this same origin, so it can be saved for offline use
+      parameters:
+        - name: tripId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: documentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Document file
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        "403":
+          description: Forbidden
+        "404":
+          description: Document not found
+
   /storage/uploads/request-url:
     post:
       operationId: requestUploadUrl

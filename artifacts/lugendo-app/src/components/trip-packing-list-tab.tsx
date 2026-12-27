@@ -5,6 +5,8 @@ import {
 } from "@workspace/api-client-react";
 import type { TripPackingItem, TripPackingItemCategory } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
+import { OfflineNotice } from "@/components/offline-banner";
+import { useOffline } from "@/lib/offline";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,6 +33,7 @@ export function TripPackingListTab({ tripId }: TripPackingListTabProps) {
   const qc = useQueryClient();
 
   const { data: items, isLoading } = useGetMyTripPackingList(tripId);
+  const offline = useOffline();
   const createItem = useCreateTripPackingItem();
   const updateItem = useUpdateTripPackingItem();
   const deleteItem = useDeleteTripPackingItem();
@@ -71,6 +74,8 @@ export function TripPackingListTab({ tripId }: TripPackingListTabProps) {
       }
     );
   };
+
+  if (offline && !isLoading && !items) return <OfflineNotice>El equipaje se guarda al abrirlo con conexión. Ábrelo aquí cuando tengas red.</OfflineNotice>;
 
   if (isLoading) {
     return (

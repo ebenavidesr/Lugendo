@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, ReactNode } from "react";
 import { useLocation } from "wouter";
+import { registerServiceWorker } from "@/lib/offline";
 import { useGetMe, AuthUser, AuthUserRole, AuthUserStatus } from "@workspace/api-client-react";
 
 type AuthContextType = {
@@ -23,6 +24,9 @@ const RESERVED_TOP_SEGMENTS = new Set([
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [location, setLocation] = useLocation();
   const { data: user, isLoading, isError } = useGetMe();
+
+  const isSignedIn = !!user;
+  useEffect(() => { if (isSignedIn) registerServiceWorker(); }, [isSignedIn]);
 
   useEffect(() => {
     // /foto/:code (task #141) is a standalone public "shared photo" link — an external

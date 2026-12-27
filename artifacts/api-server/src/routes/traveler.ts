@@ -1,4 +1,5 @@
-import { Router, type IRouter } from "express";
+import { Router, type IRouter, type Request } from "express";
+import { pipeline } from "node:stream/promises";
 import { eq, and, inArray, or, sql } from "drizzle-orm";
 import { randomBytes } from "crypto";
 import { db } from "@workspace/db";
@@ -30,7 +31,7 @@ import {
   TripClassificationUpdateSchema,
 } from "../lib/schemas";
 import { tripDocumentsTable, tripPackingItemsTable, countryAdvisoriesTable, tripAdvisoryViewsTable } from "@workspace/db";
-import { ObjectStorageService } from "../lib/objectStorage";
+import { ObjectNotFoundError, ObjectStorageService } from "../lib/objectStorage";
 import { generatePackingList } from "../lib/packing-list-generator";
 import { getTripCountries, ensureCountryAdvisoryFresh } from "../lib/travel-advisory-refresh";
 import { buildAdvisoryUrl } from "../lib/travel-advisory-scraper";
@@ -2291,44 +2292,74 @@ router.delete("/me/trips/:tripId/documents/:documentId/shares/:travelerId", requ
   res.sendStatus(204);
 });
 
-// ─── Get signed download URL for a trip document ─────────────────────────────
-router.get("/me/trips/:tripId/documents/:documentId/download", requireRoles("traveler"), async (req, res): Promise<void> => {
+/** Documento que esta persona puede abrir: de la agencia, suyo o compartido con ella. */
+async function findReadableDocument(req: Request) {
   const userId = req.session.userId!;
-  const tripId = parseInt(Array.isArray(req.params.tripId) ? req.params.tripId[0] : req.params.tripId, 10);
-  const documentId = parseInt(Array.isArray(req.params.documentId) ? req.params.documentId[0] : req.params.documentId, 10);
+  const tripId = parseInt(String(req.params.tripId), 10);
+  const documentId = parseInt(String(req.params.documentId), 10);
 
   const [doc] = await db
     .select({
       id: tripDocumentsTable.id, tripId: tripDocumentsTable.tripId, userId: tripDocumentsTable.userId,
-      storageKey: tripDocumentsTable.storageKey, uploaderRole: usersTable.role,
+      mimeType: tripDocumentsTable.mimeType, storageKey: tripDocumentsTable.storageKey, uploaderRole: usersTable.role,
     })
     .from(tripDocumentsTable)
     .leftJoin(usersTable, eq(usersTable.id, tripDocumentsTable.userId))
     .where(and(eq(tripDocumentsTable.id, documentId), eq(tripDocumentsTable.tripId, tripId)));
-
-  if (!doc) { res.status(404).json({ error: "Not found" }); return; }
+  if (!doc) return { status: 404, error: "Not found" } as const;
 
   const access = await verifyTripAccessCore(tripId, userId, req.session.agencyId, req.session.role);
-  if (!access.authorized) { res.status(403).json({ error: access.reason }); return; }
+  if (!access.authorized) return { status: 403, error: access.reason } as const;
 
   const isAgencyDoc = doc.uploaderRole ? AGENCY_STAFF_ROLES.has(doc.uploaderRole) : false;
-  const isCreator = doc.userId === userId;
-  let isRecipient = false;
-  if (!isAgencyDoc && !isCreator) {
+  if (!isAgencyDoc && doc.userId !== userId) {
     const [share] = await db
       .select({ id: tripDocumentSharesTable.id })
       .from(tripDocumentSharesTable)
       .where(and(eq(tripDocumentSharesTable.documentId, documentId), eq(tripDocumentSharesTable.travelerId, userId)));
-    isRecipient = !!share;
+    if (!share) return { status: 403, error: "Forbidden" } as const;
   }
-  if (!isAgencyDoc && !isCreator && !isRecipient) { res.status(403).json({ error: "Forbidden" }); return; }
+  return { doc } as const;
+}
+
+// ─── Get signed download URL for a trip document ─────────────────────────────
+router.get("/me/trips/:tripId/documents/:documentId/download", requireRoles("traveler"), async (req, res): Promise<void> => {
+  const found = await findReadableDocument(req);
+  if (!found.doc) { res.status(found.status).json({ error: found.error }); return; }
 
   try {
-    const signedUrl = await objectStorage.getSignedDownloadUrl(doc.storageKey, 900);
+    const signedUrl = await objectStorage.getSignedDownloadUrl(found.doc.storageKey, 900);
     res.json({ signedUrl });
   } catch (err) {
     req.log.error({ err }, "Error generating signed download URL");
     res.status(500).json({ error: "Failed to generate download URL" });
+  }
+});
+
+// El archivo servido desde nuestro propio dominio, para guardarlo y verlo sin conexión (#184):
+// la página no puede leer el contenido de la URL firmada, que es de otro dominio.
+router.get("/me/trips/:tripId/documents/:documentId/content", requireRoles("traveler"), async (req, res): Promise<void> => {
+  const found = await findReadableDocument(req);
+  if (!found.doc) { res.status(found.status).json({ error: found.error }); return; }
+
+  try {
+    const file = await objectStorage.getObjectEntityFile(found.doc.storageKey);
+    const { size } = await file.getMetadata();
+    const stream = await file.createReadStream();
+    // Siempre como descarga y sin adivinar el tipo: un HTML subido por alguien no debe
+    // ejecutarse como si fuera una página de Lugendo.
+    res.setHeader("Content-Type", "application/octet-stream");
+    res.setHeader("Content-Disposition", "attachment");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Cache-Control", "private, no-store");
+    if (size) res.setHeader("Content-Length", String(size));
+    await pipeline(stream, res);
+  } catch (err) {
+    req.log.error({ err }, "Error streaming trip document");
+    // Con la respuesta empezada solo queda cortarla, para que no parezca un archivo completo.
+    if (res.headersSent) res.destroy();
+    else if (err instanceof ObjectNotFoundError) res.status(404).json({ error: "Not found" });
+    else res.status(500).json({ error: "Failed to read document" });
   }
 });
 
