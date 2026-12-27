@@ -7,7 +7,7 @@ Marca cada ítem a medida que lo pruebes. Actualiza este archivo cuando una feat
 ## Sprint actual
 
 ### #184 — Consultar el viaje y sus documentos sin conexión (2026-12-26)
-> Lo marcado se comprobó con datos inventados, en Chrome y en Safari de un iPhone simulado. Falta probarlo en un móvil de verdad.
+> Lo marcado se comprobó con datos inventados, en Chrome y en Safari de un iPhone simulado; después, en el móvil de Quique.
 - [x] Sin red se abre la web y se ven portada, ruta, notas, enlaces, preparativos y equipaje guardado, con aviso y hora
 - [x] El viaje en curso y los que salen en 30 días se guardan solos; no se guardan en segundo plano los avisos de seguridad (abrirlos los marca como leídos) ni el equipaje (abrirlo crea la lista)
 - [x] Los documentos se guardan con un botón y se abren sin red; los PDF, con todas sus páginas (también en Safari de iPhone)
@@ -20,7 +20,8 @@ Marca cada ítem a medida que lo pruebes. Actualiza este archivo cuando una feat
 - [x] Una versión nueva se instala sola y un despliegue a medias no rompe la guardada
 - [ ] iPhone real: añadir a la pantalla de inicio, entrar desde el icono, guardar documentos, modo avión y abrir
 - [ ] Android real: lo mismo desde Chrome
-- [ ] Documento real de la agencia y documento propio, guardados y abiertos sin red
+- [x] Móvil real (Quique, 2026-12-27): navegar en modo avión y abrir documentos propios guardados con el botón. El botón no se vio a la primera
+- [ ] Documento real subido por la agencia, guardado y abierto sin red
 
 ### #183 — Actualizar un itinerario o viaje con un documento nuevo (2026-12-26)
 > Lo marcado se comprobó con datos inventados en memoria y una API simulada. La lectura con la IA real no se pudo probar en local: la clave de OpenAI de `artifacts/api-server/.env` da error 401.
